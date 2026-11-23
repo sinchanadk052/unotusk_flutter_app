@@ -60,7 +60,12 @@ void main() {
       final chmodRes = await Process.run('chmod', ['600', envFile.path]);
       expect(chmodRes.exitCode, 0);
 
-      final statRes = await Process.run('stat', ['-c', '%a', envFile.path]);
+      final ProcessResult statRes;
+      if (Platform.isMacOS) {
+        statRes = await Process.run('stat', ['-f', '%OLp', envFile.path]);
+      } else {
+        statRes = await Process.run('stat', ['-c', '%a', envFile.path]);
+      }
       expect(statRes.stdout.toString().trim(), '600');
 
       tempDir.deleteSync(recursive: true);
