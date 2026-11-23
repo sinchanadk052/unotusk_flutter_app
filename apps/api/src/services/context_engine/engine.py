@@ -1,3 +1,4 @@
+import inspect
 import os
 import re
 import subprocess
@@ -46,17 +47,41 @@ class ProjectContextEngine:
 
         # 1b. Resolve repository_id and snapshot metadata
         snap_stmt = select(RepositorySnapshot).where(RepositorySnapshot.id == snapshot_id)
-        snapshot_obj = (await session.execute(snap_stmt)).scalar_one_or_none()
-        if repository_id is None and snapshot_obj is not None:
-            repository_id = snapshot_obj.repository_id
+        snap_exec = await session.execute(snap_stmt)
+        if inspect.iscoroutine(snap_exec):
+            snap_exec = await snap_exec
+        snapshot_obj = (
+            snap_exec.scalar_one_or_none()
+            if hasattr(snap_exec, "scalar_one_or_none")
+            else None
+        )
+        if inspect.iscoroutine(snapshot_obj):
+            snapshot_obj = await snapshot_obj
+
+        if repository_id is None:
+            if isinstance(snapshot_obj, uuid.UUID):
+                repository_id = snapshot_obj
+            elif isinstance(getattr(snapshot_obj, "repository_id", None), uuid.UUID):
+                repository_id = snapshot_obj.repository_id
+            elif isinstance(getattr(snapshot_obj, "repository_id", None), str):
+                try:
+                    repository_id = uuid.UUID(snapshot_obj.repository_id)
+                except Exception:
+                    pass
 
         repo_obj = None
-        if repository_id is not None:
+        if isinstance(repository_id, uuid.UUID):
             repo_stmt = select(Repository).where(Repository.id == repository_id)
-            repo_obj = (await session.execute(repo_stmt)).scalar_one_or_none()
-        elif snapshot_obj is not None:
-            repo_stmt = select(Repository).where(Repository.id == snapshot_obj.repository_id)
-            repo_obj = (await session.execute(repo_stmt)).scalar_one_or_none()
+            repo_exec = await session.execute(repo_stmt)
+            if inspect.iscoroutine(repo_exec):
+                repo_exec = await repo_exec
+            repo_obj = (
+                repo_exec.scalar_one_or_none()
+                if hasattr(repo_exec, "scalar_one_or_none")
+                else None
+            )
+            if inspect.iscoroutine(repo_obj):
+                repo_obj = await repo_obj
 
         # 1c. Generate Query Embedding for semantic retrieval if not provided
         vector_status = "not_attempted"
@@ -601,14 +626,20 @@ class ProjectContextEngine:
             all_evidence_items = assembled.evidence_items
 
         # Extract authoritative Git Snapshot intelligence
-        active_branch = (snapshot_obj.branch if snapshot_obj else None) or (repo_obj.default_branch if repo_obj else "main") or "main"
-        active_commit_sha = (snapshot_obj.commit_sha if snapshot_obj and snapshot_obj.commit_sha else None) or "HEAD"
-        repo_meta = dict((repo_obj.repo_metadata if repo_obj else {}) or {})
+        snap_branch = getattr(snapshot_obj, "branch", None) if isinstance(getattr(snapshot_obj, "branch", None), str) else None
+        snap_sha = getattr(snapshot_obj, "commit_sha", None) if isinstance(getattr(snapshot_obj, "commit_sha", None), str) else None
+        repo_name = getattr(repo_obj, "name", None) if isinstance(getattr(repo_obj, "name", None), str) else "Codebase"
+        repo_full_name = getattr(repo_obj, "full_name", None) if isinstance(getattr(repo_obj, "full_name", None), str) else None
+        repo_default_branch = getattr(repo_obj, "default_branch", None) if isinstance(getattr(repo_obj, "default_branch", None), str) else "main"
+        active_branch = snap_branch or repo_default_branch or "main"
+        active_commit_sha = snap_sha or "HEAD"
+        repo_metadata_raw = getattr(repo_obj, "repo_metadata", None)
+        repo_meta = dict(repo_metadata_raw) if isinstance(repo_metadata_raw, dict) else {}
 
         latest_commit_msg = repo_meta.get("latest_commit_message")
         latest_author = repo_meta.get("latest_commit_author")
         latest_date = repo_meta.get("latest_committed_at")
-        recent_commits = repo_meta.get("recent_commits") or []
+        recent_commits = list(repo_meta.get("recent_commits") or [])
 
         # If missing from repo_metadata, inspect CodeChunk in database
         if not latest_commit_msg:
@@ -622,16 +653,21 @@ class ProjectContextEngine:
                 )
                 .limit(1)
             )
-            c_row = (await session.execute(chunk_cm_stmt)).first()
-            if c_row and c_row[0]:
+            c_exec = await session.execute(chunk_cm_stmt)
+            if inspect.iscoroutine(c_exec):
+                c_exec = await c_exec
+            c_row = c_exec.first() if hasattr(c_exec, "first") and not inspect.iscoroutine(c_exec.first) else None
+            if inspect.iscoroutine(c_row):
+                c_row = await c_row
+            if c_row and isinstance(c_row, (tuple, list)) and len(c_row) >= 1 and c_row[0]:
                 latest_commit_msg = c_row[0]
-                if c_row[1] and active_commit_sha in ("HEAD", "mock-initial-commit", "local-dev-commit", "unknown"):
+                if len(c_row) > 1 and c_row[1] and active_commit_sha in ("HEAD", "mock-initial-commit", "local-dev-commit", "unknown"):
                     active_commit_sha = c_row[1]
 
         # If still missing, check repository on disk
-        if not latest_commit_msg and repo_obj:
+        if not latest_commit_msg and (repo_full_name or (repo_name and repo_name != "Codebase")):
             repos_base = os.getenv("UNOTUSK_REPOS_DIR", "/tmp/unotusk-repos")
-            repo_slug = (repo_obj.full_name.replace("/", "_") if repo_obj.full_name else repo_obj.name)
+            repo_slug = (repo_full_name.replace("/", "_") if repo_full_name else repo_name)
             s_dir = os.path.join(repos_base, repo_slug)
             if os.path.exists(s_dir):
                 try:
@@ -664,7 +700,7 @@ class ProjectContextEngine:
 
         git_context_parts = [
             "## REPOSITORY SNAPSHOT & GIT COMMIT METADATA",
-            f"- Repository: {repo_obj.name if repo_obj else 'Codebase'}",
+            f"- Repository: {repo_name}",
             f"- Active Branch: {active_branch}",
             f"- Latest Commit SHA: {active_commit_sha}",
         ]
