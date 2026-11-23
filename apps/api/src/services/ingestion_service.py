@@ -513,8 +513,6 @@ class IngestionService:
                 if not latest_commit_msg:
                     latest_commit_msg = "Initial repository codebase commit"
 
-                active_commit_message = latest_commit_msg
-
                 # 3. SCANNING: File Discovery
                 discovered_files: list[dict] = []
                 for root, dirs, files in os.walk(source_dir):
