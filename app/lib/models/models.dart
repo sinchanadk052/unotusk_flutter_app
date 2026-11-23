@@ -179,6 +179,37 @@ class EvidenceItem {
   final double relevance;
   final String? snippet;
   final String? symbol;
+  final String? commitSha;
+  final String? commitMessage;
+  final int? startLine;
+  final int? endLine;
+  final String? relationshipPath;
+  final String? relationshipType;
+  final int? relationshipHop;
+  final String? connectedFrom;
+  final String? retrievalReason;
+  final List<String>? alternativePaths;
+  final String? repositoryId;
+  final String? snapshotId;
+  final String? fileId;
+  final String? symbolId;
+  final String? fingerprint;
+  final String? chunkType;
+  final String? committedAt;
+  final bool? isCurrent;
+  final bool? isSuperseded;
+  final bool? isDeleted;
+  final String? supersededBySha;
+  final String? supersededByDate;
+  final String? renamedFrom;
+  final String? renamedTo;
+  final String? sourceType;
+  final String? sourceReferenceType;
+  final String? sourceReferenceId;
+  final String? category;
+  final String? title;
+  final dynamic provenance;
+  final Map<String, dynamic>? rawJson;
 
   const EvidenceItem({
     required this.type,
@@ -187,17 +218,139 @@ class EvidenceItem {
     required this.relevance,
     this.snippet,
     this.symbol,
+    this.commitSha,
+    this.commitMessage,
+    this.startLine,
+    this.endLine,
+    this.relationshipPath,
+    this.relationshipType,
+    this.relationshipHop,
+    this.connectedFrom,
+    this.retrievalReason,
+    this.alternativePaths,
+    this.repositoryId,
+    this.snapshotId,
+    this.fileId,
+    this.symbolId,
+    this.fingerprint,
+    this.chunkType,
+    this.committedAt,
+    this.isCurrent,
+    this.isSuperseded,
+    this.isDeleted,
+    this.supersededBySha,
+    this.supersededByDate,
+    this.renamedFrom,
+    this.renamedTo,
+    this.sourceType,
+    this.sourceReferenceType,
+    this.sourceReferenceId,
+    this.category,
+    this.title,
+    this.provenance,
+    this.rawJson,
   });
 
   factory EvidenceItem.fromJson(Map<String, dynamic> json) {
+    // Resolve lines or start/end lines
+    int? sLine = (json['start_line'] as num?)?.toInt() ?? (json['startLine'] as num?)?.toInt();
+    int? eLine = (json['end_line'] as num?)?.toInt() ?? (json['endLine'] as num?)?.toInt();
+    String? lineStr = json['lines']?.toString();
+    if (lineStr != null && lineStr.isNotEmpty && (sLine == null || eLine == null)) {
+      final parts = lineStr.split('-');
+      if (parts.isNotEmpty) {
+        sLine ??= int.tryParse(parts[0].trim());
+        if (parts.length > 1) {
+          eLine ??= int.tryParse(parts[1].trim());
+        } else {
+          eLine ??= sLine;
+        }
+      }
+    } else if (lineStr == null && (sLine != null || eLine != null)) {
+      lineStr = sLine != null && eLine != null ? '$sLine-$eLine' : (sLine?.toString() ?? eLine?.toString());
+    }
+
     return EvidenceItem(
       type: json['type']?.toString() ?? 'symbol',
       file: json['file']?.toString() ?? '',
-      lines: json['lines']?.toString(),
+      lines: lineStr,
       relevance: (json['relevance'] as num?)?.toDouble() ?? 1.0,
       snippet: json['snippet']?.toString(),
       symbol: json['symbol']?.toString(),
+      commitSha: json['commit_sha']?.toString() ?? json['commitSha']?.toString(),
+      commitMessage: json['commit_message']?.toString() ?? json['commitMessage']?.toString(),
+      startLine: sLine,
+      endLine: eLine,
+      relationshipPath: json['relationship_path']?.toString() ?? json['relationshipPath']?.toString(),
+      relationshipType: json['relationship_type']?.toString() ?? json['relationshipType']?.toString(),
+      relationshipHop: (json['relationship_hop'] as num?)?.toInt() ?? (json['relationshipHop'] as num?)?.toInt(),
+      connectedFrom: json['connected_from']?.toString() ?? json['connectedFrom']?.toString(),
+      retrievalReason: json['retrieval_reason']?.toString() ?? json['retrievalReason']?.toString(),
+      alternativePaths: (json['alternative_paths'] as List?)?.map((e) => e.toString()).toList() ??
+          (json['alternativePaths'] as List?)?.map((e) => e.toString()).toList(),
+      repositoryId: json['repository_id']?.toString() ?? json['repositoryId']?.toString(),
+      snapshotId: json['snapshot_id']?.toString() ?? json['snapshotId']?.toString(),
+      fileId: json['file_id']?.toString() ?? json['fileId']?.toString(),
+      symbolId: json['symbol_id']?.toString() ?? json['symbolId']?.toString(),
+      fingerprint: json['fingerprint']?.toString(),
+      chunkType: json['chunk_type']?.toString() ?? json['chunkType']?.toString(),
+      committedAt: json['committed_at']?.toString() ?? json['committedAt']?.toString(),
+      isCurrent: json['is_current'] as bool? ?? json['isCurrent'] as bool?,
+      isSuperseded: json['is_superseded'] as bool? ?? json['isSuperseded'] as bool?,
+      isDeleted: json['is_deleted'] as bool? ?? json['isDeleted'] as bool?,
+      supersededBySha: json['superseded_by_sha']?.toString() ?? json['supersededBySha']?.toString(),
+      supersededByDate: json['superseded_by_date']?.toString() ?? json['supersededByDate']?.toString(),
+      renamedFrom: json['renamed_from']?.toString() ?? json['renamedFrom']?.toString(),
+      renamedTo: json['renamed_to']?.toString() ?? json['renamedTo']?.toString(),
+      sourceType: json['source_type']?.toString() ?? json['sourceType']?.toString(),
+      sourceReferenceType: json['source_reference_type']?.toString() ?? json['sourceReferenceType']?.toString(),
+      sourceReferenceId: json['source_reference_id']?.toString() ?? json['sourceReferenceId']?.toString(),
+      category: json['category']?.toString(),
+      title: json['title']?.toString(),
+      provenance: json['provenance'],
+      rawJson: json,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type,
+      'file': file,
+      if (lines != null) 'lines': lines,
+      'relevance': relevance,
+      if (snippet != null) 'snippet': snippet,
+      if (symbol != null) 'symbol': symbol,
+      if (commitSha != null) 'commit_sha': commitSha,
+      if (commitMessage != null) 'commit_message': commitMessage,
+      if (startLine != null) 'start_line': startLine,
+      if (endLine != null) 'end_line': endLine,
+      if (relationshipPath != null) 'relationship_path': relationshipPath,
+      if (relationshipType != null) 'relationship_type': relationshipType,
+      if (relationshipHop != null) 'relationship_hop': relationshipHop,
+      if (connectedFrom != null) 'connected_from': connectedFrom,
+      if (retrievalReason != null) 'retrieval_reason': retrievalReason,
+      if (alternativePaths != null) 'alternative_paths': alternativePaths,
+      if (repositoryId != null) 'repository_id': repositoryId,
+      if (snapshotId != null) 'snapshot_id': snapshotId,
+      if (fileId != null) 'file_id': fileId,
+      if (symbolId != null) 'symbol_id': symbolId,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (chunkType != null) 'chunk_type': chunkType,
+      if (committedAt != null) 'committed_at': committedAt,
+      if (isCurrent != null) 'is_current': isCurrent,
+      if (isSuperseded != null) 'is_superseded': isSuperseded,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (supersededBySha != null) 'superseded_by_sha': supersededBySha,
+      if (supersededByDate != null) 'superseded_by_date': supersededByDate,
+      if (renamedFrom != null) 'renamed_from': renamedFrom,
+      if (renamedTo != null) 'renamed_to': renamedTo,
+      if (sourceType != null) 'source_type': sourceType,
+      if (sourceReferenceType != null) 'source_reference_type': sourceReferenceType,
+      if (sourceReferenceId != null) 'source_reference_id': sourceReferenceId,
+      if (category != null) 'category': category,
+      if (title != null) 'title': title,
+      if (provenance != null) 'provenance': provenance,
+    };
   }
 }
 

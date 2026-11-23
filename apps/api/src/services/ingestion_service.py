@@ -393,6 +393,18 @@ class IngestionService:
                 snapshot.status = SnapshotStatus.SCANNING
                 await session.commit()
 
+                # Resolve human-readable commit message for semantic code embedding (never pass raw hex SHA)
+                active_commit_message: str | None = None
+                if commit_artifact and commit_artifact.commit_message and commit_artifact.commit_message.strip():
+                    active_commit_message = commit_artifact.commit_message.strip()
+                elif source_dir:
+                    try:
+                        extracted_art = extract_git_commit_artifact(source_dir, fallback_sha=commit_sha)
+                        if extracted_art and extracted_art.commit_message and extracted_art.commit_message.strip():
+                            active_commit_message = extracted_art.commit_message.strip()
+                    except Exception as e:
+                        logger.debug(f"Could not extract git commit message for embedding: {e}")
+
                 # 3. SCANNING: File Discovery
                 discovered_files: list[dict] = []
                 for root, dirs, files in os.walk(source_dir):
@@ -589,7 +601,7 @@ class IngestionService:
                                 ]
                                 sym_chunk_content = _clean_null("\n".join(sym_lines)) or ""
                                 sym_embedding = generate_atom_code_embedding(
-                                    commit_message=snapshot.commit_sha if snapshot and snapshot.commit_sha else None,
+                                    commit_message=active_commit_message,
                                     content=sym_chunk_content,
                                     file_path=_clean_null(repo_file.path) or "",
                                     symbol_name=clean_sym_name or None,
@@ -605,6 +617,8 @@ class IngestionService:
                                     content=sym_chunk_content,
                                     start_line=sym.start_line,
                                     end_line=sym.end_line,
+                                    commit_sha=snapshot.commit_sha,
+                                    commit_message=active_commit_message,
                                     embedding=sym_embedding,
                                 )
                                 session.add(sym_chunk)
@@ -635,7 +649,7 @@ class IngestionService:
                                     ]
                                     child_chunk_content = _clean_null("\n".join(child_lines)) or ""
                                     child_embedding = generate_atom_code_embedding(
-                                        commit_message=snapshot.commit_sha if snapshot and snapshot.commit_sha else None,
+                                        commit_message=active_commit_message,
                                         content=child_chunk_content,
                                         file_path=_clean_null(repo_file.path) or "",
                                         symbol_name=clean_child_name or None,
@@ -651,6 +665,8 @@ class IngestionService:
                                         content=child_chunk_content,
                                         start_line=child_sym.start_line,
                                         end_line=child_sym.end_line,
+                                        commit_sha=snapshot.commit_sha,
+                                        commit_message=active_commit_message,
                                         embedding=child_embedding,
                                     )
                                     session.add(child_chunk)
@@ -705,9 +721,7 @@ class IngestionService:
                                     else (_clean_null(f_info["filename"]) or "")
                                 )
                                 file_embedding = generate_atom_code_embedding(
-                                    commit_message=snapshot.commit_sha
-                                    if snapshot and snapshot.commit_sha
-                                    else None,
+                                    commit_message=active_commit_message,
                                     content=file_chunk_content,
                                     file_path=_clean_null(repo_file.path) or "",
                                     symbol_name=None,
@@ -723,6 +737,8 @@ class IngestionService:
                                     content=file_chunk_content,
                                     start_line=start_idx + 1,
                                     end_line=end_idx,
+                                    commit_sha=snapshot.commit_sha,
+                                    commit_message=active_commit_message,
                                     embedding=file_embedding,
                                 )
                                 session.add(file_chunk)

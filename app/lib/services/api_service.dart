@@ -1069,11 +1069,18 @@ class ApiService {
           .toSet()
           .toList();
 
-      // Extract related entities
+      // Extract related entities and graph connection paths
       final relatedEntities = (data['related_entities'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           <String>[];
+      final List<String> allGraphConnections = [
+        ...evidenceItems
+            .map((e) => e.relationshipPath)
+            .whereType<String>()
+            .where((p) => p.isNotEmpty),
+        ...relatedEntities,
+      ].toSet().toList();
 
       final backendLatency = (debugSignals['latency_sec'] as num?)?.toDouble();
       final latencySec = backendLatency ?? elapsedSeconds;
@@ -1165,8 +1172,8 @@ class ApiService {
           ScoreComponent(label: 'Authority', score: authorityScore),
         ],
         routingPath: routingPath,
-        ontologyEdges: relatedEntities.isNotEmpty
-            ? relatedEntities
+        ontologyEdges: allGraphConnections.isNotEmpty
+            ? allGraphConnections
             : const [],
         citations: citations.isNotEmpty
             ? citations
@@ -2062,7 +2069,13 @@ class ApiService {
                 'Ontology Graph',
                 'Synthesized Verification',
               ],
-              ontologyEdges: relEntities,
+              ontologyEdges: [
+                ...evidenceItems
+                    .map((e) => e.relationshipPath)
+                    .whereType<String>()
+                    .where((p) => p.isNotEmpty),
+                ...relEntities,
+              ].toSet().toList(),
               citations: citations.isNotEmpty
                   ? citations
                   : (evidenceItems.isNotEmpty
