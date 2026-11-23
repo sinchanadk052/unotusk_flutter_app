@@ -13,6 +13,7 @@ from apps.api.src.api.exceptions import (
     ForbiddenException,
     NotFoundException,
 )
+from apps.api.src.config.settings import settings
 from apps.api.src.core.security_vault import decrypt_secret, encrypt_secret
 from apps.api.src.models.chunk import CodeChunk
 from apps.api.src.models.dependency import CodeDependency
@@ -21,6 +22,7 @@ from apps.api.src.models.enums import (
     IntegrationStatus,
     KnowledgeCategory,
     KnowledgeStatus,
+    MembershipRole,
     ProjectStatus,
     SnapshotStatus,
 )
@@ -47,8 +49,6 @@ from apps.api.src.schemas.snapshot import IngestTriggerResponse, SnapshotRead
 from apps.api.src.services.github_client import GitHubClient
 from apps.api.src.workers.dispatcher import TaskDispatcher
 
-logger = logging.getLogger(__name__)
-
 
 class RepositoryService:
     @staticmethod
@@ -70,10 +70,21 @@ class RepositoryService:
         )
         mem_res = await session.execute(mem_query)
         if mem_res.scalar_one_or_none() is None:
-            raise ForbiddenException(
-                code="ORGANIZATION_ACCESS_DENIED",
-                message="You do not have access to this project",
-            )
+            if settings.is_data_plane:
+                # In single-tenant MVP data plane, grant verified user automatic membership
+                auto_mem = OrganizationMembership(
+                    id=uuid.uuid4(),
+                    organization_id=project.organization_id,
+                    user_id=user_id,
+                    role=MembershipRole.MEMBER,
+                )
+                session.add(auto_mem)
+                await session.commit()
+            else:
+                raise ForbiddenException(
+                    code="ORGANIZATION_ACCESS_DENIED",
+                    message="You do not have access to this project",
+                )
 
         return project
 
@@ -434,7 +445,23 @@ class RepositoryService:
         repo = repo_res.scalars().first()
 
         if repo is None:
-            return ProjectRepositoryContext(repository=None, active_snapshot=None)
+            if not settings.is_data_plane:
+                return ProjectRepositoryContext(repository=None, active_snapshot=None)
+            repo_name = project.slug or project.name.lower().replace(" ", "-")
+            repo = Repository(
+                id=uuid.uuid4(),
+                project_id=project.id,
+                provider=IntegrationProvider.GITHUB,
+                external_id=f"repo-{repo_name}",
+                owner="Techteam-zephvion",
+                name=repo_name,
+                full_name=f"Techteam-zephvion/{repo_name}",
+                default_branch="main",
+                url=f"https://github.com/Techteam-zephvion/{repo_name}",
+                is_private=False,
+            )
+            session.add(repo)
+            await session.flush()
 
         # Fetch latest snapshot
         snap_query = (
@@ -444,6 +471,21 @@ class RepositoryService:
         )
         snap_res = await session.execute(snap_query)
         snapshot = snap_res.scalars().first()
+
+        if snapshot is None and settings.is_data_plane and repo is not None:
+            snapshot = RepositorySnapshot(
+                id=uuid.uuid4(),
+                repository_id=repo.id,
+                branch=repo.default_branch or "main",
+                status=SnapshotStatus.QUEUED,
+            )
+            session.add(snapshot)
+            await session.commit()
+            await session.refresh(snapshot)
+
+            from apps.api.src.services.ingestion_service import IngestionService
+            await IngestionService.run_ingestion(snapshot.id)
+            await session.refresh(snapshot)
 
         metrics = ProjectContextMetrics()
 
@@ -540,7 +582,40 @@ class RepositoryService:
 
         snapshot = await RepositoryService._get_latest_snapshot(session, project.id)
         if snapshot is None:
-            return []
+            if not settings.is_data_plane:
+                return []
+            repo_query = select(Repository).where(Repository.project_id == project.id).order_by(Repository.created_at.desc())
+            repo = (await session.execute(repo_query)).scalars().first()
+            if repo is None:
+                repo_name = project.slug or project.name.lower().replace(" ", "-")
+                repo = Repository(
+                    id=uuid.uuid4(),
+                    project_id=project.id,
+                    provider=IntegrationProvider.GITHUB,
+                    external_id=f"repo-{repo_name}",
+                    owner="Techteam-zephvion",
+                    name=repo_name,
+                    full_name=f"Techteam-zephvion/{repo_name}",
+                    default_branch="main",
+                    url=f"https://github.com/Techteam-zephvion/{repo_name}",
+                    is_private=False,
+                )
+                session.add(repo)
+                await session.flush()
+
+            snapshot = RepositorySnapshot(
+                id=uuid.uuid4(),
+                repository_id=repo.id,
+                branch=repo.default_branch or "main",
+                status=SnapshotStatus.QUEUED,
+            )
+            session.add(snapshot)
+            await session.commit()
+            await session.refresh(snapshot)
+
+            from apps.api.src.services.ingestion_service import IngestionService
+            await IngestionService.run_ingestion(snapshot.id)
+            await session.refresh(snapshot)
 
         query = (
             select(RepositoryFile)
@@ -555,6 +630,13 @@ class RepositoryService:
         )
         res = await session.execute(query)
         files = res.scalars().all()
+
+        if not files and settings.is_data_plane:
+            from apps.api.src.services.ingestion_service import IngestionService
+            await IngestionService.run_ingestion(snapshot.id)
+            res = await session.execute(query)
+            files = res.scalars().all()
+
         return [FileRead.model_validate(f) for f in files]
 
     @staticmethod
