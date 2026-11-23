@@ -1,12 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../theme/app_theme.dart';
 
 class MermaidDiagram extends StatefulWidget {
@@ -26,14 +23,13 @@ class MermaidDiagram extends StatefulWidget {
   State<MermaidDiagram> createState() => _MermaidDiagramState();
 }
 
-enum _DiagramViewMode { topology, web, code }
+enum _DiagramViewMode { diagram, code }
 
 class _MermaidDiagramState extends State<MermaidDiagram> {
   bool _copied = false;
-  _DiagramViewMode _viewMode = _DiagramViewMode.topology;
+  _DiagramViewMode _viewMode = _DiagramViewMode.diagram;
   bool _imageError = false;
   bool _isDownloading = false;
-  late final bool _isWebViewSupported;
 
   /// Cleans the raw Mermaid code to fix common syntax issues:
   ///  - Strips leading/trailing whitespace and fences
@@ -110,7 +106,6 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
   @override
   void initState() {
     super.initState();
-    _isWebViewSupported = !kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isAndroid || Platform.isIOS);
     _sanitizedCode = sanitizeMermaid(widget.code);
   }
 
@@ -130,23 +125,65 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
     });
   }
 
-  String _getMermaidImageUrl({String format = 'png'}) {
+  String _getMermaidImageUrl({String format = 'png', bool? isDark}) {
+    final dark = isDark ?? widget.palette.isDark;
     final cleanCode = _sanitizedCode;
+
+    final themeConfig = dark
+        ? {
+            'theme': 'dark',
+            'themeVariables': {
+              'darkMode': true,
+              'background': '#131311',
+              'primaryColor': '#2B2822',
+              'primaryTextColor': '#F4F1EC',
+              'primaryBorderColor': '#5C5446',
+              'lineColor': '#D4AF37',
+              'secondaryColor': '#38342D',
+              'tertiaryColor': '#181816',
+              'mainBkg': '#1C1A17',
+              'nodeBorder': '#E9DFD0',
+              'clusterBkg': '#181614',
+              'clusterBorder': '#4E4638',
+              'titleColor': '#F4F1EC',
+              'edgeLabelBackground': '#22201C',
+              'actorTextColor': '#F4F1EC',
+              'actorLineColor': '#E9DFD0',
+              'signalColor': '#F4F1EC',
+              'signalTextColor': '#F4F1EC',
+              'labelTextColor': '#F4F1EC',
+              'fontFamily': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            }
+          }
+        : {
+            'theme': 'default',
+            'themeVariables': {
+              'darkMode': false,
+              'background': '#FFFFFF',
+              'primaryColor': '#F2ECE1',
+              'primaryTextColor': '#0B1020',
+              'primaryBorderColor': '#948A79',
+              'lineColor': '#1E293B',
+              'secondaryColor': '#E3DDD0',
+              'tertiaryColor': '#FAF8F4',
+              'mainBkg': '#FFFFFF',
+              'nodeBorder': '#0B1020',
+              'clusterBkg': '#F7F4ED',
+              'clusterBorder': '#B3A898',
+              'titleColor': '#0B1020',
+              'edgeLabelBackground': '#FFFFFF',
+              'actorTextColor': '#0B1020',
+              'actorLineColor': '#0B1020',
+              'signalColor': '#0B1020',
+              'signalTextColor': '#0B1020',
+              'labelTextColor': '#0B1020',
+              'fontFamily': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            }
+          };
+
     final payload = jsonEncode({
       'code': cleanCode,
-      'mermaid': {
-        'theme': 'dark',
-        'themeVariables': {
-          'background': '#131311',
-          'primaryColor': '#2B2822',
-          'primaryTextColor': '#E2E0D9',
-          'primaryBorderColor': '#454035',
-          'lineColor': '#888478',
-          'secondaryColor': '#4A463B',
-          'tertiaryColor': '#181816',
-          'mainBkg': '#1D1C19',
-        }
-      }
+      'mermaid': themeConfig,
     });
     final b64 = base64Url.encode(utf8.encode(payload));
     return 'https://mermaid.ink/img/$b64?type=$format';
@@ -157,7 +194,7 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
     setState(() => _isDownloading = true);
 
     try {
-      final url = _getMermaidImageUrl(format: format);
+      final url = _getMermaidImageUrl(format: format, isDark: widget.palette.isDark);
       final response = await http.get(Uri.parse(url));
 
       if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
@@ -175,10 +212,10 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
         if (result != null && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              backgroundColor: const Color(0xFF282824),
+              backgroundColor: widget.palette.isDark ? const Color(0xFF282824) : const Color(0xFFE8E4DA),
               content: Text(
                 'Diagram saved as $fileName',
-                style: const TextStyle(color: Color(0xFFEDEDEB)),
+                style: TextStyle(color: widget.palette.text),
               ),
               duration: const Duration(seconds: 3),
             ),
@@ -191,10 +228,10 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: const Color(0xFF421D1D),
+            backgroundColor: widget.palette.isDark ? const Color(0xFF421D1D) : const Color(0xFFFDE8E8),
             content: Text(
               'Could not download image: $e',
-              style: const TextStyle(color: Color(0xFFEDEDEB)),
+              style: TextStyle(color: widget.palette.isDark ? const Color(0xFFEDEDEB) : const Color(0xFF991B1B)),
             ),
             duration: const Duration(seconds: 3),
           ),
@@ -214,106 +251,26 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
       builder: (ctx) => _MermaidFullscreenDialog(
         code: _sanitizedCode,
         palette: widget.palette,
-        imageUrl: _getMermaidImageUrl(format: 'png'),
+        imageUrl: _getMermaidImageUrl(format: 'png', isDark: widget.palette.isDark),
         onDownload: _downloadImage,
       ),
     );
   }
 
-  String _generateHtml() {
-    // Use pre-sanitized code. Mermaid.js expects raw syntax inside <pre>,
-    // so do NOT HTML-encode arrows (-->, -.->). The _sanitizeMermaidCode
-    // already stripped dangerous characters from labels.
-    final cleanCode = _sanitizedCode;
-    return '''
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-  <style>
-    body {
-      background-color: transparent;
-      margin: 0;
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
-      color: #E2E0D9;
-      overflow-x: auto;
-    }
-    .mermaid {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-    }
-    svg {
-      max-width: 100% !important;
-      height: auto !important;
-    }
-    #error-container {
-      display: none;
-      color: #FF9999;
-      padding: 16px;
-      text-align: center;
-      font-size: 13px;
-    }
-  </style>
-</head>
-<body>
-  <pre class="mermaid">
-$cleanCode
-  </pre>
-  <div id="error-container"></div>
-  <script>
-    function renderDiagram() {
-      if (typeof mermaid !== 'undefined') {
-        mermaid.initialize({
-          startOnLoad: false,
-          theme: 'dark',
-          securityLevel: 'loose',
-          themeVariables: {
-            primaryColor: '#2B2822',
-            primaryTextColor: '#E2E0D9',
-            primaryBorderColor: '#454035',
-            lineColor: '#888478',
-            secondaryColor: '#4A463B',
-            tertiaryColor: '#181816',
-            background: '#131311',
-            mainBkg: '#1D1C19'
-          }
-        });
-        mermaid.run({ suppressErrors: false }).catch(function(err) {
-          var errDiv = document.getElementById('error-container');
-          errDiv.style.display = 'block';
-          errDiv.textContent = 'Diagram render error: ' + (err.message || err);
-        });
-      }
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', renderDiagram);
-    } else {
-      renderDiagram();
-    }
-  </script>
-</body>
-</html>
-''';
-  }
-
   Widget _buildCodeView(UnoPalette p) {
+    final codeBg = p.isDark ? const Color(0xFF131311) : const Color(0xFFF9F7F2);
+    final codeTextColor = p.isDark ? const Color(0xFFE2E0D9) : const Color(0xFF141824);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      color: const Color(0xFF131311),
+      color: codeBg,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SelectableText(
           widget.code.trim(),
           style: UnoTypography.mono(
-            color: p.textSec,
+            color: codeTextColor,
             fontSize: 12,
             height: 1.5,
           ),
@@ -337,7 +294,7 @@ $cleanCode
       }
       return Container(
         padding: const EdgeInsets.all(16),
-        color: const Color(0xFF131311),
+        color: p.isDark ? const Color(0xFF131311) : const Color(0xFFFAF8F5),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -377,7 +334,7 @@ $cleanCode
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: p.bgSurface,
+                  color: p.isDark ? p.bgSurface : Colors.white,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: p.div, width: 0.8),
                 ),
@@ -497,7 +454,7 @@ $cleanCode
 
     return Container(
       padding: const EdgeInsets.all(16),
-      color: const Color(0xFF131311),
+      color: p.isDark ? const Color(0xFF131311) : const Color(0xFFFAF8F5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -516,7 +473,7 @@ $cleanCode
                   color: p.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text('INTERACTIVE TOPOLOGY', style: UnoTypography.mono(color: p.accent, fontSize: 9.5, fontWeight: FontWeight.w600)),
+                child: Text('NATIVE TOPOLOGY', style: UnoTypography.mono(color: p.accent, fontSize: 9.5, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
@@ -552,7 +509,7 @@ $cleanCode
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: p.bgSurface,
+                color: p.isDark ? p.bgSurface : Colors.white,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: color.withValues(alpha: 0.35), width: 1.0),
               ),
@@ -583,7 +540,7 @@ $cleanCode
                         return Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF181816),
+                            color: p.isDark ? const Color(0xFF181816) : const Color(0xFFF4F0E8),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: p.div, width: 0.8),
                           ),
@@ -623,7 +580,7 @@ $cleanCode
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: p.bgSurface,
+                color: p.isDark ? p.bgSurface : Colors.white,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: p.accent.withValues(alpha: 0.35), width: 1.0),
               ),
@@ -634,7 +591,7 @@ $cleanCode
                   return Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF181816),
+                      color: p.isDark ? const Color(0xFF181816) : const Color(0xFFF4F0E8),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: p.div),
                     ),
@@ -654,7 +611,7 @@ $cleanCode
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF181816),
+                color: p.isDark ? const Color(0xFF181816) : const Color(0xFFF2ECE1),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: p.div, width: 0.8),
               ),
@@ -683,7 +640,7 @@ $cleanCode
                       margin: const EdgeInsets.only(bottom: 6),
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                       decoration: BoxDecoration(
-                        color: p.bgSurface.withValues(alpha: 0.6),
+                        color: p.isDark ? p.bgSurface.withValues(alpha: 0.6) : Colors.white,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(color: p.div.withValues(alpha: 0.5), width: 0.7),
                       ),
@@ -745,14 +702,14 @@ $cleanCode
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            color: const Color(0xFF261E14),
+            color: p.isDark ? const Color(0xFF261E14) : const Color(0xFFFFF7ED),
             child: Row(
               children: [
                 Icon(LucideIcons.info, size: 13, color: p.accent),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Remote web render unavailable. Displaying Native Interactive Topology below.',
+                    'Remote render unavailable. Displaying native structured layout.',
                     style: UnoTypography.mono(color: p.accent, fontSize: 10.5),
                   ),
                 ),
@@ -764,81 +721,91 @@ $cleanCode
       );
     }
 
-    if (_isWebViewSupported) {
-      return SizedBox(
-        height: 350,
-        child: InAppWebView(
-          initialData: InAppWebViewInitialData(
-            data: _generateHtml(),
-            baseUrl: WebUri('https://cdn.jsdelivr.net'),
-          ),
-          initialSettings: InAppWebViewSettings(
-            transparentBackground: true,
-            disableVerticalScroll: false,
-            disableHorizontalScroll: false,
-          ),
-          onReceivedError: (controller, request, error) {
-            if (mounted && !_imageError) {
-              setState(() => _imageError = true);
-            }
-          },
-          onReceivedHttpError: (controller, request, errorResponse) {
-            if (mounted && !_imageError) {
-              setState(() => _imageError = true);
-            }
-          },
-        ),
-      );
-    }
+    final canvasBg = p.isDark ? const Color(0xFF131311) : const Color(0xFFFFFFFF);
 
     return Container(
-      constraints: const BoxConstraints(minHeight: 180, maxHeight: 420),
-      color: const Color(0xFF131311),
-      child: InteractiveViewer(
-        minScale: 0.5,
-        maxScale: 3.5,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Image.network(
-              _getMermaidImageUrl(format: 'png'),
-              fit: BoxFit.contain,
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return Container(
-                  height: 200,
-                  alignment: Alignment.center,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: p.accent,
+      constraints: const BoxConstraints(minHeight: 220, maxHeight: 420),
+      color: canvasBg,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: InteractiveViewer(
+              minScale: 0.5,
+              maxScale: 4.0,
+              clipBehavior: Clip.antiAlias,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Image.network(
+                    _getMermaidImageUrl(format: 'png', isDark: p.isDark),
+                    fit: BoxFit.contain,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        height: 220,
+                        alignment: Alignment.center,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: p.accent,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Rendering Mermaid diagram...',
+                              style: UnoTypography.mono(color: p.textSec, fontSize: 11),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Rendering Mermaid diagram...',
-                        style: UnoTypography.mono(color: p.textSec, fontSize: 11),
-                      ),
-                    ],
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted && !_imageError) {
+                          setState(() => _imageError = true);
+                        }
+                      });
+                      return const SizedBox.shrink();
+                    },
                   ),
-                );
-              },
-              errorBuilder: (context, error, stackTrace) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted && !_imageError) {
-                    setState(() => _imageError = true);
-                  }
-                });
-                return const SizedBox.shrink();
-              },
+                ),
+              ),
             ),
           ),
-        ),
+          // Quick shortcut pill to maximize into full screen
+          Positioned(
+            bottom: 8,
+            right: 8,
+            child: InkWell(
+              onTap: _openFullscreen,
+              borderRadius: BorderRadius.circular(4),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: (p.isDark ? const Color(0xFF1D1B18) : Colors.white).withValues(alpha: 0.88),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: p.div, width: 0.6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(LucideIcons.maximize2, size: 10, color: p.textSec),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Fullscreen',
+                      style: UnoTypography.mono(color: p.textSec, fontSize: 9.5),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -998,11 +965,13 @@ $cleanCode
   @override
   Widget build(BuildContext context) {
     final p = widget.palette;
+    final cardBg = p.isDark ? const Color(0xFF131311) : const Color(0xFFFFFFFF);
+    final headerBg = p.isDark ? const Color(0xFF1D1B18) : const Color(0xFFF4F0E8);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF131311),
+        color: cardBg,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: p.div, width: 1),
       ),
@@ -1014,7 +983,7 @@ $cleanCode
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF1D1C19),
+              color: headerBg,
               border: Border(bottom: BorderSide(color: p.div, width: 0.8)),
             ),
             child: Row(
@@ -1030,10 +999,10 @@ $cleanCode
                   ),
                 ),
                 const Spacer(),
-                // Segmented Toggle: Topology | Web | Code
+                // Segmented Toggle: Diagram | Code
                 Container(
                   decoration: BoxDecoration(
-                    color: p.bgSurface,
+                    color: p.isDark ? const Color(0xFF262420) : const Color(0xFFE8E2D5),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: p.div, width: 0.6),
                   ),
@@ -1041,17 +1010,10 @@ $cleanCode
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _buildToggleButton(
-                        label: 'Topology',
-                        icon: LucideIcons.boxes,
-                        active: _viewMode == _DiagramViewMode.topology,
-                        onTap: () => setState(() => _viewMode = _DiagramViewMode.topology),
-                        p: p,
-                      ),
-                      _buildToggleButton(
-                        label: 'Web View',
+                        label: 'Diagram',
                         icon: LucideIcons.eye,
-                        active: _viewMode == _DiagramViewMode.web,
-                        onTap: () => setState(() => _viewMode = _DiagramViewMode.web),
+                        active: _viewMode == _DiagramViewMode.diagram,
+                        onTap: () => setState(() => _viewMode = _DiagramViewMode.diagram),
                         p: p,
                       ),
                       _buildToggleButton(
@@ -1080,10 +1042,8 @@ $cleanCode
           // Content body
           if (_viewMode == _DiagramViewMode.code)
             _buildCodeView(p)
-          else if (_viewMode == _DiagramViewMode.web)
-            _buildDiagramView(p)
           else
-            _buildNativeVisualFlowchart(p),
+            _buildDiagramView(p),
         ],
       ),
     );
@@ -1156,11 +1116,16 @@ class _MermaidFullscreenDialogState extends State<_MermaidFullscreenDialog> {
   @override
   Widget build(BuildContext context) {
     final p = widget.palette;
+    final dialogBg = p.isDark ? const Color(0xFF131311) : const Color(0xFFFAF8F5);
+    final topBarBg = p.isDark ? const Color(0xFF1D1B18) : const Color(0xFFF2EFE9);
+    final codeBg = p.isDark ? const Color(0xFF100F0D) : const Color(0xFFF7F4ED);
+    final codeTextColor = p.isDark ? const Color(0xFFE2E0D9) : const Color(0xFF141824);
+    final pillBg = p.isDark ? const Color(0xEE1D1C19) : const Color(0xEEFFFFFF);
 
     return Dialog.fullscreen(
-      backgroundColor: const Color(0xFF131311),
+      backgroundColor: dialogBg,
       child: Scaffold(
-        backgroundColor: const Color(0xFF131311),
+        backgroundColor: dialogBg,
         body: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1169,7 +1134,7 @@ class _MermaidFullscreenDialogState extends State<_MermaidFullscreenDialog> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1D1C19),
+                  color: topBarBg,
                   border: Border(bottom: BorderSide(color: p.div, width: 0.8)),
                 ),
                 child: Row(
@@ -1188,7 +1153,7 @@ class _MermaidFullscreenDialogState extends State<_MermaidFullscreenDialog> {
                     // Segmented Toggle: Diagram | Code
                     Container(
                       decoration: BoxDecoration(
-                        color: p.bgSurface,
+                        color: p.isDark ? const Color(0xFF262420) : const Color(0xFFE8E2D5),
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: p.div, width: 0.6),
                       ),
@@ -1260,7 +1225,7 @@ class _MermaidFullscreenDialogState extends State<_MermaidFullscreenDialog> {
                     // Icon-only Download Menu
                     PopupMenuButton<String>(
                       tooltip: 'Download diagram',
-                      color: const Color(0xFF20201D),
+                      color: p.isDark ? const Color(0xFF20201D) : const Color(0xFFFFFFFF),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
                         side: BorderSide(color: p.div, width: 0.8),
@@ -1353,13 +1318,13 @@ class _MermaidFullscreenDialogState extends State<_MermaidFullscreenDialog> {
               Expanded(
                 child: _showCode
                     ? Container(
-                        color: const Color(0xFF131311),
+                        color: codeBg,
                         padding: const EdgeInsets.all(24),
                         child: SingleChildScrollView(
                           child: SelectableText(
                             widget.code.trim(),
                             style: UnoTypography.mono(
-                              color: p.text,
+                              color: codeTextColor,
                               fontSize: 13,
                               height: 1.6,
                             ),
@@ -1426,7 +1391,7 @@ class _MermaidFullscreenDialogState extends State<_MermaidFullscreenDialog> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xDD1D1C19),
+                                  color: pillBg,
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(color: p.div, width: 0.6),
                                 ),
