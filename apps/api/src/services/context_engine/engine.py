@@ -614,6 +614,19 @@ class ProjectContextEngine:
             thinking_tier=thinking_tier,
         )
 
+        # Direction 3: Strict AST Citation Verification Gate
+        from apps.api.src.services.llm.citation_verifier import ASTCitationVerifier
+
+        sanitized_content, citation_stats = await ASTCitationVerifier.verify_and_sanitize_async(
+            content=answer.content,
+            snapshot_id=snapshot_id,
+            session=session,
+            evidence_items=all_evidence_items,
+            strip_hallucinated_lines=True,
+        )
+        answer.content = sanitized_content
+        answer.debug_signals["citation_verification"] = citation_stats
+
         # Attach retrieval debug signals
         has_vector = any("vector_similarity" in c.signals for c in raw_candidates)
         has_semantic = any("semantic_match" in c.signals for c in raw_candidates)
