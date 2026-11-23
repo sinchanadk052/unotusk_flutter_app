@@ -132,6 +132,21 @@ class _AppShellState extends State<AppShell> {
   bool _sidebarOpen = true;
   String _activeView = 'chat'; // chat, spec-history, graph, feed, admin
   String _defaultSettingsTab = 'general';
+  String? _targetFilePath;
+  int? _targetFileLine;
+
+  void _handleCitationTap(String file, String? lines) {
+    int? line;
+    if (lines != null && lines.isNotEmpty) {
+      final clean = lines.replaceAll(RegExp(r'[^0-9\-]'), '').split('-').first.trim();
+      line = int.tryParse(clean);
+    }
+    setState(() {
+      _targetFilePath = file;
+      _targetFileLine = line;
+      _activeView = 'files';
+    });
+  }
 
   String? _activeConversationId;
   final List<ChatMessage> _messages = [];
@@ -227,79 +242,14 @@ class _AppShellState extends State<AppShell> {
       _appStage = 'workspace';
     });
     
-    // Automatic Port Shift and Login for Desktop-Driven Multi-Server Navigation
-    if (project.port != null) {
-      final currentHost = Uri.parse(ApiService.baseUrl).host;
-      final targetUrl = 'http://$currentHost:${project.port}';
-      if (ApiService.baseUrl != targetUrl) {
-        ApiService.setBaseUrl(targetUrl, persist: false);
-        try {
-          // Signup acts as auto-login via our modified backend
-          await ApiService.createOrganisation(
-            fullName: _user.name,
-            orgName: 'Acme Corporation',
-            password: 'password123',
-            role: _user.role,
-            email: _user.email,
-          );
-        } catch (_) {
-          try {
-            await ApiService.login(
-              email: _user.email,
-              password: 'password123',
-            );
-          } catch (_) {}
-        }
-        
-        // After logging into the target server, fetch its real project UUID
-        try {
-          final serverProjects = await ApiService.fetchProjects();
-          if (serverProjects.isNotEmpty) {
-            final targetServerProj = serverProjects.first;
-            project = targetServerProj.copyWith(
-              repositoryName: (targetServerProj.repositoryName != null && targetServerProj.repositoryName!.isNotEmpty)
-                  ? targetServerProj.repositoryName
-                  : project.repositoryName,
-              defaultBranch: targetServerProj.defaultBranch ?? project.defaultBranch,
-            );
-            setState(() {
-              _openedProject = project;
-            });
-          }
-        } catch (_) {}
-      }
-    }
-
+    // Control Plane Gateway (:28000) routes /api/v1/projects/{project.id}/*
+    // automatically using the user's Control Plane JWT. No password123 login!
     ApiService.setActiveProject(project);
     ApiService.fetchRecentChats(projectId: project.id);
   }
 
-  void _handleBackToProjects() async {
+  void _handleBackToProjects() {
     _clearTimers();
-    
-    // Revert to Control Plane Server
-    final currentHost = Uri.parse(ApiService.baseUrl).host;
-    final controlPlaneUrl = 'http://$currentHost:28000';
-    if (ApiService.baseUrl != controlPlaneUrl) {
-      ApiService.setBaseUrl(controlPlaneUrl);
-      try {
-        await ApiService.createOrganisation(
-          fullName: _user.name,
-          orgName: 'Acme Corporation',
-          password: 'password123',
-          role: _user.role,
-          email: _user.email,
-        );
-      } catch (_) {
-        try {
-          await ApiService.login(
-            email: _user.email,
-            password: 'password123',
-          );
-        } catch (_) {}
-      }
-    }
-
     setState(() {
       _activeConversationId = null;
       _messages.clear();
@@ -389,6 +339,13 @@ class _AppShellState extends State<AppShell> {
       );
 
       if (!mounted) return;
+
+      // Sync active project if ApiService resolved or self-healed to a different server UUID
+      if (ApiService.activeProject != null &&
+          _openedProject != null &&
+          ApiService.activeProject!.id != _openedProject!.id) {
+        _openedProject = _openedProject!.copyWith(id: ApiService.activeProject!.id);
+      }
 
       // Update the active conversation ID with the permanent UUID assigned by the server
       if (responseData.conversationId != null && responseData.conversationId!.isNotEmpty) {
@@ -776,7 +733,11 @@ class _AppShellState extends State<AppShell> {
           onNavigateView: (v) => setState(() => _activeView = v),
         );
       case 'files':
-        return FilesScreen(palette: palette);
+        return FilesScreen(
+          palette: palette,
+          initialFilePath: _targetFilePath,
+          initialLine: _targetFileLine,
+        );
       case 'discoveries':
         return DiscoveriesScreen(
           palette: palette,
@@ -788,14 +749,23 @@ class _AppShellState extends State<AppShell> {
       case 'knowledge':
         return KnowledgeScreen(
           palette: palette,
-          onNavigateToFile: (path) => setState(() => _activeView = 'files'),
+          onNavigateToFile: (path) => _handleCitationTap(path, null),
         );
       case 'spec-history':
         return SpecHistoryScreen(palette: palette);
       case 'graph':
-        return OntologyGraphScreen(palette: palette);
+        return OntologyGraphScreen(
+          palette: palette,
+          projectId: _openedProject?.id,
+          projectName: _openedProjectName,
+          onNavigateToFile: (path) => _handleCitationTap(path, null),
+        );
       case 'feed':
-        return IngestionFeedScreen(palette: palette);
+        return IngestionFeedScreen(
+          palette: palette,
+          projectId: _openedProject?.id,
+          projectName: _openedProjectName,
+        );
       case 'admin':
         return AdminScreen(
           palette: palette,
@@ -813,6 +783,7 @@ class _AppShellState extends State<AppShell> {
           onSubmitQuery: _handleSubmitQuery,
           userName: _user.name,
           projectName: _openedProjectName,
+          onCitationTap: _handleCitationTap,
         );
     }
   }

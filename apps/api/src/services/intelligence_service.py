@@ -118,7 +118,24 @@ class IntelligenceService:
     async def _get_active_snapshot(
         session: AsyncSession,
         project_id: uuid.UUID,
+        branch: str | None = None,
     ) -> RepositorySnapshot:
+        if branch:
+            branch_stmt = (
+                select(RepositorySnapshot)
+                .join(Repository, Repository.id == RepositorySnapshot.repository_id)
+                .where(
+                    Repository.project_id == project_id,
+                    RepositorySnapshot.branch == branch,
+                    RepositorySnapshot.status == SnapshotStatus.COMPLETED,
+                )
+                .order_by(RepositorySnapshot.created_at.desc())
+                .limit(1)
+            )
+            branch_snap = (await session.execute(branch_stmt)).scalar_one_or_none()
+            if branch_snap:
+                return branch_snap
+
         stmt = (
             select(RepositorySnapshot)
             .join(Repository, Repository.id == RepositorySnapshot.repository_id)
@@ -131,12 +148,52 @@ class IntelligenceService:
         )
         res = await session.execute(stmt)
         snap = res.scalar_one_or_none()
-        if snap is None:
-            raise BadRequestException(
-                code="NO_INDEXED_SNAPSHOT",
-                message="Project repository has not been indexed yet. Please ingest a repository first.",
+        if snap is not None:
+            return snap
+
+        # Check if snapshot is currently being indexed/processed
+        in_progress_stmt = (
+            select(RepositorySnapshot)
+            .join(Repository, Repository.id == RepositorySnapshot.repository_id)
+            .where(
+                Repository.project_id == project_id,
+                RepositorySnapshot.status.in_([
+                    SnapshotStatus.QUEUED,
+                    SnapshotStatus.CLONING,
+                    SnapshotStatus.SCANNING,
+                    SnapshotStatus.PARSING,
+                    SnapshotStatus.INDEXING,
+                ]),
             )
-        return snap
+            .order_by(RepositorySnapshot.created_at.desc())
+            .limit(1)
+        )
+        in_progress = (await session.execute(in_progress_stmt)).scalar_one_or_none()
+        if in_progress is not None:
+            raise BadRequestException(
+                code="INGESTION_IN_PROGRESS",
+                message=f"Repository ingestion is currently in progress (status: {in_progress.status.value}). Please allow a few moments for indexing to complete.",
+            )
+
+        # Check if repository exists and auto-trigger initial ingestion
+        repo_stmt = select(Repository).where(Repository.project_id == project_id).limit(1)
+        repo = (await session.execute(repo_stmt)).scalar_one_or_none()
+        if repo is not None:
+            try:
+                from apps.api.src.services.repository_service import RepositoryService
+
+                await RepositoryService.trigger_ingestion_system(session, project_id, repo.id)
+                raise BadRequestException(
+                    code="INGESTION_TRIGGERED",
+                    message="Repository indexing has been automatically triggered. Please allow a few moments for analysis to complete before asking questions.",
+                )
+            except Exception:
+                pass
+
+        raise BadRequestException(
+            code="NO_INDEXED_SNAPSHOT",
+            message="Project repository has not been indexed yet. Please ingest a repository first.",
+        )
 
     @classmethod
     async def ask_question(
@@ -148,9 +205,11 @@ class IntelligenceService:
         conversation_id: uuid.UUID | None = None,
         thinking_tier: str | None = None,
         enable_structure_aware_star_rag: bool | None = None,
+        branch: str | None = None,
+        enable_star_rag: bool | None = None,
     ) -> GroundedAnswerResponse:
         project = await cls._verify_project_access(session, user_id, project_id)
-        snapshot = await cls._get_active_snapshot(session, project_id)
+        snapshot = await cls._get_active_snapshot(session, project_id, branch=branch)
 
         # 1. Resolve or create Conversation
         if conversation_id:
@@ -221,6 +280,7 @@ class IntelligenceService:
             project_id=project.id,
             thinking_tier=thinking_tier,
             enable_structure_aware_star_rag=enable_structure_aware_star_rag,
+            enable_star_rag=enable_star_rag,
         )
 
         # 5. Persist Assistant Message

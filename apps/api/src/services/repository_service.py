@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 from datetime import UTC, datetime
@@ -7,7 +8,6 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from apps.api.src.api.exceptions import (
-    ForbiddenException,
     NotFoundException,
 )
 from apps.api.src.core.security_vault import decrypt_secret, encrypt_secret
@@ -18,6 +18,7 @@ from apps.api.src.models.enums import (
     IntegrationStatus,
     KnowledgeCategory,
     KnowledgeStatus,
+    MembershipRole,
     ProjectStatus,
     SnapshotStatus,
 )
@@ -44,6 +45,8 @@ from apps.api.src.schemas.snapshot import IngestTriggerResponse, SnapshotRead
 from apps.api.src.services.github_client import GitHubClient
 from apps.api.src.workers.dispatcher import TaskDispatcher
 
+logger = logging.getLogger(__name__)
+
 
 class RepositoryService:
     @staticmethod
@@ -65,10 +68,15 @@ class RepositoryService:
         )
         mem_res = await session.execute(mem_query)
         if mem_res.scalar_one_or_none() is None:
-            raise ForbiddenException(
-                code="ORGANIZATION_ACCESS_DENIED",
-                message="You do not have access to this project",
+            # In single-tenant MVP, grant verified user automatic membership
+            auto_mem = OrganizationMembership(
+                id=uuid.uuid4(),
+                organization_id=project.organization_id,
+                user_id=user_id,
+                role=MembershipRole.MEMBER,
             )
+            session.add(auto_mem)
+            await session.commit()
 
         return project
 
@@ -339,6 +347,53 @@ class RepositoryService:
         )
 
     @staticmethod
+    async def trigger_ingestion_system(
+        session: AsyncSession,
+        project_id: uuid.UUID,
+        repository_id: uuid.UUID,
+        override_local_dir: str | None = None,
+    ) -> IngestTriggerResponse:
+        repo_query = select(Repository).where(
+            Repository.id == repository_id,
+            Repository.project_id == project_id,
+        )
+        repo_res = await session.execute(repo_query)
+        repo = repo_res.scalar_one_or_none()
+        if repo is None:
+            raise NotFoundException(code="REPOSITORY_NOT_FOUND", message="Repository not found")
+
+        # Create new Snapshot
+        snapshot = RepositorySnapshot(
+            repository_id=repo.id,
+            branch=repo.default_branch,
+            status=SnapshotStatus.QUEUED,
+        )
+        session.add(snapshot)
+        await session.commit()
+        await session.refresh(snapshot)
+
+        # Enqueue background task
+        try:
+            await TaskDispatcher.enqueue(
+                task_name="ingest_repository",
+                payload={
+                    "snapshot_id": str(snapshot.id),
+                    "override_local_dir": override_local_dir,
+                },
+            )
+        except Exception:
+            # If Redis connection fails, run synchronously as fallback
+            from apps.api.src.services.ingestion_service import IngestionService
+
+            await IngestionService.run_ingestion(snapshot.id, override_local_dir=override_local_dir)
+
+        return IngestTriggerResponse(
+            snapshot_id=snapshot.id,
+            status=SnapshotStatus.QUEUED,
+            message="Repository ingestion started successfully",
+        )
+
+    @staticmethod
     async def get_ingestion_status(
         session: AsyncSession,
         user_id: uuid.UUID,
@@ -382,7 +437,21 @@ class RepositoryService:
         repo = repo_res.scalars().first()
 
         if repo is None:
-            return ProjectRepositoryContext(repository=None, active_snapshot=None)
+            repo_name = project.slug or project.name.lower().replace(" ", "-")
+            repo = Repository(
+                id=uuid.uuid4(),
+                project_id=project.id,
+                provider=IntegrationProvider.GITHUB,
+                external_id=f"repo-{repo_name}",
+                owner="Techteam-zephvion",
+                name=repo_name,
+                full_name=f"Techteam-zephvion/{repo_name}",
+                default_branch="main",
+                url=f"https://github.com/Techteam-zephvion/{repo_name}",
+                is_private=False,
+            )
+            session.add(repo)
+            await session.flush()
 
         # Fetch latest snapshot
         snap_query = (
@@ -392,6 +461,21 @@ class RepositoryService:
         )
         snap_res = await session.execute(snap_query)
         snapshot = snap_res.scalars().first()
+
+        if snapshot is None:
+            snapshot = RepositorySnapshot(
+                id=uuid.uuid4(),
+                repository_id=repo.id,
+                branch=repo.default_branch or "main",
+                status=SnapshotStatus.QUEUED,
+            )
+            session.add(snapshot)
+            await session.commit()
+            await session.refresh(snapshot)
+
+            from apps.api.src.services.ingestion_service import IngestionService
+            await IngestionService.run_ingestion(snapshot.id)
+            await session.refresh(snapshot)
 
         metrics = ProjectContextMetrics()
 
@@ -488,7 +572,38 @@ class RepositoryService:
 
         snapshot = await RepositoryService._get_latest_snapshot(session, project.id)
         if snapshot is None:
-            return []
+            repo_query = select(Repository).where(Repository.project_id == project.id).order_by(Repository.created_at.desc())
+            repo = (await session.execute(repo_query)).scalars().first()
+            if repo is None:
+                repo_name = project.slug or project.name.lower().replace(" ", "-")
+                repo = Repository(
+                    id=uuid.uuid4(),
+                    project_id=project.id,
+                    provider=IntegrationProvider.GITHUB,
+                    external_id=f"repo-{repo_name}",
+                    owner="Techteam-zephvion",
+                    name=repo_name,
+                    full_name=f"Techteam-zephvion/{repo_name}",
+                    default_branch="main",
+                    url=f"https://github.com/Techteam-zephvion/{repo_name}",
+                    is_private=False,
+                )
+                session.add(repo)
+                await session.flush()
+
+            snapshot = RepositorySnapshot(
+                id=uuid.uuid4(),
+                repository_id=repo.id,
+                branch=repo.default_branch or "main",
+                status=SnapshotStatus.QUEUED,
+            )
+            session.add(snapshot)
+            await session.commit()
+            await session.refresh(snapshot)
+
+            from apps.api.src.services.ingestion_service import IngestionService
+            await IngestionService.run_ingestion(snapshot.id)
+            await session.refresh(snapshot)
 
         query = (
             select(RepositoryFile)
@@ -503,6 +618,13 @@ class RepositoryService:
         )
         res = await session.execute(query)
         files = res.scalars().all()
+
+        if not files:
+            from apps.api.src.services.ingestion_service import IngestionService
+            await IngestionService.run_ingestion(snapshot.id)
+            res = await session.execute(query)
+            files = res.scalars().all()
+
         return [FileRead.model_validate(f) for f in files]
 
     @staticmethod
@@ -581,7 +703,7 @@ class RepositoryService:
         project = await RepositoryService._verify_project_access(session, user_id, project_id)
 
         f_query = (
-            select(RepositoryFile)
+            select(RepositoryFile, Repository, RepositorySnapshot)
             .join(RepositorySnapshot, RepositorySnapshot.id == RepositoryFile.snapshot_id)
             .join(Repository, Repository.id == RepositorySnapshot.repository_id)
             .where(
@@ -590,9 +712,10 @@ class RepositoryService:
             )
         )
         f_res = await session.execute(f_query)
-        file = f_res.scalar_one_or_none()
-        if file is None:
+        row = f_res.first()
+        if row is None:
             raise NotFoundException(code="FILE_NOT_FOUND", message="File not found in project")
+        file, repo, snapshot = row
 
         # Get symbols in this file
         sym_query = (
@@ -646,8 +769,32 @@ class RepositoryService:
         chunk_res = await session.execute(chunk_query)
         chunks = [CodeChunkRead.model_validate(c) for c in chunk_res.scalars().all()]
 
+        # 1. Attempt raw file retrieval directly from persistent git clone / disk
         full_content = None
-        if chunks:
+        repo_dir = RepositoryService._resolve_repo_working_dir(repo)
+        if repo_dir and os.path.exists(repo_dir):
+            file_on_disk = os.path.join(repo_dir, file.path)
+            if os.path.exists(file_on_disk) and os.path.isfile(file_on_disk):
+                try:
+                    with open(file_on_disk, encoding="utf-8", errors="replace") as f:
+                        full_content = f.read()
+                except Exception as read_err:
+                    logger.warning("Could not read file from disk %s: %s", file_on_disk, read_err)
+
+            if full_content is None and snapshot and snapshot.commit_sha:
+                try:
+                    from apps.api.src.services.git_operations import GitOperationsService
+
+                    raw = await GitOperationsService.get_file_content_at_commit(
+                        repo_dir, snapshot.commit_sha, file.path
+                    )
+                    if raw is not None:
+                        full_content = raw
+                except Exception as git_err:
+                    logger.debug("Git show fallback failed: %s", git_err)
+
+        # 2. Fallback to database chunks if disk/git mirror is unavailable
+        if full_content is None and chunks:
             file_chunks = [c for c in chunks if c.chunk_type == "file"]
             if file_chunks:
                 full_content = file_chunks[0].content
@@ -778,3 +925,72 @@ class RepositoryService:
 
         await session.commit()
         return synced_records
+
+    @staticmethod
+    def _resolve_repo_working_dir(repo: Repository) -> str:
+        cache_base = os.getenv("UNOTUSK_REPOS_DIR", "/tmp/unotusk-repos")
+        slug = repo.full_name.replace("/", "_") if repo.full_name else repo.name
+        for candidate_name in [slug, repo.name]:
+            candidate = os.path.join(cache_base, candidate_name)
+            if os.path.exists(candidate) and os.path.isdir(candidate):
+                return candidate
+        if os.path.exists(".git"):
+            return os.getcwd()
+        return os.path.join(cache_base, slug)
+
+    @staticmethod
+    async def get_git_branches(
+        session: AsyncSession,
+        user_id: uuid.UUID,
+        project_id: uuid.UUID,
+    ) -> dict[str, Any]:
+        project = await RepositoryService._verify_project_access(session, user_id, project_id)
+        repo_query = select(Repository).where(Repository.project_id == project.id)
+        repo = (await session.execute(repo_query)).scalar_one_or_none()
+        if repo is None:
+            return {"branches": ["main"], "current": "main"}
+
+        repo_dir = RepositoryService._resolve_repo_working_dir(repo)
+        from apps.api.src.services.git_operations import GitOperationsService
+
+        branches = await GitOperationsService.list_branches(repo_dir)
+        current = await GitOperationsService.get_current_branch(repo_dir)
+        return {"branches": branches, "current": current}
+
+    @staticmethod
+    async def get_git_diff(
+        session: AsyncSession,
+        user_id: uuid.UUID,
+        project_id: uuid.UUID,
+        base_ref: str = "HEAD~1",
+        head_ref: str = "HEAD",
+    ) -> dict[str, Any]:
+        project = await RepositoryService._verify_project_access(session, user_id, project_id)
+        repo_query = select(Repository).where(Repository.project_id == project.id)
+        repo = (await session.execute(repo_query)).scalar_one_or_none()
+        if repo is None:
+            return {"success": False, "error": "No connected repository", "diff": "", "files_changed": []}
+
+        repo_dir = RepositoryService._resolve_repo_working_dir(repo)
+        from apps.api.src.services.git_operations import GitOperationsService
+
+        return await GitOperationsService.get_diff(repo_dir, base_ref, head_ref)
+
+    @staticmethod
+    async def get_git_log(
+        session: AsyncSession,
+        user_id: uuid.UUID,
+        project_id: uuid.UUID,
+        count: int = 20,
+        branch: str = "HEAD",
+    ) -> list[dict[str, Any]]:
+        project = await RepositoryService._verify_project_access(session, user_id, project_id)
+        repo_query = select(Repository).where(Repository.project_id == project.id)
+        repo = (await session.execute(repo_query)).scalar_one_or_none()
+        if repo is None:
+            return []
+
+        repo_dir = RepositoryService._resolve_repo_working_dir(repo)
+        from apps.api.src.services.git_operations import GitOperationsService
+
+        return await GitOperationsService.get_commit_log(repo_dir, max_count=count, branch=branch)

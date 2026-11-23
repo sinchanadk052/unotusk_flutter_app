@@ -49,6 +49,7 @@ legacy/
 docs/Unotusk MVP Design/*
 # Chat sessions
 sessions/
+motion-graphics/
 
 # Root Flutter artifacts (App is in app/)
 /.dart_tool/
@@ -62,4 +63,3 @@ sessions/
 /lib/
 /assets/
 /analysis_options.yaml
-

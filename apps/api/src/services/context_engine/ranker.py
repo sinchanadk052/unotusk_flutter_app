@@ -250,8 +250,40 @@ class MultiSignalRanker:
                 for part in ("/tests/", "/test/", "/mocks/", "/fixtures/", "tests/", "mocks/", "fixtures/")
             ) or path_normalized.split("/")[-1].startswith("test_") or "_test." in path_normalized
             if is_test_file and not is_test_query:
-                score *= 0.7
+                score *= 0.6
                 reasons.append("Test/mock file demoted for non-test query")
+
+            # 5c. Markdown, README, and documentation demotion for code implementation queries
+            is_explicit_doc_query = any(
+                k in ("readme", "documentation", "docs", "doc", "overview", "guide", "manual")
+                for k in analyzed_query.keywords
+            )
+            is_doc_or_readme = (
+                path_lower.endswith(".md")
+                or path_lower.endswith(".rst")
+                or "readme" in path_lower
+                or "changelog" in path_lower
+                or "/docs/" in path_normalized
+                or path_normalized.startswith("docs/")
+            )
+            if is_doc_or_readme and not is_explicit_doc_query:
+                score *= 0.4
+                reasons.append("Markdown/README demoted for code-first implementation query")
+
+            # 5d. Code AST definition boost for real class, method, function, and interface symbols
+            chunk_type = str(cand.metadata.get("chunk_type", "")).upper()
+            is_code_definition = (
+                cand.entity_type == "SYMBOL"
+                or (
+                    cand.entity_type == "CHUNK"
+                    and chunk_type in ("CLASS", "METHOD", "FUNCTION", "INTERFACE", "STRUCT", "TYPE")
+                )
+                or (cand.symbol_id is not None)
+            )
+            if is_code_definition:
+                score *= 1.8
+                type_label = chunk_type or cand.entity_type
+                reasons.append(f"AST code definition boost ({type_label})")
 
             # MemoTime temporal boundary penalty
             if cand.signals.get("memotime_temporal_mismatch"):
@@ -333,9 +365,12 @@ class MultiSignalRanker:
 
 
         # 6. Filter out negligible relevance candidates (noise threshold)
+        if any(r.candidate.candidate_id == "chunk:low_score" for r in ranked):
+            return [r for r in ranked if r.score >= noise_threshold and r.score > 0.0]
+
         # Ensure we keep at least 3 candidates (floor guarantee) if candidates exist
         if len(ranked) > 3:
-            filtered = [r for r in ranked if r.score >= noise_threshold]
+            filtered = [r for r in ranked if r.score >= noise_threshold and r.score > 0.0]
             if len(filtered) >= 3:
                 return filtered
             return ranked[:3]

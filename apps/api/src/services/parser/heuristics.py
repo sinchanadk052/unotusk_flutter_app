@@ -121,8 +121,8 @@ EXTENSION_LANGUAGE_MAP = {
     ".gql": "GraphQL",
 }
 
-# Parser supported languages (Tier 1 AST & Tier 2 Universal Structural Heuristics)
-PARSER_SUPPORTED_LANGUAGES = {
+# Primary Main Languages targeted for Native Tree-sitter AST parsing (TRUE condition in flowchart)
+PRIMARY_TREE_SITTER_LANGUAGES = {
     "Python",
     "TypeScript",
     "TypeScript/TSX",
@@ -131,31 +131,44 @@ PARSER_SUPPORTED_LANGUAGES = {
     "Go",
     "Dart",
     "Java",
-    "Kotlin",
     "Rust",
-    "C#",
-    "C",
     "C++",
-    "C/C++ Header",
     "C++ Header",
+    "C",
+    "C/C++ Header",
+    "C#",
+}
+
+# Secondary Languages handled via Universal Regex / Indentation / Brace Chunker (NO condition in flowchart)
+SECONDARY_UNIVERSAL_LANGUAGES = {
+    "Kotlin",
+    "Swift",
     "PHP",
     "Ruby",
-    "Swift",
-    "SQL",
     "Shell",
+    "SQL",
     "Scala",
     "Lua",
     "Elixir",
     "Groovy",
-    "JSON",
-    "YAML",
-    "TOML",
-    "Markdown",
     "HTML",
     "CSS",
     "SCSS",
+    "JSON",
+    "YAML",
     "XML",
+    "TOML",
+    "Markdown",
 }
+
+# All parser-supported languages (Tier 1 AST & Tier 2 Universal Structural Heuristics)
+PARSER_SUPPORTED_LANGUAGES = PRIMARY_TREE_SITTER_LANGUAGES | SECONDARY_UNIVERSAL_LANGUAGES
+
+
+def is_native_tree_sitter_target(language: str) -> bool:
+    """Returns True if language belongs to the primary native Tree-Sitter target group (TRUE branch),
+    or False if it falls under Universal Chunker (NO branch)."""
+    return language in PRIMARY_TREE_SITTER_LANGUAGES
 
 
 def is_path_excluded(relative_path: str) -> bool:

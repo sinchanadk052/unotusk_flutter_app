@@ -13,6 +13,7 @@ class ApiEndpoints {
   static String projectSelectRepository(String projectId) => '/projects/$projectId/repositories/select';
   static String projectTriggerIngest(String projectId, String repositoryId) => '/projects/$projectId/repositories/$repositoryId/ingest';
   static String projectIngestionStatus(String projectId, String ingestionId) => '/projects/$projectId/ingestions/$ingestionId';
+  static String projectIngestionStream(String projectId) => '/projects/$projectId/ingestion/stream';
   static String projectSnapshots(String projectId) => '/projects/$projectId/snapshots';
   static String projectRepositoryContext(String projectId) => '/projects/$projectId/repository';
   static String projectFiles(String projectId, {int limit = 500}) => '/projects/$projectId/files?limit=$limit';
@@ -55,4 +56,10 @@ class ApiEndpoints {
   static String projectServices(String projectId) => '/projects/$projectId/services';
   static String projectServiceDetail(String projectId, String serviceId) => '/projects/$projectId/services/$serviceId';
 
+  // Git Operations & Live Branches
+  static String projectGitBranches(String projectId) => '/projects/$projectId/git/branches';
+  static String projectGitDiff(String projectId, {String base = 'HEAD~1', String head = 'HEAD'}) =>
+      '/projects/$projectId/git/diff?base=$base&head=$head';
+  static String projectGitLog(String projectId, {int count = 20, String branch = 'HEAD'}) =>
+      '/projects/$projectId/git/log?count=$count&branch=$branch';
 }
