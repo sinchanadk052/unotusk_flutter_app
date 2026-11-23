@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from alembic import op
 
 revision: str = "0015_hnsw_vector_index"
-down_revision: str | Sequence[str] | None = "0014_conversation_archived_pinned"
+down_revision: str | Sequence[str] | None = "0014_conv_archived_pinned"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

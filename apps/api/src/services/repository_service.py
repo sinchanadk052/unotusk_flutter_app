@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 logger = logging.getLogger(__name__)
 
 from apps.api.src.api.exceptions import (
+    ForbiddenException,
     NotFoundException,
 )
 from apps.api.src.config.settings import settings
