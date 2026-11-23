@@ -986,6 +986,63 @@ class _ResponseCardState extends State<_ResponseCard> {
                                                   size: 12, color: p.accent),
                                             ],
                                           ),
+                                          Builder(
+                                            builder: (context) {
+                                              final List<Widget> tags = [];
+                                              if (ev.symbol != null && ev.symbol!.isNotEmpty) {
+                                                tags.add(_buildEvidenceTag(
+                                                  icon: LucideIcons.box,
+                                                  label: ev.symbol!,
+                                                  color: p.accent,
+                                                ));
+                                              }
+                                              if (ev.commitSha != null &&
+                                                  ev.commitSha!.isNotEmpty &&
+                                                  ev.commitSha != 'unknown') {
+                                                tags.add(_buildEvidenceTag(
+                                                  icon: LucideIcons.gitCommit,
+                                                  label: ev.commitSha!.length > 7
+                                                      ? ev.commitSha!.substring(0, 7)
+                                                      : ev.commitSha!,
+                                                  color: p.textSec,
+                                                ));
+                                              }
+                                              if (ev.relationshipPath != null &&
+                                                  ev.relationshipPath!.isNotEmpty) {
+                                                tags.add(_buildEvidenceTag(
+                                                  icon: LucideIcons.gitFork,
+                                                  label: ev.relationshipPath!,
+                                                  color: p.accent,
+                                                ));
+                                              }
+                                              if (ev.isSuperseded == true) {
+                                                tags.add(_buildEvidenceTag(
+                                                  icon: LucideIcons.alertTriangle,
+                                                  label: ev.supersededBySha != null
+                                                      ? 'Superseded by '
+                                                      : 'Superseded',
+                                                  color: Colors.amber,
+                                                ));
+                                              }
+                                              if (ev.retrievalReason != null &&
+                                                  ev.retrievalReason!.isNotEmpty) {
+                                                tags.add(_buildEvidenceTag(
+                                                  icon: LucideIcons.sparkles,
+                                                  label: ev.retrievalReason!,
+                                                  color: p.textSec,
+                                                ));
+                                              }
+                                              if (tags.isEmpty) return const SizedBox.shrink();
+                                              return Padding(
+                                                padding: const EdgeInsets.only(top: 5),
+                                                child: Wrap(
+                                                  spacing: 5,
+                                                  runSpacing: 4,
+                                                  children: tags,
+                                                ),
+                                              );
+                                            },
+                                          ),
                                           if (ev.snippet != null &&
                                               ev.snippet!.isNotEmpty) ...[
                                             const SizedBox(height: 5),
@@ -1130,6 +1187,40 @@ class _ResponseCardState extends State<_ResponseCard> {
               : const SizedBox.shrink(),
         ),
       ],
+    );
+  }
+
+  Widget _buildEvidenceTag({
+    required IconData icon,
+    required String label,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color.withValues(alpha: 0.20)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 9.5, color: color),
+          const SizedBox(width: 4),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 220),
+            child: Text(
+              label,
+              style: UnoTypography.mono(
+                color: color,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w500,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

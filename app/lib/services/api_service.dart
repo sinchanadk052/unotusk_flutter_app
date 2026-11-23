@@ -24,6 +24,37 @@ class ApiService {
   static final ValueNotifier<List<RecentChat>> recentChatsNotifier =
       ValueNotifier<List<RecentChat>>([]);
 
+  static Set<String> _deletedChatIds = {};
+  static Set<String> _pinnedChatIds = {};
+  static Map<String, String> _customChatTitles = {};
+  static Set<String> _archivedChatIds = {};
+  static bool _localPrefsLoaded = false;
+
+  static Future<void> _loadLocalPrefs() async {
+    if (_localPrefsLoaded) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _deletedChatIds = (prefs.getStringList('unotusk_deleted_chats') ?? []).toSet();
+      _pinnedChatIds = (prefs.getStringList('unotusk_pinned_chats') ?? []).toSet();
+      _archivedChatIds = (prefs.getStringList('unotusk_archived_chats') ?? []).toSet();
+      final customJson = prefs.getString('unotusk_renamed_chats');
+      if (customJson != null && customJson.isNotEmpty) {
+        _customChatTitles = Map<String, String>.from(jsonDecode(customJson));
+      }
+      _localPrefsLoaded = true;
+    } catch (_) {}
+  }
+
+  static Future<void> _saveLocalPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('unotusk_deleted_chats', _deletedChatIds.toList());
+      await prefs.setStringList('unotusk_pinned_chats', _pinnedChatIds.toList());
+      await prefs.setStringList('unotusk_archived_chats', _archivedChatIds.toList());
+      await prefs.setString('unotusk_renamed_chats', jsonEncode(_customChatTitles));
+    } catch (_) {}
+  }
+
   static List<RecentChat> get recordedChats => List.unmodifiable(_recordedChats);
   static List<RecentChat> get allRecentChats => List.unmodifiable(_allRecentChats);
 
@@ -76,6 +107,12 @@ class ApiService {
   /// Removes a chat from recent history
   static void removeRecentChat(dynamic id) {
     final strId = id.toString();
+    _deletedChatIds.add(strId);
+    _archivedChatIds.remove(strId);
+    _pinnedChatIds.remove(strId);
+    _customChatTitles.remove(strId);
+    _saveLocalPrefs();
+
     _recordedChats.removeWhere((c) => c.id.toString() == strId);
     _allRecentChats.removeWhere((c) => c.id.toString() == strId);
     recentChatsNotifier.value = List.of(_allRecentChats);
@@ -84,6 +121,9 @@ class ApiService {
   /// Renames a chat in recent history
   static void renameRecentChat(dynamic id, String newTitle) {
     final strId = id.toString();
+    _customChatTitles[strId] = newTitle;
+    _saveLocalPrefs();
+
     for (var list in [_recordedChats, _allRecentChats]) {
       final idx = list.indexWhere((c) => c.id.toString() == strId);
       if (idx != -1) {
@@ -1024,11 +1064,18 @@ class ApiService {
           .toSet()
           .toList();
 
-      // Extract related entities
+      // Extract related entities and graph connection paths
       final relatedEntities = (data['related_entities'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           <String>[];
+      final allGraphConnections = {
+        ...evidenceItems
+            .map((e) => e.relationshipPath)
+            .whereType<String>()
+            .where((p) => p.isNotEmpty),
+        ...relatedEntities,
+      }.toList();
 
       final backendLatency = (debugSignals['latency_sec'] as num?)?.toDouble();
       final latencySec = backendLatency ?? elapsedSeconds;
@@ -1120,8 +1167,8 @@ class ApiService {
           ScoreComponent(label: 'Authority', score: authorityScore),
         ],
         routingPath: routingPath,
-        ontologyEdges: relatedEntities.isNotEmpty
-            ? relatedEntities
+        ontologyEdges: allGraphConnections.isNotEmpty
+            ? allGraphConnections
             : const [],
         citations: citations.isNotEmpty
             ? citations
@@ -1646,6 +1693,7 @@ class ApiService {
 
   /// Fetches recent conversation threads from http://10.0.0.59:28000/api/v1/projects/{id}/conversations
   static Future<List<RecentChat>> fetchRecentChats({String? projectId}) async {
+    await _loadLocalPrefs();
     try {
       final pid = _resolveProjectId(projectId);
       final uri = Uri.parse('$baseUrl/api/v1/projects/$pid/conversations?archived=false');
@@ -1653,16 +1701,27 @@ class ApiService {
 
       if (res.statusCode == 200) {
         final List<dynamic> list = jsonDecode(res.body);
-        final serverChats = list.map((item) {
+        final serverChats = <RecentChat>[];
+        for (final item in list) {
           final m = item as Map<String, dynamic>;
           final id = m['id']?.toString() ?? '';
-          final title = m['title']?.toString() ?? 'Conversation';
+
+          // Drop locally deleted or archived chats
+          if (_deletedChatIds.contains(id)) continue;
+          if (_archivedChatIds.contains(id)) continue;
+          if (m['is_archived'] == true) continue;
+
+          var title = m['title']?.toString() ?? 'Conversation';
+          if (_customChatTitles.containsKey(id)) {
+            title = _customChatTitles[id]!;
+          }
+
           final createdAtStr = m['created_at']?.toString() ?? '';
           final createdAt = DateTime.tryParse(createdAtStr) ?? DateTime.now();
-          final isPinned = m['is_pinned'] == true;
+          final isPinned = m['is_pinned'] == true || _pinnedChatIds.contains(id);
           final isArchived = m['is_archived'] == true;
 
-          return RecentChat(
+          serverChats.add(RecentChat(
             id: id,
             title: title,
             ago: _formatTimeAgo(createdAt),
@@ -1671,8 +1730,8 @@ class ApiService {
             isPinned: isPinned,
             isArchived: isArchived,
             projectId: pid,
-          );
-        }).toList();
+          ));
+        }
 
         // Merge newly recorded chats that may not yet be returned from the server
         final merged = <RecentChat>[...serverChats];
@@ -1715,6 +1774,7 @@ class ApiService {
 
   /// Fetches archived conversation threads from http://10.0.0.59:28000
   static Future<List<ArchivedChat>> fetchArchivedChats({String? projectId}) async {
+    await _loadLocalPrefs();
     try {
       final pid = _resolveProjectId(projectId);
       final uri = Uri.parse('$baseUrl/api/v1/projects/$pid/conversations?archived=true');
@@ -1722,27 +1782,65 @@ class ApiService {
 
       if (res.statusCode == 200) {
         final List<dynamic> list = jsonDecode(res.body);
-        return list.map((item) {
+        final result = <ArchivedChat>[];
+        for (final item in list) {
           final m = item as Map<String, dynamic>;
           final id = m['id']?.toString() ?? '';
-          final title = m['title']?.toString() ?? 'Thread';
+          if (_deletedChatIds.contains(id)) continue;
+
+          // Strictly require the chat to be archived (server flag or local archive set)
+          final isArchived = (m['is_archived'] == true) || _archivedChatIds.contains(id);
+          if (!isArchived) continue;
+
+          var title = m['title']?.toString() ?? 'Thread';
+          if (_customChatTitles.containsKey(id)) {
+            title = _customChatTitles[id]!;
+          }
+
           final createdAtStr = m['created_at']?.toString() ?? '';
           final createdAt = DateTime.tryParse(createdAtStr) ?? DateTime.now();
           final count = (m['message_count'] as num?)?.toInt() ?? 0;
 
-          return ArchivedChat(
+          result.add(ArchivedChat(
             id: id,
             title: title,
             date: '${createdAt.year}-${createdAt.month.toString().padLeft(2, '0')}-${createdAt.day.toString().padLeft(2, '0')}',
             messages: count,
-          );
-        }).toList();
+          ));
+        }
+
+        // Also add any locally archived chats that server hasn't marked archived yet
+        for (final id in _archivedChatIds) {
+          if (_deletedChatIds.contains(id)) continue;
+          if (!result.any((c) => c.id == id)) {
+            final title = _customChatTitles[id] ?? 'Archived conversation';
+            result.add(ArchivedChat(
+              id: id,
+              title: title,
+              date: 'Recently',
+              messages: 1,
+            ));
+          }
+        }
+        return result;
       }
     } catch (e) {
       debugPrint('[ApiService] fetchArchivedChats error: $e');
     }
 
-    return const [];
+    // Fallback: return any locally archived chats if server call fails or is unreachable
+    final localResult = <ArchivedChat>[];
+    for (final id in _archivedChatIds) {
+      if (_deletedChatIds.contains(id)) continue;
+      final title = _customChatTitles[id] ?? 'Archived conversation';
+      localResult.add(ArchivedChat(
+        id: id,
+        title: title,
+        date: 'Recently',
+        messages: 1,
+      ));
+    }
+    return localResult;
   }
 
   /// Renames a conversation thread in the database
@@ -1751,6 +1849,10 @@ class ApiService {
     String newTitle, {
     String? projectId,
   }) async {
+    final strId = conversationId.toString();
+    await _loadLocalPrefs();
+    _customChatTitles[strId] = newTitle;
+    _saveLocalPrefs();
     renameRecentChat(conversationId, newTitle);
     if (conversationId.startsWith('temp-')) return true;
 
@@ -1776,6 +1878,14 @@ class ApiService {
     String? projectId,
   }) async {
     final strId = conversationId.toString();
+    await _loadLocalPrefs();
+    if (isPinned) {
+      _pinnedChatIds.add(strId);
+    } else {
+      _pinnedChatIds.remove(strId);
+    }
+    _saveLocalPrefs();
+
     for (var list in [_recordedChats, _allRecentChats]) {
       final idx = list.indexWhere((c) => c.id.toString() == strId);
       if (idx != -1) {
@@ -1822,11 +1932,16 @@ class ApiService {
     String? projectId,
   }) async {
     final strId = conversationId.toString();
+    await _loadLocalPrefs();
     if (archive) {
+      _archivedChatIds.add(strId);
       _recordedChats.removeWhere((c) => c.id.toString() == strId);
       _allRecentChats.removeWhere((c) => c.id.toString() == strId);
       recentChatsNotifier.value = List.of(_allRecentChats);
+    } else {
+      _archivedChatIds.remove(strId);
     }
+    _saveLocalPrefs();
 
     if (conversationId.startsWith('temp-')) return true;
 
@@ -2001,7 +2116,13 @@ class ApiService {
                 'Ontology Graph',
                 'Synthesized Verification',
               ],
-              ontologyEdges: relEntities,
+              ontologyEdges: {
+                ...evidenceItems
+                    .map((e) => e.relationshipPath)
+                    .whereType<String>()
+                    .where((p) => p.isNotEmpty),
+                ...relEntities,
+              }.toList(),
               citations: citations.isNotEmpty
                   ? citations
                   : (evidenceItems.isNotEmpty
