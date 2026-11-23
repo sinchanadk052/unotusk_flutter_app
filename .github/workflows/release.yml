@@ -1,14 +1,25 @@
-name: Release — Build Multi-Platform Installers & Sync Portal
+name: Multi-Platform Build & Release Pipelines
 
 on:
   push:
+    branches:
+      - main
+      - master
+      - features
+      - "features/**"
     tags:
       - "*"
+  pull_request:
+    branches:
+      - main
+      - master
+      - features
+      - "features/**"
   workflow_dispatch:
     inputs:
       tag:
         description: "Release Tag / Codename (e.g. v1.0.1-rudra, aditya, v1.0.1-dhruv)"
-        required: true
+        required: false
         default: "v1.0.1-rudra"
 
 concurrency:
@@ -207,12 +218,16 @@ jobs:
           $hash = (Get-FileHash unotusk-employee-windows-x64.msi -Algorithm SHA256).Hash
           "$hash  unotusk-employee-windows-x64.msi" | Out-File unotusk-employee-windows-x64.msi.sha256 -Encoding ascii
 
+          # Package standalone ZIP (.exe runner)
+          Compress-Archive -Path "$src\*" -DestinationPath "unotusk-windows-x64.zip" -Force
+
       - uses: actions/upload-artifact@v4
         with:
           name: unotusk-employee-windows-x64
           path: |
             unotusk-employee-windows-x64.msi
             unotusk-employee-windows-x64.msi.sha256
+            unotusk-windows-x64.zip
           retention-days: 7
 
   # ─────────────────────────────────────────────────────────────
@@ -511,7 +526,9 @@ jobs:
             -t ghcr.io/${OWNER_LC}/unotusk-api:${CLEAN_VER} \
             -t ghcr.io/${OWNER_LC}/unotusk-api:latest \
             -f infrastructure/docker/Dockerfile.api .
-          docker push ghcr.io/${OWNER_LC}/unotusk-api --all-tags
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            docker push ghcr.io/${OWNER_LC}/unotusk-api --all-tags
+          fi
 
       - name: Build & Push Worker Image
         env:
@@ -524,13 +541,16 @@ jobs:
             -t ghcr.io/${OWNER_LC}/unotusk-worker:${CLEAN_VER} \
             -t ghcr.io/${OWNER_LC}/unotusk-worker:latest \
             -f infrastructure/docker/Dockerfile.worker .
-          docker push ghcr.io/${OWNER_LC}/unotusk-worker --all-tags
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            docker push ghcr.io/${OWNER_LC}/unotusk-worker --all-tags
+          fi
 
   # ─────────────────────────────────────────────────────────────
   # 7. Publish GitHub Release with Hindu Codename
   # ─────────────────────────────────────────────────────────────
   release:
     name: "Publish GitHub Release"
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     needs:
       - build-employee-linux
       - build-employee-windows

@@ -2,6 +2,8 @@ import hashlib
 import logging
 import os
 import shutil
+import subprocess
+import sys
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -312,6 +314,23 @@ class IngestionService:
                 '    assert res["status"] == "success"\n'
             )
 
+        # Initialize realistic multi-commit Git history for mock demo / seeded repositories
+        try:
+            subprocess.run(["git", "init"], cwd=source_dir, capture_output=True, timeout=5)
+            subprocess.run(["git", "config", "user.email", "dev@unotusk.io"], cwd=source_dir, capture_output=True, timeout=5)
+            subprocess.run(["git", "config", "user.name", "Unotusk Engineer"], cwd=source_dir, capture_output=True, timeout=5)
+            # Commit 1: Core models and configuration
+            subprocess.run(["git", "add", "src/models", "src/config", "README.md"], cwd=source_dir, capture_output=True, timeout=5)
+            subprocess.run(["git", "commit", "-m", "chore: initial domain models and application configuration"], cwd=source_dir, capture_output=True, timeout=5)
+            # Commit 2: Business services and controllers
+            subprocess.run(["git", "add", "src/controllers", "src/services"], cwd=source_dir, capture_output=True, timeout=5)
+            subprocess.run(["git", "commit", "-m", "feat: implement booking and schedule orchestration services"], cwd=source_dir, capture_output=True, timeout=5)
+            # Commit 3: API endpoints and unit tests
+            subprocess.run(["git", "add", "."], cwd=source_dir, capture_output=True, timeout=5)
+            subprocess.run(["git", "commit", "-m", "feat: add auth middleware and schedule test suite"], cwd=source_dir, capture_output=True, timeout=5)
+        except Exception as git_err:
+            logger.debug("Git history seeding bypassed: %s", git_err)
+
     @staticmethod
     async def run_ingestion(
         snapshot_id: uuid.UUID,
@@ -362,7 +381,21 @@ class IngestionService:
                 # 2. Retrieval / Persistent Clone
                 if override_local_dir and os.path.exists(override_local_dir):
                     source_dir = override_local_dir
-                    commit_sha = "local-dev-commit"
+                    try:
+                        res = subprocess.run(
+                            ["git", "rev-parse", "HEAD"],
+                            cwd=source_dir,
+                            capture_output=True,
+                            text=True,
+                            timeout=5,
+                        )
+                        commit_sha = (
+                            res.stdout.strip()
+                            if res.returncode == 0 and res.stdout.strip()
+                            else "local-dev-commit"
+                        )
+                    except Exception:
+                        commit_sha = "local-dev-commit"
                 else:
                     repos_base = os.getenv("UNOTUSK_REPOS_DIR", "/tmp/unotusk-repos")
                     os.makedirs(repos_base, exist_ok=True)
@@ -841,20 +874,28 @@ class IngestionService:
                 commit_artifacts: list[GitCommitArtifact] = []
                 if commit_artifact:
                     commit_artifacts = [commit_artifact]
-                elif source_dir:
+
+                if source_dir:
                     try:
                         from apps.api.src.services.code_atom.git_extractor import (
                             extract_incremental_commit_artifacts,
                         )
 
-                        commit_artifacts = extract_incremental_commit_artifacts(
+                        historical_artifacts = extract_incremental_commit_artifacts(
                             repo_dir=source_dir,
                             target_commit_sha="HEAD",
                             max_commits=100,
                         )
+                        if historical_artifacts:
+                            if commit_artifacts:
+                                existing_shas = {c.commit_sha for c in commit_artifacts}
+                                for h_art in historical_artifacts:
+                                    if h_art.commit_sha not in existing_shas:
+                                        commit_artifacts.append(h_art)
+                            else:
+                                commit_artifacts = historical_artifacts
                     except Exception as e:
-                        logger.debug(f"Incremental git history extraction bypassed: {e}")
-                        commit_artifacts = []
+                        logger.debug("Incremental git history extraction bypassed: %s", e)
 
                     if not commit_artifacts:
                         single = extract_git_commit_artifact(source_dir, fallback_sha=commit_sha)
@@ -950,19 +991,29 @@ class IngestionService:
                             if (
                                 p == norm_target
                                 or p_no_ext == norm_target
-                                or p_no_ext.endswith(norm_target)
+                                or p_no_ext.endswith("/" + norm_target.lstrip("/"))
                             ):
                                 target_file_id = rf.id
                                 break
                     else:
                         target_as_path = dep.raw_target.replace(".", "/")
-                        first_pkg = dep.raw_target.split(".")[0]
-                        if first_pkg not in PYTHON_STDLIB_MODULES:
-                            for p, rf in created_files_map.items():
-                                p_no_ext = os.path.splitext(p)[0]
-                                if p_no_ext == target_as_path or p_no_ext.endswith("/" + target_as_path):
-                                    target_file_id = rf.id
-                                    break
+                        top_pkg = dep.raw_target.split(".")[0]
+                        is_stdlib = top_pkg in getattr(sys, "stdlib_module_names", set())
+
+                        for p, rf in created_files_map.items():
+                            p_no_ext = os.path.splitext(p)[0]
+                            # 1. Exact match against normalized path without extension
+                            if p_no_ext == target_as_path:
+                                target_file_id = rf.id
+                                break
+                            # 2. Multi-segment target with path boundary (e.g. app/core/logging -> core/logging)
+                            if "/" in target_as_path and p_no_ext.endswith("/" + target_as_path):
+                                target_file_id = rf.id
+                                break
+                            # 3. Non-stdlib single-segment target with path boundary
+                            if not is_stdlib and p_no_ext.endswith("/" + target_as_path):
+                                target_file_id = rf.id
+                                break
 
                     clean_ext_pkg = _clean_null(ext_pkg) if ext_pkg else None
                     code_dep = CodeDependency(

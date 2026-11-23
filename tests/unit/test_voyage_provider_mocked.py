@@ -3,7 +3,7 @@ Comprehensive offline mocked unit tests for Voyage AI code embedding provider (P
 All network requests and responses are strictly mocked. No external API calls are made.
 """
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 import pytest
@@ -335,28 +335,32 @@ def test_voyage_model_agreement_warning(caplog):
 # ==============================================================================
 
 
-def test_get_code_embedding_backend_production_fail_fast():
-    """When APP_ENV is production and VOYAGE_API_KEY is missing, fails fast with ValueError."""
-    with patch("apps.api.src.config.settings.settings.APP_ENV", "production"), patch(
-        "apps.api.src.config.settings.settings.EMBEDDING_PROVIDER", "voyage"
-    ), patch("apps.api.src.config.settings.settings.VOYAGE_API_KEY", None), patch.dict(
-        "os.environ", {}, clear=True
-    ):
-        with pytest.raises(ValueError, match="Production embedding provider 'voyage' requested"):
-            get_code_embedding_backend()
+def test_get_code_embedding_backend_missing_credentials_raises_in_all_envs():
+    """When provider is 'voyage' and VOYAGE_API_KEY is missing, fails fast with ValueError in all environments."""
+    for env in ("production", "development", "staging", "test"):
+        with patch("apps.api.src.config.settings.settings.APP_ENV", env), patch(
+            "apps.api.src.config.settings.settings.EMBEDDING_PROVIDER", "voyage"
+        ), patch("apps.api.src.config.settings.settings.VOYAGE_API_KEY", None), patch.dict(
+            "os.environ", {}, clear=True
+        ):
+            with pytest.raises(
+                ValueError,
+                match="Embedding provider 'voyage' requested, but VOYAGE_API_KEY is not configured",
+            ):
+                get_code_embedding_backend()
 
 
-def test_get_code_embedding_backend_development_fallback_with_warning(caplog):
-    """In development, missing VOYAGE_API_KEY falls back cleanly to development backend with warning."""
-    with patch("apps.api.src.config.settings.settings.APP_ENV", "development"), patch(
-        "apps.api.src.config.settings.settings.EMBEDDING_PROVIDER", "voyage"
-    ), patch("apps.api.src.config.settings.settings.VOYAGE_API_KEY", None), patch.dict(
-        "os.environ", {}, clear=True
-    ):
-        backend = get_code_embedding_backend()
-        assert isinstance(backend, DevelopmentCodeEmbeddingBackend)
-        assert backend.provider_name == "development"
-        assert any("falling back to development" in r.message.lower() for r in caplog.records)
+def test_get_code_embedding_backend_explicit_offline_fallback():
+    """Explicit offline fallback succeeds when EMBEDDING_PROVIDER is 'development', 'offline', or 'test'."""
+    for prov in ("development", "offline", "test"):
+        with patch("apps.api.src.config.settings.settings.EMBEDDING_PROVIDER", prov), patch.dict(
+            "os.environ", {}, clear=True
+        ):
+            backend = get_code_embedding_backend()
+            assert isinstance(backend, DevelopmentCodeEmbeddingBackend)
+            assert backend.provider_name == "development"
+            assert backend.is_synthetic is True
+            assert backend.provenance["is_synthetic"] is True
 
 
 def test_get_code_embedding_backend_unsupported_provider():
@@ -448,4 +452,48 @@ def test_voyage_batch_embedding_all_empty_no_api_call():
         mock_post.assert_not_called()
 
         assert backend.generate_embeddings_batch([]) == []
+
+
+@pytest.mark.asyncio
+async def test_retriever_query_dimension_mismatch_safely_skipped():
+    """MultiSignalRetriever safely skips vector search when query embedding has mismatched dimension."""
+    import uuid
+
+    from apps.api.src.models.chunk import CodeChunk
+    from apps.api.src.services.context_engine.query_analyzer import analyze_query
+    from apps.api.src.services.context_engine.retriever import MultiSignalRetriever
+
+    mock_session = AsyncMock()
+    mock_session.bind.dialect.name = "postgresql"
+    mock_chunk = MagicMock(spec=CodeChunk)
+    mock_chunk.id = uuid.uuid4()
+    mock_chunk.embedding = [0.1] * 1536
+
+    def execute_side_effect(stmt):
+        mock_res = MagicMock()
+        stmt_str = str(stmt).lower()
+        if "code_chunks" in stmt_str or "chunk" in stmt_str:
+            mock_res.scalars.return_value.all.return_value = [mock_chunk]
+            mock_res.all.return_value = [(mock_chunk, 0.1)]
+        else:
+            mock_res.scalars.return_value.all.return_value = []
+            mock_res.all.return_value = []
+        return mock_res
+
+    mock_session.execute.side_effect = execute_side_effect
+
+    analyzed = analyze_query("test query for auth")
+    # Simulate embedding generator returning 384-dim vector when 1536 is expected
+    with patch(
+        "apps.api.src.services.code_atom.embedding.generate_code_embedding",
+        return_value=[0.1] * 384,
+    ):
+        candidates = await MultiSignalRetriever.retrieve_candidates(
+            session=mock_session,
+            snapshot_id=uuid.uuid4(),
+            analyzed_query=analyzed,
+        )
+        # Vector similarity should not be present in any candidate
+        for c in candidates:
+            assert "vector_similarity" not in c.signals
 

@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -28,11 +30,11 @@ async def login(
     return await AuthService.login(db, data)
 
 
-@router.get("/me", response_model=dict)
+@router.get("/me", response_model=dict[str, Any])
 async def get_me(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-) -> dict:
+) -> dict[str, Any]:
     orgs = await OrgService.list_user_organizations(db, current_user.id)
     return {
         "user": UserRead.model_validate(current_user),
@@ -43,5 +45,5 @@ async def get_me(
 @router.post("/logout")
 async def logout(
     current_user: User = Depends(get_current_user),
-) -> dict:
+) -> dict[str, str]:
     return {"status": "ok", "message": "Successfully logged out"}

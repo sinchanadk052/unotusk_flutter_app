@@ -170,6 +170,7 @@ import os, sys, foo.bar.baz as fbb
 
 def test_python_qualified_import_resolution():
     import os
+    import sys
     from unittest.mock import MagicMock
 
     code = b"""
@@ -177,6 +178,7 @@ import math
 import a.b.c
 import apps.api.src.models.user
 import urllib.request
+import logging
 """
     deps = extract_dependencies_from_tree(None, code, "Python")
 
@@ -185,21 +187,33 @@ import urllib.request
     mock_file_user.id = "user-file-uuid"
     mock_file_abc = MagicMock()
     mock_file_abc.id = "abc-file-uuid"
+    mock_file_logging = MagicMock()
+    mock_file_logging.id = "core-logging-uuid"
 
     created_files_map = {
         "apps/api/src/models/user.py": mock_file_user,
         "src/a/b/c.py": mock_file_abc,
+        "core/logging.py": mock_file_logging,
     }
 
-    # Resolution logic from IngestionService (apps/api/src/services/ingestion_service.py:341-347)
+    # Resolution logic from IngestionService
     resolved: dict[str, str | None] = {}
     for dep in deps:
         target_file_id = None
         if not dep.is_relative:
+            target_as_path = dep.raw_target.replace(".", "/")
+            top_pkg = dep.raw_target.split(".")[0]
+            is_stdlib = top_pkg in getattr(sys, "stdlib_module_names", set())
+
             for p, rf in created_files_map.items():
                 p_no_ext = os.path.splitext(p)[0]
-                target_as_path = dep.raw_target.replace(".", "/")
-                if p_no_ext == target_as_path or p_no_ext.endswith(target_as_path):
+                if p_no_ext == target_as_path:
+                    target_file_id = rf.id
+                    break
+                if "/" in target_as_path and p_no_ext.endswith("/" + target_as_path):
+                    target_file_id = rf.id
+                    break
+                if not is_stdlib and p_no_ext.endswith("/" + target_as_path):
                     target_file_id = rf.id
                     break
         resolved[dep.raw_target] = target_file_id
@@ -208,9 +222,10 @@ import urllib.request
     assert resolved["apps.api.src.models.user"] == "user-file-uuid"
     assert resolved["a.b.c"] == "abc-file-uuid"
 
-    # 2. External packages (with or without dots) are NOT treated as internal files
+    # 2. External packages (with or without dots) and stdlib are NOT treated as internal files
     assert resolved["math"] is None
     assert resolved["urllib.request"] is None
+    assert resolved["logging"] is None
 
 
 def test_multi_module_qualified_imports_and_deep_relative_paths():

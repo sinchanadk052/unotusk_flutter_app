@@ -2179,12 +2179,29 @@ class _AuthScreenState extends State<AuthScreen>
                               const Icon(LucideIcons.alertTriangle, size: 14, color: Color(0xFFD4725A)),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text(
-                                  'No servers found on the local network. Make sure your server is running or enter the address manually.',
-                                  style: GoogleFonts.inter(
-                                    color: const Color(0xFFE89885),
-                                    fontSize: 12,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'No servers found on the local network. Make sure your server is running or enter the address manually.',
+                                      style: GoogleFonts.inter(
+                                        color: const Color(0xFFE89885),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    if (dialogResult?.errorMessage != null &&
+                                        dialogResult!.errorMessage!.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        dialogResult!.errorMessage!,
+                                        style: GoogleFonts.ibmPlexMono(
+                                          color: const Color(0xFFE89885).withValues(alpha: 0.8),
+                                          fontSize: 10.5,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
                             ],

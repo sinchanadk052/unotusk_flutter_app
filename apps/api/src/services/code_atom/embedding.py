@@ -47,6 +47,16 @@ class CodeEmbeddingBackend(ABC):
         """Indicates if embeddings are deterministic synthetic vectors rather than neural embeddings."""
         return False
 
+    @property
+    def provenance(self) -> dict[str, Any]:
+        """Structured provenance dictionary describing the active embedding engine."""
+        return {
+            "provider": self.provider_name,
+            "model": self.model_name,
+            "dimension": self.dimension,
+            "is_synthetic": self.is_synthetic,
+        }
+
     @abstractmethod
     def generate_embedding(
         self,
@@ -356,15 +366,14 @@ def get_code_embedding_backend(strict_semantic: bool = False) -> CodeEmbeddingBa
     - If VOYAGE_API_KEY is configured and provider is set to 'voyage' / 'production',
       activates the Voyage AI production backend.
     - If provider is set to 'voyage' / 'production' but key is missing:
-      - In production (APP_ENV == 'production') or if strict_semantic=True, raises ValueError.
-      - In non-production without strict_semantic, logs a clear warning and falls back to DevelopmentCodeEmbeddingBackend.
+      - Raises ValueError across all environments to prevent silent fallback and vector space contamination.
+      - Offline synthetic embeddings require explicitly setting EMBEDDING_PROVIDER='development'.
     - If provider is set to 'development', 'offline', or 'test', uses DevelopmentCodeEmbeddingBackend.
     - If an unsupported provider is requested, raises ValueError.
     """
     voyage_key = getattr(settings, "VOYAGE_API_KEY", None) or os.environ.get("VOYAGE_API_KEY")
     raw_provider = getattr(settings, "EMBEDDING_PROVIDER", None) or "development"
     provider = raw_provider.lower().strip()
-    app_env = (getattr(settings, "APP_ENV", None) or "development").lower().strip()
 
     if provider in ("voyage", "production"):
         if voyage_key and voyage_key.strip():
@@ -377,17 +386,16 @@ def get_code_embedding_backend(strict_semantic: bool = False) -> CodeEmbeddingBa
             )
 
         # Provider requested as voyage/production, but key is missing
-        if app_env == "production" or strict_semantic:
-            raise ValueError(
-                f"Production embedding provider '{provider}' requested, but VOYAGE_API_KEY is not configured."
-            )
-
-        logger.warning(
+        logger.error(
             "Embedding provider '%s' requested, but VOYAGE_API_KEY is not configured. "
-            "Falling back to development deterministic synthesizer (synthetic vectors).",
+            "Silent fallback to synthetic embeddings is disallowed to prevent vector space contamination.",
             provider,
         )
-        return DevelopmentCodeEmbeddingBackend()
+        raise ValueError(
+            f"Embedding provider '{provider}' requested, but VOYAGE_API_KEY is not configured. "
+            f"Silent fallback to synthetic embeddings is disallowed to prevent index poisoning. "
+            f"To use offline synthetic embeddings, explicitly configure EMBEDDING_PROVIDER='development'."
+        )
 
     if provider in ("development", "offline", "test"):
         if strict_semantic:
@@ -567,6 +575,13 @@ def embed_atomic_code_chunk(
     )
     if vector is not None:
         chunk.embedding = vector
+        if chunk.provenance and isinstance(chunk.provenance, dict):
+            active_backend = backend or get_code_embedding_backend()
+            prov_info = active_backend.provenance
+            chunk.provenance["embedding_provider"] = prov_info.get("provider")
+            chunk.provenance["embedding_model"] = prov_info.get("model")
+            chunk.provenance["embedding_dimension"] = prov_info.get("dimension")
+            chunk.provenance["is_synthetic"] = prov_info.get("is_synthetic")
 
     return chunk
 
@@ -637,9 +652,15 @@ async def reembed_atom_code_chunks(
                 input_type="document",
                 backend=active_backend,
             )
+            prov_info = active_backend.provenance
             for target_chunk, vec in zip(valid_chunk_targets, vectors, strict=False):
                 if vec is not None:
                     target_chunk.embedding = vec
+                    if target_chunk.provenance and isinstance(target_chunk.provenance, dict):
+                        target_chunk.provenance["embedding_provider"] = prov_info.get("provider")
+                        target_chunk.provenance["embedding_model"] = prov_info.get("model")
+                        target_chunk.provenance["embedding_dimension"] = prov_info.get("dimension")
+                        target_chunk.provenance["is_synthetic"] = prov_info.get("is_synthetic")
                     reembedded_count += 1
 
         await session.flush()

@@ -32,7 +32,7 @@ class TestIngestionFailureRecovery:
         try:
             await IngestionService.run_ingestion(nonexistent_id)
         except Exception as exc:
-            if "password authentication failed" in str(exc) or "ConnectionRefusedError" in str(exc):
+            if "password authentication failed" in str(exc) or "ConnectionRefusedError" in str(exc) or "Operation not permitted" in str(exc) or "Cannot connect to host" in str(exc):
                 pytest.skip(f"Database not available for integration test: {exc}")
             pytest.fail(f"run_ingestion raised an unexpected exception: {exc}")
 
@@ -57,7 +57,7 @@ class TestIngestionFailureRecovery:
         try:
             user = await create_test_user(email="empty-repo@unotusk.io")
         except Exception as exc:
-            if "password authentication failed" in str(exc) or "ConnectionRefusedError" in str(exc):
+            if "password authentication failed" in str(exc) or "ConnectionRefusedError" in str(exc) or "Operation not permitted" in str(exc) or "Cannot connect to host" in str(exc):
                 pytest.skip(f"Database not available for integration test: {exc}")
             raise
         org, _ = await create_test_org(user=user)

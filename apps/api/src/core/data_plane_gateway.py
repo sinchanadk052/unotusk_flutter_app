@@ -75,84 +75,87 @@ class DataPlaneGatewayMiddleware(BaseHTTPMiddleware):
         if AsyncSessionLocal is None:
             return await call_next(request)
 
-        # Steps 1-3 execute inside the DB session, then immediately release the connection!
-        async with AsyncSessionLocal() as session:
-            try:
-                resolved_id = await ProjectService.resolve_project_id(
-                    session, project_ref
+        try:
+            # Steps 1-3 execute inside the DB session, then immediately release the connection!
+            async with AsyncSessionLocal() as session:
+                try:
+                    resolved_id = await ProjectService.resolve_project_id(
+                        session, project_ref
+                    )
+                except Exception:
+                    return await call_next(request)
+
+                project = await session.get(Project, resolved_id)
+                if not project or not project.port or project.port == settings.PORT:
+                    return await call_next(request)
+
+                auth_header = request.headers.get("Authorization", "")
+                if not auth_header.startswith("Bearer "):
+                    return JSONResponse(
+                        status_code=401,
+                        content={"error": {"code": "MISSING_TOKEN"}},
+                    )
+
+                raw_jwt = auth_header.removeprefix("Bearer ").strip()
+                payload = decode_access_token(raw_jwt)
+                if not payload or "sub" not in payload:
+                    return JSONResponse(
+                        status_code=401,
+                        content={"error": {"code": "INVALID_TOKEN"}},
+                    )
+
+                try:
+                    user_uuid = uuid.UUID(payload["sub"])
+                except (ValueError, TypeError):
+                    return JSONResponse(
+                        status_code=401,
+                        content={"error": {"code": "INVALID_TOKEN"}},
+                    )
+
+                user = await session.get(User, user_uuid)
+                if user is None:
+                    return JSONResponse(
+                        status_code=401,
+                        content={"error": {"code": "USER_NOT_FOUND"}},
+                    )
+
+                org_q = select(OrganizationMembership).where(
+                    OrganizationMembership.organization_id == project.organization_id,
+                    OrganizationMembership.user_id == user.id,
                 )
-            except Exception:
-                return await call_next(request)
+                org_mem = (await session.execute(org_q)).scalar_one_or_none()
+                if org_mem is None:
+                    return JSONResponse(
+                        status_code=403,
+                        content={"error": {"code": "ORGANIZATION_ACCESS_DENIED"}},
+                    )
 
-            project = await session.get(Project, resolved_id)
-            if not project or not project.port or project.port == settings.PORT:
-                return await call_next(request)
-
-            auth_header = request.headers.get("Authorization", "")
-            if not auth_header.startswith("Bearer "):
-                return JSONResponse(
-                    status_code=401,
-                    content={"error": {"code": "MISSING_TOKEN"}},
+                proj_q = select(ProjectMembership).where(
+                    ProjectMembership.project_id == project.id,
+                    ProjectMembership.user_id == user.id,
                 )
+                proj_mem = (await session.execute(proj_q)).scalar_one_or_none()
+                if org_mem.role == MembershipRole.MEMBER and proj_mem is None:
+                    return JSONResponse(
+                        status_code=403,
+                        content={"error": {"code": "PROJECT_ACCESS_DENIED"}},
+                    )
 
-            raw_jwt = auth_header.removeprefix("Bearer ").strip()
-            payload = decode_access_token(raw_jwt)
-            if not payload or "sub" not in payload:
-                return JSONResponse(
-                    status_code=401,
-                    content={"error": {"code": "INVALID_TOKEN"}},
+                role_str = (proj_mem.role if proj_mem else org_mem.role).value
+                canonical_proj_id = project.id
+                target_port = project.port
+
+                fed_token = mint_federation_token(
+                    user_id=user.id,
+                    email=user.email,
+                    name=user.name,
+                    org_id=project.organization_id,
+                    project_id=canonical_proj_id,
+                    project_slug=project.slug,
+                    role=role_str,
                 )
-
-            try:
-                user_uuid = uuid.UUID(payload["sub"])
-            except (ValueError, TypeError):
-                return JSONResponse(
-                    status_code=401,
-                    content={"error": {"code": "INVALID_TOKEN"}},
-                )
-
-            user = await session.get(User, user_uuid)
-            if user is None:
-                return JSONResponse(
-                    status_code=401,
-                    content={"error": {"code": "USER_NOT_FOUND"}},
-                )
-
-            org_q = select(OrganizationMembership).where(
-                OrganizationMembership.organization_id == project.organization_id,
-                OrganizationMembership.user_id == user.id,
-            )
-            org_mem = (await session.execute(org_q)).scalar_one_or_none()
-            if org_mem is None:
-                return JSONResponse(
-                    status_code=403,
-                    content={"error": {"code": "ORGANIZATION_ACCESS_DENIED"}},
-                )
-
-            proj_q = select(ProjectMembership).where(
-                ProjectMembership.project_id == project.id,
-                ProjectMembership.user_id == user.id,
-            )
-            proj_mem = (await session.execute(proj_q)).scalar_one_or_none()
-            if org_mem.role == MembershipRole.MEMBER and proj_mem is None:
-                return JSONResponse(
-                    status_code=403,
-                    content={"error": {"code": "PROJECT_ACCESS_DENIED"}},
-                )
-
-            role_str = (proj_mem.role if proj_mem else org_mem.role).value
-            canonical_proj_id = project.id
-            target_port = project.port
-
-            fed_token = mint_federation_token(
-                user_id=user.id,
-                email=user.email,
-                name=user.name,
-                org_id=project.organization_id,
-                project_id=canonical_proj_id,
-                project_slug=project.slug,
-                role=role_str,
-            )
+        except Exception:
+            return await call_next(request)
 
         # <-- DB Session is now closed and returned to SQLAlchemy pool!
         # 4. Proxy Request to Data Plane Container outside the DB session

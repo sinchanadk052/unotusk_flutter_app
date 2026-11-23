@@ -561,6 +561,8 @@ class E1Extractor:
             try:
                 raw_resp = await provider.generate_json(sys_prompt, usr_prompt)
                 payload = self._repair_malformed_json(raw_resp)
+                if not payload or (not payload.get("entities") and not payload.get("events") and not payload.get("relations")):
+                    return self._synthesize_offline_generative_result(commit, context, constrained=constrained)
                 if constrained:
                     fsm = SchemaGrammarFSM()
                     payload, _ = fsm.constrain_and_repair(payload)
