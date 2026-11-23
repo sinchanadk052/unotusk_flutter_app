@@ -459,12 +459,16 @@ class ProjectContextEngine:
         # Skeleton capped at max 15% of budget
         skeleton_budget_chars = int(total_char_budget * 0.15)
         if skeleton_context and len(skeleton_context) > skeleton_budget_chars:
-            skeleton_context = skeleton_context[:skeleton_budget_chars] + "\n... [skeleton truncated to budget]"
+            skel_suffix = "\n... [skeleton truncated to budget]"
+            truncate_skel = max(0, skeleton_budget_chars - len(skel_suffix))
+            skeleton_context = skeleton_context[:truncate_skel] + skel_suffix
 
         # Knowledge capped at max 20% of budget
         knowledge_budget_chars = int(total_char_budget * 0.20)
         if knowledge_context and len(knowledge_context) > knowledge_budget_chars:
-            knowledge_context = knowledge_context[:knowledge_budget_chars] + "\n... [knowledge truncated to budget]"
+            know_suffix = "\n... [knowledge truncated to budget]"
+            truncate_know = max(0, knowledge_budget_chars - len(know_suffix))
+            knowledge_context = knowledge_context[:truncate_know] + know_suffix
 
         # Allocate remainder to code candidates and structural paths (at least 65% of budget)
         used_aux_chars = len(skeleton_context) + len(knowledge_context)
@@ -602,7 +606,9 @@ class ProjectContextEngine:
 
         full_prompt_context = "\n\n".join(full_prompt_parts)
         if len(full_prompt_context) > total_char_budget:
-            full_prompt_context = full_prompt_context[:total_char_budget] + "\n... [context budget ceiling reached]"
+            budget_suffix = "\n... [context budget ceiling reached]"
+            truncate_full = max(0, total_char_budget - len(budget_suffix))
+            full_prompt_context = full_prompt_context[:truncate_full] + budget_suffix
 
         # 6. LLM Grounded Synthesis (Claude, Groq, or deterministic offline)
         answer = await self.llm_provider.generate_grounded_answer(

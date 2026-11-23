@@ -255,6 +255,10 @@ def test_6_provenance_unchanged():
     assert chunk.provenance["atom_id"] == change.id
     assert chunk.provenance["fingerprint"] == change.fingerprint
     assert chunk.commit_sha == change.commit_sha
+    assert "embedding_provider" in chunk.provenance
+    assert "embedding_model" in chunk.provenance
+    assert "embedding_dimension" in chunk.provenance
+    assert "is_synthetic" in chunk.provenance
 
 
 @pytest.mark.asyncio
@@ -506,16 +510,27 @@ def test_13_production_voyage_backend_configuration_and_mocked_call():
 
 
 def test_14_development_fallback_when_credentials_unavailable():
-    """14. get_code_embedding_backend falls back cleanly to development when credentials missing."""
+    """14. get_code_embedding_backend disallows silent fallback for voyage and supports explicit development."""
     from apps.api.src.services.code_atom.embedding import (
         DevelopmentCodeEmbeddingBackend,
         get_code_embedding_backend,
     )
 
-    with patch.dict("os.environ", {}, clear=True), patch("apps.api.src.config.settings.settings.VOYAGE_API_KEY", None):
+    # Missing credentials for voyage provider raises ValueError (no silent fallback)
+    with patch("apps.api.src.config.settings.settings.EMBEDDING_PROVIDER", "voyage"), patch(
+        "apps.api.src.config.settings.settings.VOYAGE_API_KEY", None
+    ), patch.dict("os.environ", {}, clear=True):
+        with pytest.raises(ValueError, match="VOYAGE_API_KEY is not configured"):
+            get_code_embedding_backend()
+
+    # Explicit offline development provider succeeds
+    with patch("apps.api.src.config.settings.settings.EMBEDDING_PROVIDER", "development"), patch.dict(
+        "os.environ", {}, clear=True
+    ):
         backend = get_code_embedding_backend()
         assert isinstance(backend, DevelopmentCodeEmbeddingBackend)
         assert backend.provider_name == "development"
+        assert backend.is_synthetic is True
 
 
 @pytest.mark.asyncio
