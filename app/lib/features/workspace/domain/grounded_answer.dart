@@ -81,6 +81,30 @@ class GroundedAnswer {
     this.debugSignals,
   });
 
+  GroundedAnswer copyWith({
+    String? conversationId,
+    String? messageId,
+    String? role,
+    String? content,
+    List<EvidenceItem>? evidence,
+    List<String>? relatedEntities,
+    String? confidence,
+    DateTime? createdAt,
+    Map<String, dynamic>? debugSignals,
+  }) {
+    return GroundedAnswer(
+      conversationId: conversationId ?? this.conversationId,
+      messageId: messageId ?? this.messageId,
+      role: role ?? this.role,
+      content: content ?? this.content,
+      evidence: evidence ?? this.evidence,
+      relatedEntities: relatedEntities ?? this.relatedEntities,
+      confidence: confidence ?? this.confidence,
+      createdAt: createdAt ?? this.createdAt,
+      debugSignals: debugSignals ?? this.debugSignals,
+    );
+  }
+
   String get answer => content;
   List<EvidenceItem> get citations => evidence;
   String get confidenceLevel => confidence;

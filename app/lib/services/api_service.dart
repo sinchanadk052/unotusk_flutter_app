@@ -1217,7 +1217,7 @@ class ApiService {
     required String question,
     required String content,
     List<String> citations = const [],
-    List<EvidenceItem> evidence = const [],
+    List<dynamic> evidence = const [],
   }) {
     if (content.contains('```mermaid')) {
       // Ensure mermaid block is cleanly closed so chat text never breaks
@@ -1254,6 +1254,10 @@ class ApiService {
         qLower.contains('design') ||
         cLower.contains('mermaid') ||
         cLower.contains('flowchart') ||
+        cLower.contains('architecture') ||
+        cLower.contains('system overview') ||
+        cLower.contains('key components') ||
+        cLower.contains('primary files') ||
         (cLower.contains('project analysis') && cLower.contains('visualize'));
 
     if (!wantsDiagram) {

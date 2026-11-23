@@ -15,6 +15,7 @@ import '../widgets/reasoning_panel.dart';
 import '../widgets/file_detail_panel.dart';
 import '../../../../widgets/markdown_text.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../../services/api_service.dart';
 
 class ChatMessageItem {
   final String id;
@@ -305,10 +306,18 @@ class _AskTabState extends ConsumerState<AskTab> {
 
       if (!mounted) return;
 
-      final bool isStarRag = groundedAnswer.isStarRag;
-      final double compScore = groundedAnswer.topScore ?? 0.94;
-      final int candCount = groundedAnswer.candidatesCount ?? (groundedAnswer.evidence.length);
-      final int expCount = groundedAnswer.expandedCount ?? candCount;
+      final enrichedContent = ApiService.synthesizeMermaidDiagram(
+        question: text,
+        content: groundedAnswer.content,
+        citations: groundedAnswer.evidence.map((e) => e.file).toList(),
+        evidence: groundedAnswer.evidence,
+      );
+      final finalAnswer = groundedAnswer.copyWith(content: enrichedContent);
+
+      final bool isStarRag = finalAnswer.isStarRag;
+      final double compScore = finalAnswer.topScore ?? 0.94;
+      final int candCount = finalAnswer.candidatesCount ?? (finalAnswer.evidence.length);
+      final int expCount = finalAnswer.expandedCount ?? candCount;
 
       final routingPath = isStarRag
           ? const [
@@ -337,18 +346,18 @@ class _AskTabState extends ConsumerState<AskTab> {
           ReasoningComponent(label: 'Coverage', score: coverageScore),
           ReasoningComponent(label: 'Directness', score: (compScore * 0.96).clamp(0.4, 0.99)),
           ReasoningComponent(label: 'Structural', score: isStarRag ? 0.96 : 0.88),
-          ReasoningComponent(label: 'Authority', score: groundedAnswer.confidence == 'HIGH' ? 0.95 : 0.85),
+          ReasoningComponent(label: 'Authority', score: finalAnswer.confidence == 'HIGH' ? 0.95 : 0.85),
         ],
         routingPath: routingPath,
-        ontologyEdges: groundedAnswer.relatedEntities,
-        citations: groundedAnswer.evidence.isNotEmpty
-            ? groundedAnswer.evidence.map((e) => e.file).where((f) => f.isNotEmpty).toSet().toList()
+        ontologyEdges: finalAnswer.relatedEntities,
+        citations: finalAnswer.evidence.isNotEmpty
+            ? finalAnswer.evidence.map((e) => e.file).where((f) => f.isNotEmpty).toSet().toList()
             : const [],
-        routingDecision: groundedAnswer.routingDecision,
+        routingDecision: finalAnswer.routingDecision,
         isStarRag: isStarRag,
         candidatesCount: candCount,
         expandedCount: expCount,
-        debugSignals: groundedAnswer.debugSignals,
+        debugSignals: finalAnswer.debugSignals,
       );
 
       setState(() {
@@ -357,7 +366,7 @@ class _AskTabState extends ConsumerState<AskTab> {
           _messages[idx] = ChatMessageItem(
             id: genId,
             kind: 'response',
-            answer: groundedAnswer,
+            answer: finalAnswer,
             bdd: null,
             reasoning: reasoningData,
           );

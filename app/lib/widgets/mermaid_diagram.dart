@@ -26,9 +26,11 @@ class MermaidDiagram extends StatefulWidget {
   State<MermaidDiagram> createState() => _MermaidDiagramState();
 }
 
+enum _DiagramViewMode { topology, web, code }
+
 class _MermaidDiagramState extends State<MermaidDiagram> {
   bool _copied = false;
-  bool _showCode = false;
+  _DiagramViewMode _viewMode = _DiagramViewMode.topology;
   bool _imageError = false;
   bool _isDownloading = false;
   late final bool _isWebViewSupported;
@@ -444,22 +446,9 @@ $cleanCode
       } else if (trimmed == 'end') {
         currentSubgraph = null;
       } else {
-        // Match edge first
-        final em = edgePattern.firstMatch(trimmed);
-        if (em != null) {
-          final fromId = em.group(1)!;
-          final action = em.group(2)?.trim() ?? 'connects to';
-          final toId = em.group(3)!;
-          parsedEdges.add({
-            'from': fromId,
-            'action': action,
-            'to': toId,
-          });
-        }
-
-        // Match node definition
-        final nm = nodePattern.firstMatch(trimmed);
-        if (nm != null) {
+        // Extract all node definitions on this line
+        final nodeMatches = nodePattern.allMatches(trimmed);
+        for (final nm in nodeMatches) {
           final id = nm.group(1)!;
           final lbl = nm.group(2) ?? nm.group(3) ?? id;
           nodeLabels[id] = lbl;
@@ -471,6 +460,35 @@ $cleanCode
           } else {
             if (!rootNodes.any((e) => e.key == id)) {
               rootNodes.add(entry);
+            }
+          }
+        }
+
+        // Match directed edge on this line
+        final em = edgePattern.firstMatch(trimmed);
+        if (em != null) {
+          final fromId = em.group(1)!;
+          final action = em.group(2)?.trim() ?? 'connects to';
+          final toId = em.group(3)!;
+          parsedEdges.add({
+            'from': fromId,
+            'action': action,
+            'to': toId,
+          });
+
+          // Ensure edge endpoint nodes are registered even if declared without brackets
+          if (!nodeLabels.containsKey(fromId)) {
+            nodeLabels[fromId] = fromId;
+            final inSubgraph = subgraphs.values.any((l) => l.any((e) => e.key == fromId));
+            if (!inSubgraph && !rootNodes.any((e) => e.key == fromId)) {
+              rootNodes.add(MapEntry(fromId, fromId));
+            }
+          }
+          if (!nodeLabels.containsKey(toId)) {
+            nodeLabels[toId] = toId;
+            final inSubgraph = subgraphs.values.any((l) => l.any((e) => e.key == toId));
+            if (!inSubgraph && !rootNodes.any((e) => e.key == toId)) {
+              rootNodes.add(MapEntry(toId, toId));
             }
           }
         }
@@ -721,6 +739,31 @@ $cleanCode
   }
 
   Widget _buildDiagramView(UnoPalette p) {
+    if (_imageError) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            color: const Color(0xFF261E14),
+            child: Row(
+              children: [
+                Icon(LucideIcons.info, size: 13, color: p.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Remote web render unavailable. Displaying Native Interactive Topology below.',
+                    style: UnoTypography.mono(color: p.accent, fontSize: 10.5),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _buildNativeVisualFlowchart(p),
+        ],
+      );
+    }
+
     if (_isWebViewSupported) {
       return SizedBox(
         height: 350,
@@ -734,16 +777,17 @@ $cleanCode
             disableVerticalScroll: false,
             disableHorizontalScroll: false,
           ),
+          onReceivedError: (controller, request, error) {
+            if (mounted && !_imageError) {
+              setState(() => _imageError = true);
+            }
+          },
+          onReceivedHttpError: (controller, request, errorResponse) {
+            if (mounted && !_imageError) {
+              setState(() => _imageError = true);
+            }
+          },
         ),
-      );
-    }
-
-    if (_imageError) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _buildNativeVisualFlowchart(p),
-        ],
       );
     }
 
@@ -986,7 +1030,7 @@ $cleanCode
                   ),
                 ),
                 const Spacer(),
-                // Segmented Toggle: Diagram | Code
+                // Segmented Toggle: Topology | Web | Code
                 Container(
                   decoration: BoxDecoration(
                     color: p.bgSurface,
@@ -997,17 +1041,24 @@ $cleanCode
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _buildToggleButton(
-                        label: 'Diagram',
+                        label: 'Topology',
+                        icon: LucideIcons.boxes,
+                        active: _viewMode == _DiagramViewMode.topology,
+                        onTap: () => setState(() => _viewMode = _DiagramViewMode.topology),
+                        p: p,
+                      ),
+                      _buildToggleButton(
+                        label: 'Web View',
                         icon: LucideIcons.eye,
-                        active: !_showCode,
-                        onTap: () => setState(() => _showCode = false),
+                        active: _viewMode == _DiagramViewMode.web,
+                        onTap: () => setState(() => _viewMode = _DiagramViewMode.web),
                         p: p,
                       ),
                       _buildToggleButton(
                         label: 'Code',
                         icon: LucideIcons.code,
-                        active: _showCode,
-                        onTap: () => setState(() => _showCode = true),
+                        active: _viewMode == _DiagramViewMode.code,
+                        onTap: () => setState(() => _viewMode = _DiagramViewMode.code),
                         p: p,
                       ),
                     ],
@@ -1027,7 +1078,12 @@ $cleanCode
           ),
 
           // Content body
-          _showCode ? _buildCodeView(p) : _buildDiagramView(p),
+          if (_viewMode == _DiagramViewMode.code)
+            _buildCodeView(p)
+          else if (_viewMode == _DiagramViewMode.web)
+            _buildDiagramView(p)
+          else
+            _buildNativeVisualFlowchart(p),
         ],
       ),
     );
