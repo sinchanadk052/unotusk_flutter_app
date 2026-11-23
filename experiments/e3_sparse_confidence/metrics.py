@@ -417,31 +417,53 @@ def compute_keyword_pseudo_f1(diff_text: str, extracted_symbol_names: list[str])
 def compute_evidence_sufficiency(
     commit_count: int,
     file_count: int,
-    fact_count: int,
-    diff_chars_count: int,
+    lines_changed_count: int = 0,
+    diff_chars_count: int = 0,
 ) -> tuple[SufficiencyLevel, float]:
     """
-    Evaluates evidence sufficiency and computes a normalized sparsity index.
+    Evaluates evidence sufficiency and computes a normalized continuous sparsity index.
 
-    A project with 1 commit but clean, extensive diff and multiple facts is SPARSE,
-    NOT CRITICALLY_INSUFFICIENT.
+    Formula (arXiv:2510.01792 Code Lane adaptation):
+      E_suff = 0.35 * min(commit_count / 5.0, 1.0)
+             + 0.35 * min(file_count / 10.0, 1.0)
+             + 0.30 * min(effective_lines / 200.0, 1.0)
 
-    Sparsity index: 1.0 = highly sparse, 0.0 = abundant evidence.
+      S_index = max(0.0, min(1.0, 1.0 - E_suff))
+
+    Where effective_lines is lines_changed_count (or estimated from diff_chars_count // 40
+    if lines_changed_count is 0).
+
+    Sparsity index interpretation:
+      1.0 = completely sparse (zero evidence)
+      0.0 = completely abundant evidence
+
+    Sufficiency categorization:
+      - ABUNDANT: S_index <= 0.20 (E_suff >= 0.80)
+      - MODERATE: 0.20 < S_index <= 0.50
+      - SPARSE: 0.50 < S_index <= 0.85
+      - CRITICALLY_INSUFFICIENT: S_index > 0.85 (or commit_count == 0)
     """
-    if commit_count == 0 or fact_count == 0 or diff_chars_count < 20:
+    if commit_count == 0 or (file_count == 0 and lines_changed_count == 0 and diff_chars_count < 20):
         return SufficiencyLevel.CRITICALLY_INSUFFICIENT, 1.0
 
-    if commit_count >= 5 and file_count >= 5 and fact_count >= 15:
+    effective_lines = lines_changed_count
+    if effective_lines <= 0 and diff_chars_count > 0:
+        effective_lines = max(1, diff_chars_count // 40)
+
+    term_c = 0.35 * min(commit_count / 5.0, 1.0)
+    term_f = 0.35 * min(file_count / 10.0, 1.0)
+    term_l = 0.30 * min(effective_lines / 200.0, 1.0)
+
+    e_suff = term_c + term_f + term_l
+    sparsity = round(max(0.0, min(1.0, 1.0 - e_suff)), 4)
+
+    if sparsity <= 0.20:
         sufficiency = SufficiencyLevel.ABUNDANT
-        sparsity = 0.15
-    elif commit_count >= 3 or (file_count >= 3 and fact_count >= 8):
+    elif sparsity <= 0.50:
         sufficiency = SufficiencyLevel.MODERATE
-        sparsity = 0.40
-    elif fact_count >= 1 and diff_chars_count >= 50:
+    elif sparsity <= 0.90:
         sufficiency = SufficiencyLevel.SPARSE
-        sparsity = 0.70
     else:
         sufficiency = SufficiencyLevel.CRITICALLY_INSUFFICIENT
-        sparsity = 0.95
 
     return sufficiency, sparsity

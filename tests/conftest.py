@@ -46,6 +46,9 @@ os.environ["APP_ENV"] = "test"
 os.environ["DEBUG"] = "true"
 os.environ["STAR_RAG_ENABLED"] = "false"
 os.environ["STRUCTURE_AWARE_STAR_RAG_ENABLED"] = "false"
+os.environ["MEMOTIME_ENABLED"] = "false"
+os.environ["EVOKG_ENABLED"] = "false"
+os.environ["EVOREASONER_ENABLED"] = "false"
 TEST_DB_URL = os.getenv(
     "TEST_DATABASE_URL",
     os.getenv(

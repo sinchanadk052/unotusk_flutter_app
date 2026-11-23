@@ -394,6 +394,8 @@ class ProjectContextEngine:
 
                 # Identify seed entities from query analysis and top retrieved candidates
                 seed_entities = list(analyzed.symbol_candidates)
+                if not seed_entities and analyzed.path_candidates:
+                    seed_entities.extend(analyzed.path_candidates)
                 if not seed_entities and ranked:
                     for r in ranked[:3]:
                         if r.candidate.name and r.candidate.name not in ("dependency", "import"):
@@ -411,6 +413,7 @@ class ProjectContextEngine:
                         plan=plan,
                         repository_id=repository_id,
                         branch="main",
+                        grounded_entities=seed_entities,
                     )
 
                     if search_res.paths:
@@ -433,15 +436,21 @@ class ProjectContextEngine:
                             **agg_res.aggregation_diagnostics,
                         }
                     else:
+                        evoreasoner_applied = False
                         evoreasoner_diagnostics = {
                             "routes_planned": len(plan.selected_routes),
                             "paths_found": 0,
                             "search_diagnostics": search_res.search_diagnostics,
+                            "is_grounded_abstention": True,
+                            "reason": "no_grounded_proof_path_found",
                         }
                 else:
+                    evoreasoner_applied = False
                     evoreasoner_diagnostics = {
                         "routes_planned": 0,
                         "fallback_reason": "no_routes_generated",
+                        "is_grounded_abstention": True,
+                        "reason": "no_routes_generated",
                     }
             except Exception as exc:
                 evoreasoner_applied = False

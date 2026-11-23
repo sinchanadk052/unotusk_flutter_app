@@ -497,3 +497,417 @@ async def test_retriever_query_dimension_mismatch_safely_skipped():
         for c in candidates:
             assert "vector_similarity" not in c.signals
 
+
+# ==============================================================================
+# 5. Production Synthetic Provider Rejection & Vector Space Isolation (Phase 3 & 4)
+# ==============================================================================
+
+
+@pytest.mark.parametrize("synthetic_provider", ["development", "offline", "test"])
+def test_production_rejects_synthetic_embedding_providers(synthetic_provider, monkeypatch):
+    """Production mode (APP_ENV=production) strictly rejects synthetic embedding providers."""
+    from apps.api.src.config.settings import settings
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "EMBEDDING_PROVIDER", synthetic_provider)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", synthetic_provider)
+
+    with pytest.raises(ValueError, match="strictly disallowed in production"):
+        get_code_embedding_backend()
+
+
+def test_production_rejects_unset_or_empty_provider(monkeypatch):
+    """Production mode strictly rejects empty or unset EMBEDDING_PROVIDER."""
+    from apps.api.src.config.settings import settings
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "EMBEDDING_PROVIDER", "")
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("EMBEDDING_PROVIDER", raising=False)
+
+    with pytest.raises(ValueError, match="EMBEDDING_PROVIDER must be explicitly configured"):
+        get_code_embedding_backend()
+
+
+def test_production_rejects_voyage_missing_credentials(monkeypatch):
+    """Production mode rejects voyage provider when credentials are unconfigured."""
+    from apps.api.src.config.settings import settings
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "EMBEDDING_PROVIDER", "voyage")
+    monkeypatch.setattr(settings, "VOYAGE_API_KEY", None)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "voyage")
+    monkeypatch.delenv("VOYAGE_API_KEY", raising=False)
+
+    with pytest.raises(ValueError, match="VOYAGE_API_KEY is not configured"):
+        get_code_embedding_backend()
+
+
+def test_production_accepts_voyage_with_valid_key(monkeypatch):
+    """Production mode accepts voyage provider with valid credentials."""
+    from apps.api.src.config.settings import settings
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "EMBEDDING_PROVIDER", "voyage")
+    monkeypatch.setattr(settings, "VOYAGE_API_KEY", "va-prod-test-key-12345")
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "voyage")
+    monkeypatch.setenv("VOYAGE_API_KEY", "va-prod-test-key-12345")
+
+    backend = get_code_embedding_backend()
+    assert isinstance(backend, VoyageCodeEmbeddingBackend)
+    assert backend.provider_name == "voyage"
+    assert backend.is_synthetic is False
+
+
+def test_development_mode_allows_offline_synthetic_provider(monkeypatch):
+    """Non-production mode preserves offline synthetic fallback."""
+    from apps.api.src.config.settings import settings
+
+    monkeypatch.setattr(settings, "APP_ENV", "development")
+    monkeypatch.setattr(settings, "EMBEDDING_PROVIDER", "development")
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "development")
+
+    backend = get_code_embedding_backend()
+    assert isinstance(backend, DevelopmentCodeEmbeddingBackend)
+    assert backend.provider_name == "development"
+    assert backend.is_synthetic is True
+
+
+def test_is_chunk_embedding_compatible_voyage_query_rejects_synthetic():
+    """Voyage neural query vectors strictly reject synthetic MD5 chunk vectors."""
+    from apps.api.src.models.chunk import CodeChunk
+    from apps.api.src.services.context_engine.retriever import is_chunk_embedding_compatible
+
+    chunk = MagicMock(spec=CodeChunk)
+    chunk.embedding = [0.05] * 1536
+    chunk.provenance = {
+        "embedding_provider": "development",
+        "is_synthetic": True,
+        "embedding_dimension": 1536,
+    }
+
+    query_prov = {
+        "provider": "voyage",
+        "model": "voyage-code-2",
+        "dimension": 1536,
+        "is_synthetic": False,
+    }
+
+    compatible, reason = is_chunk_embedding_compatible(chunk, query_prov, expected_dim=1536)
+    assert compatible is False
+    assert reason == "synthetic_chunk_in_neural_query"
+
+
+def test_is_chunk_embedding_compatible_synthetic_query_rejects_voyage():
+    """Synthetic MD5 query vectors strictly reject real Voyage neural chunk vectors."""
+    from apps.api.src.models.chunk import CodeChunk
+    from apps.api.src.services.context_engine.retriever import is_chunk_embedding_compatible
+
+    chunk = MagicMock(spec=CodeChunk)
+    chunk.embedding = [0.05] * 1536
+    chunk.provenance = {
+        "embedding_provider": "voyage",
+        "is_synthetic": False,
+        "embedding_dimension": 1536,
+    }
+
+    query_prov = {
+        "provider": "development",
+        "model": "deterministic-synthesizer-1536",
+        "dimension": 1536,
+        "is_synthetic": True,
+    }
+
+    compatible, reason = is_chunk_embedding_compatible(chunk, query_prov, expected_dim=1536)
+    assert compatible is False
+    assert reason == "neural_chunk_in_synthetic_query"
+
+
+def test_is_chunk_embedding_compatible_voyage_query_rejects_unknown_provenance():
+    """Voyage neural query vectors reject chunks with missing or unknown provenance."""
+    from apps.api.src.models.chunk import CodeChunk
+    from apps.api.src.services.context_engine.retriever import is_chunk_embedding_compatible
+
+    chunk_no_prov = MagicMock(spec=CodeChunk)
+    chunk_no_prov.embedding = [0.05] * 1536
+    chunk_no_prov.provenance = None
+
+    query_prov = {
+        "provider": "voyage",
+        "model": "voyage-code-2",
+        "dimension": 1536,
+        "is_synthetic": False,
+    }
+
+    compatible, reason = is_chunk_embedding_compatible(chunk_no_prov, query_prov, expected_dim=1536)
+    assert compatible is False
+    assert reason == "unknown_provenance_rejected_for_neural_query"
+
+
+def test_is_chunk_embedding_compatible_dimension_and_model_mismatch():
+    """Chunks with dimension or model mismatch are strictly rejected."""
+    from apps.api.src.models.chunk import CodeChunk
+    from apps.api.src.services.context_engine.retriever import is_chunk_embedding_compatible
+
+    # Dimension mismatch
+    chunk_bad_dim = MagicMock(spec=CodeChunk)
+    chunk_bad_dim.embedding = [0.05] * 512
+    chunk_bad_dim.provenance = {
+        "embedding_provider": "voyage",
+        "is_synthetic": False,
+        "embedding_dimension": 512,
+    }
+
+    query_prov = {
+        "provider": "voyage",
+        "model": "voyage-code-2",
+        "dimension": 1536,
+        "is_synthetic": False,
+    }
+
+    comp, reason = is_chunk_embedding_compatible(chunk_bad_dim, query_prov, expected_dim=1536)
+    assert comp is False
+    assert "dimension_mismatch" in reason
+
+    # Model mismatch
+    chunk_diff_model = MagicMock(spec=CodeChunk)
+    chunk_diff_model.embedding = [0.05] * 1536
+    chunk_diff_model.provenance = {
+        "embedding_provider": "voyage",
+        "embedding_model": "voyage-code-3",
+        "is_synthetic": False,
+        "embedding_dimension": 1536,
+    }
+
+    comp2, reason2 = is_chunk_embedding_compatible(chunk_diff_model, query_prov, expected_dim=1536)
+    assert comp2 is False
+    assert "model_mismatch" in reason2
+
+
+@pytest.mark.asyncio
+async def test_retriever_vector_search_isolates_synthetic_and_voyage_chunks():
+    """MultiSignalRetriever in-memory search compares query only against compatible vectors."""
+    import uuid
+
+    from apps.api.src.models.chunk import CodeChunk
+    from apps.api.src.services.context_engine.query_analyzer import analyze_query
+    from apps.api.src.services.context_engine.retriever import MultiSignalRetriever
+
+    mock_session = AsyncMock()
+    mock_session.bind.dialect.name = "sqlite"
+
+    # Synthetic chunk
+    chunk_synthetic = MagicMock(spec=CodeChunk)
+    chunk_synthetic.id = uuid.uuid4()
+    chunk_synthetic.name = "SyntheticChunk"
+    chunk_synthetic.path = "src/synthetic.py"
+    chunk_synthetic.content = "def synthetic_func(): pass"
+    chunk_synthetic.start_line = 1
+    chunk_synthetic.end_line = 5
+    chunk_synthetic.file_id = uuid.uuid4()
+    chunk_synthetic.symbol_id = None
+    chunk_synthetic.embedding = [0.05] * 1536
+    chunk_synthetic.provenance = {
+        "embedding_provider": "development",
+        "is_synthetic": True,
+        "embedding_dimension": 1536,
+    }
+
+    # Voyage neural chunk
+    chunk_voyage = MagicMock(spec=CodeChunk)
+    chunk_voyage.id = uuid.uuid4()
+    chunk_voyage.name = "VoyageChunk"
+    chunk_voyage.path = "src/voyage.py"
+    chunk_voyage.content = "def voyage_func(): pass"
+    chunk_voyage.start_line = 1
+    chunk_voyage.end_line = 5
+    chunk_voyage.file_id = uuid.uuid4()
+    chunk_voyage.symbol_id = None
+    chunk_voyage.embedding = [0.05] * 1536
+    chunk_voyage.provenance = {
+        "embedding_provider": "voyage",
+        "embedding_model": "voyage-code-2",
+        "is_synthetic": False,
+        "embedding_dimension": 1536,
+    }
+
+    def execute_side_effect(stmt):
+        mock_res = MagicMock()
+        stmt_str = str(stmt).lower()
+        if "is not null" in stmt_str:
+            mock_res.scalars.return_value.all.return_value = [chunk_synthetic, chunk_voyage]
+            mock_res.all.return_value = []
+        else:
+            mock_res.scalars.return_value.all.return_value = []
+            mock_res.all.return_value = []
+        return mock_res
+
+    mock_session.execute.side_effect = execute_side_effect
+    analyzed = analyze_query("test query")
+
+    # Case A: Voyage neural query embedding strictly excludes synthetic chunks
+    voyage_query_prov = {
+        "provider": "voyage",
+        "model": "voyage-code-2",
+        "dimension": 1536,
+        "is_synthetic": False,
+    }
+    candidates_voyage = await MultiSignalRetriever.retrieve_candidates(
+        session=mock_session,
+        snapshot_id=uuid.uuid4(),
+        analyzed_query=analyzed,
+        query_embedding=[0.05] * 1536,
+        query_provenance=voyage_query_prov,
+    )
+
+    candidate_voyage_ids = [c.candidate_id for c in candidates_voyage]
+    assert f"chunk:{chunk_voyage.id}" in candidate_voyage_ids
+    assert f"chunk:{chunk_synthetic.id}" not in candidate_voyage_ids
+    assert candidates_voyage[0].signals["vector_similarity"] > 0
+
+    # Case B: Synthetic query embedding strictly excludes Voyage neural chunks
+    synthetic_query_prov = {
+        "provider": "development",
+        "model": "deterministic-synthesizer-1536",
+        "dimension": 1536,
+        "is_synthetic": True,
+    }
+    candidates_synthetic = await MultiSignalRetriever.retrieve_candidates(
+        session=mock_session,
+        snapshot_id=uuid.uuid4(),
+        analyzed_query=analyzed,
+        query_embedding=[0.05] * 1536,
+        query_provenance=synthetic_query_prov,
+    )
+
+    candidate_synthetic_ids = [c.candidate_id for c in candidates_synthetic]
+    assert f"chunk:{chunk_synthetic.id}" in candidate_synthetic_ids
+    assert f"chunk:{chunk_voyage.id}" not in candidate_synthetic_ids
+    assert candidates_synthetic[0].signals["vector_similarity"] > 0
+
+
+def test_is_chunk_embedding_compatible_strict_isolation():
+    """
+    Verifies strict isolation rules in is_chunk_embedding_compatible:
+    - Rejects missing query provenance
+    - Rejects chunks without embeddings or wrong dimensions
+    - Rejects chunks with null, non-dict, or empty provenance
+    - Rejects chunks with missing is_synthetic
+    - Neural query strictly rejects synthetic chunks
+    - Synthetic query strictly rejects neural chunks
+    - Neural query rejects provider or model mismatch
+    - Synthetic query rejects provider or model mismatch
+    - Allows identical provider, model, and synthetic status
+    """
+    import uuid
+
+    from apps.api.src.models.chunk import CodeChunk
+    from apps.api.src.services.context_engine.retriever import is_chunk_embedding_compatible
+
+    dummy_vec = [0.01] * 1536
+    wrong_dim_vec = [0.01] * 512
+
+    # 1. No embedding or wrong dimension
+    chunk_no_emb = CodeChunk(id=uuid.uuid4(), content="def a(): pass", embedding=None)
+    chunk_wrong_dim = CodeChunk(id=uuid.uuid4(), content="def b(): pass", embedding=wrong_dim_vec)
+    voyage_q = {"provider": "voyage", "model": "voyage-code-2", "dimension": 1536, "is_synthetic": False}
+
+    ok, reason = is_chunk_embedding_compatible(chunk_no_emb, voyage_q)
+    assert not ok and reason == "no_embedding"
+
+    ok, reason = is_chunk_embedding_compatible(chunk_wrong_dim, voyage_q)
+    assert not ok and "dimension_mismatch" in reason
+
+    # 2. Missing or invalid query provenance
+    chunk_valid = CodeChunk(
+        id=uuid.uuid4(),
+        content="def c(): pass",
+        embedding=dummy_vec,
+        provenance={"provider": "voyage", "model": "voyage-code-2", "is_synthetic": False},
+    )
+    ok, reason = is_chunk_embedding_compatible(chunk_valid, None)
+    assert not ok and reason == "unknown_query_provenance"
+
+    ok, reason = is_chunk_embedding_compatible(chunk_valid, "invalid")
+    assert not ok and reason == "unknown_query_provenance"
+
+    # 3. Missing or non-dict chunk provenance
+    chunk_null_prov = CodeChunk(id=uuid.uuid4(), content="def d(): pass", embedding=dummy_vec, provenance=None)
+    chunk_empty_prov = CodeChunk(id=uuid.uuid4(), content="def e(): pass", embedding=dummy_vec, provenance={})
+    ok, reason = is_chunk_embedding_compatible(chunk_null_prov, voyage_q)
+    assert not ok and reason == "unknown_provenance_rejected_for_neural_query"
+    ok, reason = is_chunk_embedding_compatible(chunk_empty_prov, voyage_q)
+    assert not ok and reason == "unknown_provenance_rejected_for_neural_query"
+
+    synth_q_prov = {
+        "provider": "development",
+        "model": "deterministic-synthesizer-1536",
+        "dimension": 1536,
+        "is_synthetic": True,
+    }
+    ok, reason = is_chunk_embedding_compatible(chunk_null_prov, synth_q_prov)
+    assert not ok and reason == "unknown_provenance"
+
+    # 4. Missing is_synthetic in chunk provenance
+    chunk_no_synth = CodeChunk(
+        id=uuid.uuid4(),
+        content="def f(): pass",
+        embedding=dummy_vec,
+        provenance={"provider": "voyage", "model": "voyage-code-2"},
+    )
+    ok, reason = is_chunk_embedding_compatible(chunk_no_synth, voyage_q)
+    assert not ok and reason == "unknown_synthetic_status"
+
+    # 5. Neural query rejects synthetic chunk
+    synth_chunk = CodeChunk(
+        id=uuid.uuid4(),
+        content="def g(): pass",
+        embedding=dummy_vec,
+        provenance={"provider": "development", "model": "deterministic-synthesizer-1536", "is_synthetic": True},
+    )
+    ok, reason = is_chunk_embedding_compatible(synth_chunk, voyage_q)
+    assert not ok and reason == "synthetic_chunk_in_neural_query"
+
+    # 6. Synthetic query rejects neural chunk
+    synth_q = {
+        "provider": "development",
+        "model": "deterministic-synthesizer-1536",
+        "dimension": 1536,
+        "is_synthetic": True,
+    }
+    ok, reason = is_chunk_embedding_compatible(chunk_valid, synth_q)
+    assert not ok and reason == "neural_chunk_in_synthetic_query"
+
+    # 7. Provider mismatch
+    chunk_openai = CodeChunk(
+        id=uuid.uuid4(),
+        content="def h(): pass",
+        embedding=dummy_vec,
+        provenance={"provider": "openai", "model": "text-embedding-3-small", "is_synthetic": False},
+    )
+    ok, reason = is_chunk_embedding_compatible(chunk_openai, voyage_q)
+    assert not ok and "provider_mismatch" in reason
+
+    # 8. Model mismatch
+    chunk_voyage3 = CodeChunk(
+        id=uuid.uuid4(),
+        content="def i(): pass",
+        embedding=dummy_vec,
+        provenance={"provider": "voyage", "model": "voyage-code-3", "is_synthetic": False},
+    )
+    ok, reason = is_chunk_embedding_compatible(chunk_voyage3, voyage_q)
+    assert not ok and "model_mismatch" in reason
+
+    # 9. Fully compatible
+    ok, reason = is_chunk_embedding_compatible(chunk_valid, voyage_q)
+    assert ok and reason == "ok"
+
+    ok, reason = is_chunk_embedding_compatible(synth_chunk, synth_q)
+    assert ok and reason == "ok"
+
+
+

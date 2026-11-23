@@ -123,6 +123,8 @@ def evaluate_evidence_budgets(
         results[label] = {
             "budget": k,
             "commit_count": p.commit_count,
+            "files_modified": assess.metadata.get("total_files", 0),
+            "lines_changed": assess.metadata.get("total_lines_changed", 0),
             "total_facts": p.total_entities_evaluated + p.total_relations_evaluated + p.total_events_evaluated,
             "concepts_induced": p.total_concepts_evaluated,
             "sufficiency": p.evidence_sufficiency.value,
@@ -131,6 +133,7 @@ def evaluate_evidence_budgets(
             "overall_level": p.overall_confidence_level.value,
             "abstention_rate": p.abstention_rate,
             "contradiction_count": p.contradiction_count,
+            "pseudo_f1": assess.metadata.get("pseudo_f1", 0.0),
         }
 
     return results

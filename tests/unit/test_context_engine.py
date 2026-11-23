@@ -108,6 +108,12 @@ async def test_multi_signal_retriever_vector_similarity():
         start_line=1,
         end_line=5,
         embedding=[0.9, 0.1, 0.0],
+        provenance={
+            "provider": "development",
+            "embedding_provider": "development",
+            "model": "test-3d",
+            "is_synthetic": True,
+        },
     )
 
     session = AsyncMock()
@@ -130,6 +136,11 @@ async def test_multi_signal_retriever_vector_similarity():
         snapshot_id=snapshot_id,
         analyzed_query=analyzed,
         query_embedding=[0.9, 0.1, 0.0],
+        query_provenance={
+            "provider": "development",
+            "model": "test-3d",
+            "is_synthetic": True,
+        },
     )
 
     vec_cands = [c for c in candidates if "vector_similarity" in c.signals]
@@ -822,6 +833,12 @@ async def test_multi_signal_retriever_semantic_embedding_generation_and_search(m
         start_line=1,
         end_line=10,
         embedding=emb_auth_sim,
+        provenance={
+            "provider": "development",
+            "embedding_provider": "development",
+            "model": "deterministic-synthesizer-1536",
+            "is_synthetic": True,
+        },
     )
 
     session = AsyncMock()

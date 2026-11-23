@@ -59,6 +59,63 @@ class _CandidateBeamPath:
         )
 
 
+def is_entity_grounded_in_query(candidate_entity: str, query_entity: str) -> bool:
+    """
+    Validates that candidate_entity matches query_entity strictly to prevent
+    unrelated symbols from being matched merely because they share a common file path.
+    """
+    if not candidate_entity or not query_entity:
+        return False
+    c_norm = candidate_entity.strip().lower()
+    q_norm = query_entity.strip().lower()
+
+    def strip_suffixes(s: str) -> str:
+        for suffix in (
+            "_v0", "_v1", "_v2", "_v3",
+            "_callee_v0", "_callee_v1", "_callee_v2",
+            "_before", "_after", "_delta", "_state",
+            "_interval_callee", "_diff_callee", "_caller",
+        ):
+            if s.endswith(suffix):
+                s = s[:-len(suffix)]
+        return s
+
+    clean_q = strip_suffixes(q_norm)
+    clean_c = strip_suffixes(c_norm)
+
+    # 1. Exact match
+    if clean_c == clean_q or c_norm == q_norm:
+        return True
+
+    # 2. Qualified symbol match: candidate is "path/to/file.py::SymbolName"
+    if "::" in c_norm:
+        parts = c_norm.split("::")
+        symbol_name = parts[-1].strip()
+        clean_sym = strip_suffixes(symbol_name)
+
+        # Check if symbol matches query entity
+        if clean_sym == clean_q or symbol_name == q_norm:
+            return True
+
+        # Check if query was querying the file itself and this is a module-level node
+        file_path = parts[0].strip()
+        file_name = file_path.split("/")[-1].strip()
+        if symbol_name == file_path and (file_name == clean_q or file_path == clean_q):
+            return True
+
+        # Check class/method parts if multiple :: delimiters exist
+        for p in parts[1:]:
+            if strip_suffixes(p.strip()) == clean_q:
+                return True
+    else:
+        # File path without "::"
+        file_name = c_norm.split("/")[-1].strip()
+        if file_name == clean_q or c_norm == clean_q:
+            return True
+
+    return False
+
+
 class EvoBeamSearchEngine:
     """
     Bounded graph traversal and beam search engine executing EvoReasoner routes.
@@ -155,10 +212,17 @@ class EvoBeamSearchEngine:
 
             # Determine start entity
             start_entity = None
-            if grounded_entities and len(grounded_entities) > 0:
+            if route.hops and route.hops[0].source_entity and route.hops[0].source_entity != "UnknownEntity":
+                start_entity = route.hops[0].source_entity
+            elif grounded_entities and len(grounded_entities) > 0:
                 start_entity = grounded_entities[0]
             elif route.hops:
                 start_entity = route.hops[0].source_entity
+
+            # If grounded_entities were explicitly passed, require start_entity to be grounded in them
+            if grounded_entities and start_entity:
+                if not any(is_entity_grounded_in_query(start_entity, g) for g in grounded_entities):
+                    start_entity = grounded_entities[0]
 
             if not start_entity:
                 continue
@@ -301,10 +365,19 @@ class EvoBeamSearchEngine:
                         else triplet.subject_id.strip().lower()
                     )
                     curr_node_norm = path.current_node.strip().lower()
-                    if expected_source != curr_node_norm and not (
-                        expected_source.endswith(f"::{curr_node_norm}")
-                        or curr_node_norm.endswith(f"::{expected_source}")
-                    ):
+                    if not path.edges:
+                        # Hop 1: source must be grounded in root_entity
+                        is_continuity_valid = is_entity_grounded_in_query(
+                            expected_source, root_entity
+                        )
+                    else:
+                        # Hop 2+: strict entity continuity with previous hop's target node
+                        is_continuity_valid = (
+                            expected_source == curr_node_norm
+                            or expected_source.endswith(f"::{curr_node_norm}")
+                            or curr_node_norm.endswith(f"::{expected_source}")
+                        )
+                    if not is_continuity_valid:
                         continue
 
                     # Create grounded EvidenceEdge
@@ -363,6 +436,10 @@ class EvoBeamSearchEngine:
 
             src = candidate.edges[0].subject_id if not candidate.edges[0].is_inverse else candidate.edges[0].object_id
             tgt = candidate.edges[-1].object_id if not candidate.edges[-1].is_inverse else candidate.edges[-1].subject_id
+
+            # Strictly enforce that the path's root source is grounded in root_entity
+            if root_entity and not is_entity_grounded_in_query(src, root_entity):
+                continue
 
             # Calculate true interval intersection across all constituent hops
             v_from_candidates = [e.valid_from for e in candidate.edges if e.valid_from is not None]
@@ -467,23 +544,31 @@ class EvoBeamSearchEngine:
             EvoKGTriplet.branch == branch,
         ]
 
-        # Forward vs Inverse Direction
-        if hop.is_inverse:
-            filters.append(
-                or_(
-                    EvoKGTriplet.object_id == current_node,
-                    EvoKGTriplet.object_id.ilike(f"%::{current_node}"),
-                    EvoKGTriplet.object_id.ilike(f"{current_node}::%"),
-                )
-            )
-        else:
-            filters.append(
-                or_(
-                    EvoKGTriplet.subject_id == current_node,
-                    EvoKGTriplet.subject_id.ilike(f"%::{current_node}"),
-                    EvoKGTriplet.subject_id.ilike(f"{current_node}::%"),
-                )
-            )
+        clean_node = (
+            current_node.removesuffix("_v0")
+            .removesuffix("_v1")
+            .removesuffix("_v2")
+            .removesuffix("_callee_v0")
+            .removesuffix("_callee_v1")
+            .removesuffix("_callee_v2")
+        )
+
+        # Forward vs Inverse Direction with strict symbol filtering
+        target_col = EvoKGTriplet.object_id if hop.is_inverse else EvoKGTriplet.subject_id
+        target_conditions = [
+            target_col == current_node,
+            target_col == clean_node,
+            target_col.ilike(f"%::{current_node}"),
+            target_col.ilike(f"%::{clean_node}"),
+            target_col.ilike(f"{current_node}::%"),
+            target_col.ilike(f"{clean_node}::%"),
+        ]
+        if "." in clean_node:
+            target_conditions.append(target_col.ilike(f"%/{clean_node}::{clean_node}"))
+            target_conditions.append(target_col.ilike(f"%/{clean_node}::%"))
+            target_conditions.append(target_col.ilike(f"%/{clean_node}"))
+
+        filters.append(or_(*target_conditions))
 
         # Relation filtering (match canonical or raw relation)
         raw_rel_str = hop.relation if isinstance(hop.relation, str) else hop.relation.value

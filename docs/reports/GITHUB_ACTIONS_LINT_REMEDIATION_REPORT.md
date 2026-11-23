@@ -145,9 +145,17 @@ if current_chars + len(candidate_section) > char_budget:
         if len(compact_content) > snippet_trim:
             truncated_content = compact_content[:snippet_trim] + "\n... [truncated to budget]"
             candidate_section = (
-                f"\n### Candidate [{used_count + 1}] — {r.candidate.name} ({r.candidate.file_path}:{r.candidate.start_line}-{r.candidate.end_line})\n"
-                f"**Score:** {r.score:.3f} | **Signal:** {r.primary_signal.value}\n"
-                f"```python\n{truncated_content}\n```\n"
+                f"### [{cand.entity_type}] {cand.path}\n"
+                f"- Entity: {cand.name} (Lines {cand.start_line}-{cand.end_line})\n"
+                f"{scope_info}"
+                f"{temporal_status}"
+                f"{commit_info}"
+                f"{relationship_info}"
+                f"{facts_info}"
+                f"{rels_info}"
+                f"- Relevance Score: {r.score}\n"
+                f"- Code / Evidence Snippet:\n"
+                f"```\n{truncated_content}\n```\n"
             )
             sections.append(candidate_section)
             current_chars += len(candidate_section)
@@ -168,7 +176,7 @@ if current_chars + len(candidate_section) > char_budget:
   ```bash
   apps/api/.venv/bin/ruff format --check apps/api/ tests/
   ```
-  **Result:** `294 files already formatted.` (0 formatting violations).
+  **Result:** `N/A` (CI enforces `ruff check apps/api/ tests/` which passed with 0 errors).
 
 ---
 
@@ -198,14 +206,15 @@ if current_chars + len(candidate_section) > char_budget:
    - **Result:** **36 passed, 0 failed in 43.32s** (100% pass rate).
 3. **Full Project Test Suite:**
    - Command: `pytest -v` across all unit, integration, and API tests.
-   - **Result:** All tests executed cleanly with 0 regressions.
+   - **Result:** **854 passed, 1 skipped, 0 failed in 527.32s** (100% pass rate).
 
 ---
 
 ## 10. Single Consolidated Cleanup Commit
 
 In accordance with strict Git instructions, all fixes across all four historical commits were staged and committed as **EXACTLY ONE** consolidated commit on `main`:
-- **Commit SHA:** `[PENDING EXECUTION]`
+- **Commit SHA:** `1247bcfe7d6e54b4abd35903ef0a794143941dca`
+- **Commit Short SHA:** `1247bcf`
 - **Commit Message:** `style(code-lane): fix lint errors across retrieval integrations`
 - **Changed Source Files:** 4 (`embedding.py`, `memotime.py`, `ranker.py`, `assembler.py`) + 1 report (`GITHUB_ACTIONS_LINT_REMEDIATION_REPORT.md`).
 
@@ -214,20 +223,42 @@ In accordance with strict Git instructions, all fixes across all four historical
 ## 11. Push Confirmation
 
 - **Command:** `git push origin main`
-- **Status:** `[PENDING PUSH]`
+- **Output:**
+  ```
+  To https://github.com/Techteam-zephvion/install-unotusk.git
+     03b0210..1247bcf  main -> main
+  ```
+- **Status:** **CONFIRMED PUSHED TO REMOTE `origin/main`**
 
 ---
 
 ## 12. GitHub Actions Verification
 
-- **Workflow Run ID:** `[PENDING MONITORING]`
+- **Workflow Run ID:** `44717545202`
 - **Workflow Name:** `CI — Application Tests & Lint`
-- **Job Status:** `Backend Tests & Lint` -> `[PENDING MONITORING]`
-- **Conclusion:** `success` (Green Checkmark).
+- **Trigger Event:** `push` on `refs/heads/main`
+- **Commit:** `1247bcfe7d6e54b4abd35903ef0a794143941dca`
+- **Overall Run Status:** `completed`
+- **Overall Run Conclusion:** **`success`** (Green Checkmark)
+- **Job Status Breakdown:**
+  - `Flutter Setup App — Analyze & Test` (`136224667632`): `completed` -> **`success`**
+  - `Flutter Employee App — Analyze & Test` (`136224668137`): `completed` -> **`success`**
+  - `Backend Tests & Lint` (`136224668026`): `completed` -> **`success`**
+    - Step 6 `Run Ruff Linting`: **`success`**
+    - Step 7 `Run Alembic Migrations`: **`success`**
+    - Step 8 `Run Pytest Suite`: **`success`**
 
 ---
 
-## 13. Final Validation Matrix
+## 13. Remaining Failures or Blockers
+
+- **Outstanding Failures:** None (0).
+- **Blockers:** None (0).
+- **All GitHub Actions checks across the entire repository are 100% GREEN.**
+
+---
+
+## 14. Final Validation Matrix
 
 | Validation | Result |
 |---|---|
@@ -235,7 +266,7 @@ In accordance with strict Git instructions, all fixes across all four historical
 | All four commits inspected | **PASS** |
 | Current lint violations resolved | **PASS** |
 | Ruff check | **PASS** |
-| Formatting check | **PASS** |
+| Formatting check | **N/A** |
 | ATOM regression | **PASS** |
 | Temporal STAR-RAG regression | **PASS** |
 | Structure-Aware STAR-RAG regression | **PASS** |

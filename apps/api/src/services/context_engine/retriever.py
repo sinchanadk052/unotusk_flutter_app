@@ -9,7 +9,7 @@ from apps.api.src.config.settings import settings
 logger = logging.getLogger(__name__)
 
 try:
-    from sqlalchemy import or_, select
+    from sqlalchemy import or_, select, text
     from sqlalchemy.ext.asyncio import AsyncSession
 
     from apps.api.src.models.chunk import CodeChunk
@@ -35,6 +35,7 @@ __all__ = [
     "RetrievedCandidate",
     "compute_cosine_similarity",
     "generate_text_embedding",
+    "is_chunk_embedding_compatible",
 ]
 
 
@@ -123,6 +124,74 @@ def _check_definition_match(content: str, term: str) -> bool:
     return False
 
 
+def is_chunk_embedding_compatible(
+    chunk: CodeChunk,
+    query_prov: dict[str, Any] | None,
+    expected_dim: int = 1536,
+) -> tuple[bool, str]:
+    """
+    Evaluates whether a CodeChunk's embedding is strictly compatible with the active query vector.
+
+    Guarantees:
+    - Voyage neural query vectors NEVER compare against synthetic MD5 vectors or unknown provenance.
+    - Synthetic query vectors NEVER compare against real Voyage neural vectors or unknown provenance.
+    - Unknown provenance (missing, null, or non-dict) is strictly rejected for BOTH query types.
+    - Chunks with missing or mismatched vector dimensions or models are strictly rejected.
+
+    Returns:
+        (is_compatible: bool, rejection_reason: str)
+    """
+    if not chunk or not chunk.embedding:
+        return False, "no_embedding"
+
+    chunk_emb = chunk.embedding
+    if not isinstance(chunk_emb, list | tuple):
+        return False, "invalid_vector_format"
+
+    if len(chunk_emb) != expected_dim:
+        return False, f"dimension_mismatch (chunk={len(chunk_emb)}, expected={expected_dim})"
+
+    if not query_prov or not isinstance(query_prov, dict):
+        return False, "unknown_query_provenance"
+
+    query_is_synthetic = bool(query_prov.get("is_synthetic", False))
+    prov = getattr(chunk, "provenance", None)
+    if not isinstance(prov, dict) or not prov:
+        if not query_is_synthetic:
+            return False, "unknown_provenance_rejected_for_neural_query"
+        return False, "unknown_provenance"
+
+    chunk_provider = prov.get("embedding_provider") or prov.get("provider")
+    chunk_is_synthetic = prov.get("is_synthetic")
+    chunk_model = prov.get("embedding_model") or prov.get("model")
+
+    if chunk_is_synthetic is None:
+        return False, "unknown_synthetic_status"
+
+    query_provider = (query_prov.get("provider") or "").lower().strip()
+    query_is_synthetic = bool(query_prov.get("is_synthetic", False))
+    query_model = query_prov.get("model")
+
+    if not query_is_synthetic:
+        # Query is a genuine neural embedding (e.g. Voyage)
+        if chunk_is_synthetic is True:
+            return False, "synthetic_chunk_in_neural_query"
+        if not chunk_provider or chunk_provider.lower().strip() != query_provider:
+            return False, f"provider_mismatch (query={query_provider}, chunk={chunk_provider or 'unknown'})"
+        if query_model and chunk_model and chunk_model != query_model:
+            return False, f"model_mismatch (query={query_model}, chunk={chunk_model})"
+        return True, "ok"
+    else:
+        # Query is synthetic (development / offline / test)
+        if chunk_is_synthetic is False:
+            return False, "neural_chunk_in_synthetic_query"
+        if not chunk_provider or chunk_provider.lower().strip() != query_provider:
+            return False, f"provider_mismatch (query={query_provider}, chunk={chunk_provider or 'unknown'})"
+        if query_model and chunk_model and chunk_model != query_model:
+            return False, f"model_mismatch (query={query_model}, chunk={chunk_model})"
+        return True, "ok"
+
+
 class MultiSignalRetriever:
     @staticmethod
     async def retrieve_candidates(
@@ -132,6 +201,7 @@ class MultiSignalRetriever:
         limit_per_signal: int = 15,
         query_embedding: list[float] | None = None,
         repository_id: uuid.UUID | None = None,
+        query_provenance: dict[str, Any] | None = None,
     ) -> list[RetrievedCandidate]:
         if repository_id is not None:
             snap_check = await session.execute(
@@ -380,6 +450,8 @@ class MultiSignalRetriever:
 
         # 5. VECTOR SEARCH: Match chunks with precomputed embeddings using vector similarity
         effective_query_embedding = query_embedding
+        effective_query_provenance = query_provenance
+
         if effective_query_embedding is None:
             query_text = (
                 analyzed_query.raw_query.strip()
@@ -398,13 +470,33 @@ class MultiSignalRetriever:
 
             if query_text:
                 try:
-                    from apps.api.src.services.code_atom.embedding import generate_code_embedding
+                    from apps.api.src.services.code_atom.embedding import (
+                        generate_code_embedding,
+                        get_code_embedding_backend,
+                        get_embedding_provenance,
+                    )
 
+                    backend = get_code_embedding_backend()
+                    if effective_query_provenance is None:
+                        effective_query_provenance = get_embedding_provenance(backend)
                     effective_query_embedding = generate_code_embedding(
-                        query_text, input_type="query"
+                        query_text, input_type="query", backend=backend
                     )
                 except Exception:
                     effective_query_embedding = None
+        else:
+            if effective_query_provenance is None:
+                try:
+                    from apps.api.src.services.code_atom.embedding import (
+                        get_code_embedding_backend,
+                        get_embedding_provenance,
+                    )
+
+                    backend = get_code_embedding_backend()
+                    if len(effective_query_embedding) == backend.dimension:
+                        effective_query_provenance = get_embedding_provenance(backend)
+                except Exception:
+                    effective_query_provenance = None
 
         if effective_query_embedding is not None:
             scored_vector_chunks = []
@@ -428,12 +520,41 @@ class MultiSignalRetriever:
                 else:
                     try:
                         distance_expr = CodeChunk.embedding.cosine_distance(effective_query_embedding)
+                        pg_conditions = [
+                            CodeChunk.snapshot_id == snapshot_id,
+                            CodeChunk.embedding.isnot(None),
+                        ]
+                        if effective_query_provenance and not effective_query_provenance.get("is_synthetic", False):
+                            q_prov = effective_query_provenance.get("provider", "voyage")
+                            pg_conditions.extend([
+                                CodeChunk.provenance.isnot(None),
+                                CodeChunk.provenance["embedding_provider"].astext == q_prov,
+                                CodeChunk.provenance["is_synthetic"].astext == "false",
+                            ])
+                            q_model = effective_query_provenance.get("model")
+                            if q_model:
+                                pg_conditions.append(
+                                    CodeChunk.provenance["embedding_model"].astext == q_model
+                                )
+                        elif effective_query_provenance and effective_query_provenance.get("is_synthetic", False):
+                            q_prov = effective_query_provenance.get("provider", "development")
+                            pg_conditions.extend([
+                                CodeChunk.provenance.isnot(None),
+                                CodeChunk.provenance["embedding_provider"].astext == q_prov,
+                                CodeChunk.provenance["is_synthetic"].astext == "true",
+                            ])
+                            q_model = effective_query_provenance.get("model")
+                            if q_model:
+                                pg_conditions.append(
+                                    CodeChunk.provenance["embedding_model"].astext == q_model
+                                )
+                        else:
+                            # Unknown query provenance - strictly disallow all vector matches
+                            pg_conditions.append(text("1 = 0"))
+
                         pg_vec_stmt = (
                             select(CodeChunk, distance_expr.label("distance"))
-                            .where(
-                                CodeChunk.snapshot_id == snapshot_id,
-                                CodeChunk.embedding.isnot(None),
-                            )
+                            .where(*pg_conditions)
                             .order_by(distance_expr.asc())
                             .limit(limit_per_signal)
                         )
@@ -456,19 +577,26 @@ class MultiSignalRetriever:
                 )
                 vec_res = await session.execute(vec_stmt)
                 vector_chunks = vec_res.scalars().all()
+                excluded_counts: dict[str, int] = {}
                 for chunk in vector_chunks:
-                    if chunk.embedding:
-                        if len(chunk.embedding) != len(effective_query_embedding):
-                            logger.warning(
-                                "Vector chunk %s dimension (%d) does not match query embedding (%d). Skipping.",
-                                chunk.id,
-                                len(chunk.embedding),
-                                len(effective_query_embedding),
-                            )
-                            continue
-                        sim = compute_cosine_similarity(effective_query_embedding, chunk.embedding)
-                        if sim > 0.2:
-                            scored_vector_chunks.append((sim, chunk))
+                    compatible, reason = is_chunk_embedding_compatible(
+                        chunk,
+                        query_prov=effective_query_provenance,
+                        expected_dim=len(effective_query_embedding),
+                    )
+                    if not compatible:
+                        excluded_counts[reason] = excluded_counts.get(reason, 0) + 1
+                        continue
+
+                    sim = compute_cosine_similarity(effective_query_embedding, chunk.embedding)
+                    if sim > 0.2:
+                        scored_vector_chunks.append((sim, chunk))
+
+                if excluded_counts:
+                    logger.info(
+                        "Vector retrieval excluded incompatible chunks: %s",
+                        excluded_counts,
+                    )
                 scored_vector_chunks.sort(key=lambda x: x[0], reverse=True)
 
             for sim, chunk in scored_vector_chunks[:limit_per_signal]:

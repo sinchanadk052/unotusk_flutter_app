@@ -363,17 +363,73 @@ def get_code_embedding_backend(strict_semantic: bool = False) -> CodeEmbeddingBa
     """
     Resolves the active Code-Lane embedding backend according to configuration.
 
-    - If VOYAGE_API_KEY is configured and provider is set to 'voyage' / 'production',
-      activates the Voyage AI production backend.
-    - If provider is set to 'voyage' / 'production' but key is missing:
-      - Raises ValueError across all environments to prevent silent fallback and vector space contamination.
-      - Offline synthetic embeddings require explicitly setting EMBEDDING_PROVIDER='development'.
-    - If provider is set to 'development', 'offline', or 'test', uses DevelopmentCodeEmbeddingBackend.
-    - If an unsupported provider is requested, raises ValueError.
+    - In production (APP_ENV='production'):
+      - Synthetic providers ('development', 'offline', 'test') are strictly disallowed.
+      - EMBEDDING_PROVIDER must be explicitly configured with a genuine neural provider (e.g. 'voyage').
+      - Defaulting to 'development' is blocked.
+      - Missing credentials for the genuine provider fail fast with ValueError.
+    - Outside production (development, test, offline):
+      - Explicit offline fallback to DevelopmentCodeEmbeddingBackend is preserved.
+      - Default is 'development' if unspecified.
+      - If provider is set to 'voyage' / 'production' but key is missing, raises ValueError
+        across all environments to prevent silent fallback and vector space contamination.
+      - If strict_semantic=True and provider is synthetic, raises ValueError.
+    - If an unsupported provider is requested, raises ValueError across all environments.
     """
+    app_env = (
+        os.environ.get("APP_ENV")
+        or getattr(settings, "APP_ENV", "development")
+        or "development"
+    ).lower().strip()
+
     voyage_key = getattr(settings, "VOYAGE_API_KEY", None) or os.environ.get("VOYAGE_API_KEY")
-    raw_provider = getattr(settings, "EMBEDDING_PROVIDER", None) or "development"
-    provider = raw_provider.lower().strip()
+
+    raw_provider = getattr(settings, "EMBEDDING_PROVIDER", None)
+    if raw_provider is None:
+        raw_provider = os.environ.get("EMBEDDING_PROVIDER")
+
+    if app_env == "production":
+        if not raw_provider or not str(raw_provider).strip():
+            logger.error("In production (APP_ENV='production'), EMBEDDING_PROVIDER must be explicitly configured.")
+            raise ValueError(
+                "In production (APP_ENV='production'), EMBEDDING_PROVIDER must be explicitly configured with a genuine neural provider (e.g. 'voyage'). Synthetic embeddings are disallowed."
+            )
+        provider = str(raw_provider).lower().strip()
+        if provider in ("development", "offline", "test"):
+            logger.error(
+                "Synthetic embedding provider '%s' is strictly disallowed in production.",
+                provider,
+            )
+            raise ValueError(
+                f"Synthetic embedding provider '{provider}' is strictly disallowed in production (APP_ENV='production'). A genuine neural provider such as 'voyage' with valid credentials is required."
+            )
+        if provider in ("voyage", "production"):
+            if voyage_key and voyage_key.strip():
+                model_name = getattr(settings, "VOYAGE_MODEL", "voyage-code-2")
+                dimension = getattr(settings, "EMBEDDING_DIMENSION", DEFAULT_VECTOR_DIM)
+                return VoyageCodeEmbeddingBackend(
+                    api_key=voyage_key.strip(),
+                    model=model_name,
+                    dimension=dimension,
+                )
+            logger.error(
+                "Embedding provider '%s' requested, but VOYAGE_API_KEY is not configured.",
+                provider,
+            )
+            raise ValueError(
+                f"Embedding provider '{provider}' requested, but VOYAGE_API_KEY is not configured. "
+                "Production requires a genuine neural provider with valid credentials."
+            )
+        logger.error("Unsupported embedding provider: '%s'", provider)
+        raise ValueError(
+            f"Unsupported embedding provider: '{provider}'. "
+            "In production, configure a supported genuine neural provider (e.g. 'voyage')."
+        )
+
+    # Outside production
+    if not raw_provider or not str(raw_provider).strip():
+        raw_provider = "development"
+    provider = str(raw_provider).lower().strip()
 
     if provider in ("voyage", "production"):
         if voyage_key and voyage_key.strip():

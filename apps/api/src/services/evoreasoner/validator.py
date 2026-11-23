@@ -42,6 +42,8 @@ class ProofChainValidator:
         """
         if not path.edges:
             return False, "empty_path_no_edges", None
+        if not path.source_entity or not path.target_entity:
+            return False, "missing_source_or_target_entity", None
 
         # 1. Repository identity consistency
         target_repo_id = expected_repo_id or path.repository_id

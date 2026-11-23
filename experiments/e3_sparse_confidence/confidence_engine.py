@@ -297,10 +297,19 @@ class SparseConfidenceEngine:
             coverage_ratio=1.0,
         )
 
+        # Event-specific normalized weights over active event metrics
+        event_metric_keys = ["provenance_completeness", "term_frequency_coherence", "intra_block_coherence"]
+        event_weights = {k: active_weights.get(k, 0.0) for k in event_metric_keys}
+        total_w = sum(event_weights.values())
+        if total_w > 0:
+            norm_event_weights = {k: v / total_w for k, v in event_weights.items()}
+        else:
+            norm_event_weights = {k: 1.0 / len(event_metric_keys) for k in event_metric_keys}
+
         final_score = (
-            active_weights.get("provenance_completeness", 0.0) * prov_score
-            + active_weights.get("term_frequency_coherence", 0.0) * tf_score
-            + active_weights.get("intra_block_coherence", 0.0) * intra_score
+            norm_event_weights.get("provenance_completeness", 0.0) * prov_score
+            + norm_event_weights.get("term_frequency_coherence", 0.0) * tf_score
+            + norm_event_weights.get("intra_block_coherence", 0.0) * intra_score
         )
         final_score = max(0.0, min(1.0, final_score))
 
@@ -447,11 +456,19 @@ class SparseConfidenceEngine:
             coverage_ratio=1.0,
         )
 
+        # Normalized weights over active relation metrics
+        rel_metric_keys = ["provenance_completeness", "structural_consistency", "corroboration_score"]
+        rel_weights = {k: active_weights.get(k, 0.0) for k in rel_metric_keys}
+        total_rel_w = sum(rel_weights.values())
+        if total_rel_w > 0:
+            norm_rel_weights = {k: v / total_rel_w for k, v in rel_weights.items()}
+        else:
+            norm_rel_weights = {k: 1.0 / len(rel_metric_keys) for k in rel_metric_keys}
+
         base_score = (
-            active_weights.get("provenance_completeness", 0.0) * prov_score
-            + active_weights.get("structural_consistency", 0.0) * struct_score
-            + active_weights.get("corroboration_score", 0.0) * corrob_score
-            + 0.20  # baseline relationship coherence
+            norm_rel_weights.get("provenance_completeness", 0.0) * prov_score
+            + norm_rel_weights.get("structural_consistency", 0.0) * struct_score
+            + norm_rel_weights.get("corroboration_score", 0.0) * corrob_score
         )
         final_score = max(0.0, min(1.0, base_score - contra_penalty))
 
@@ -544,10 +561,29 @@ class SparseConfidenceEngine:
         total_files = len({e.file_path for e in entities if e.file_path})
         total_diff_chars = sum(len(getattr(c, "raw_diff", "") or "") for c in commits)
 
+        total_lines_changed = 0
+        for c in commits:
+            f_diffs = getattr(c, "file_diffs", []) or []
+            commit_lines = 0
+            for fd in f_diffs:
+                for h in getattr(fd, "hunks", []):
+                    commit_lines += len(getattr(h, "added_lines", [])) + len(getattr(h, "deleted_lines", []))
+            if commit_lines == 0:
+                raw_d = getattr(c, "raw_diff", "") or ""
+                lines = [
+                    line
+                    for line in raw_d.splitlines()
+                    if (line.startswith("+") or line.startswith("-"))
+                    and not line.startswith("+++")
+                    and not line.startswith("---")
+                ]
+                commit_lines = len(lines)
+            total_lines_changed += commit_lines
+
         sufficiency, sparsity = metrics.compute_evidence_sufficiency(
             commit_count=len(commits),
             file_count=total_files,
-            fact_count=total_facts,
+            lines_changed_count=total_lines_changed,
             diff_chars_count=total_diff_chars,
         )
 
@@ -587,6 +623,19 @@ class SparseConfidenceEngine:
                 if hasattr(a, "metric_scores")
             ]
             agg_metrics[m] = round(sum(vals) / len(vals), 4) if vals else 0.0
+
+        # Compute keyword pseudo-ground-truth proxy across commits and extracted symbols
+        all_symbol_names = list(
+            {e.entity_name for e in entities}
+            | {r.subject for r in relations}
+            | {r.object for r in relations}
+            | {ev.target_component for ev in events}
+        )
+        combined_diff_text = "\n".join(getattr(c, "raw_diff", "") or "" for c in commits)
+        pseudo_f1_dict = metrics.compute_keyword_pseudo_f1(combined_diff_text, all_symbol_names)
+        agg_metrics["pseudo_f1"] = pseudo_f1_dict.get("pseudo_f1", 0.0)
+        agg_metrics["pseudo_precision"] = pseudo_f1_dict.get("pseudo_precision", 0.0)
+        agg_metrics["pseudo_recall"] = pseudo_f1_dict.get("pseudo_recall", 0.0)
 
         explanation = (
             f"Project assessment ({budget_label}): {len(commits)} commits, {total_files} files, {total_facts} facts. "
@@ -628,6 +677,9 @@ class SparseConfidenceEngine:
                 "sparsity_index": sparsity,
                 "evidence_sufficiency": sufficiency.value,
                 "budget_label": budget_label,
+                "total_files": total_files,
+                "total_lines_changed": total_lines_changed,
+                "pseudo_f1": pseudo_f1_dict.get("pseudo_f1", 0.0),
             },
             ablation_active={m: (m not in self.ablation_disabled) for m in self.DEFAULT_WEIGHTS},
         )
