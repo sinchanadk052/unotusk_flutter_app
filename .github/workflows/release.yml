@@ -5,12 +5,16 @@ on:
     branches:
       - main
       - master
+      - features
+      - "features/**"
     tags:
       - "*"
   pull_request:
     branches:
       - main
       - master
+      - features
+      - "features/**"
   workflow_dispatch:
     inputs:
       tag:
