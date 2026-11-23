@@ -79,6 +79,8 @@ class TestPersistentGitStorage(unittest.TestCase):
                 mock_file.is_binary = False
                 mock_file.is_generated = False
                 mock_file.is_test = False
+                mock_file.content_hash = "mock_hash_123"
+                mock_file.parser_supported = True
 
                 mock_session = AsyncMock()
 

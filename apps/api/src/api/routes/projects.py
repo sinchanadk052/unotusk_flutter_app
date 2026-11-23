@@ -1,4 +1,5 @@
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy import select
@@ -160,12 +161,12 @@ async def remove_project_member(
     await ProjectService.remove_project_member(db, current_user.id, resolved_id, user_id)
 
 
-@router.get("/{project_id}/data-plane", response_model=dict)
+@router.get("/{project_id}/data-plane", response_model=dict[str, Any])
 async def get_project_data_plane(
     project_id: str,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-) -> dict:
+) -> dict[str, Any]:
     resolved_id = await ProjectService.resolve_project_id(db, project_id)
     await ProjectService.get_project(db, current_user.id, resolved_id)
     from apps.api.src.services.orchestrator_service import OrchestratorService
