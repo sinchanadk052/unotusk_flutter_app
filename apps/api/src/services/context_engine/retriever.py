@@ -1,7 +1,12 @@
+import logging
 import re
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
+
+from apps.api.src.config.settings import settings
+
+logger = logging.getLogger(__name__)
 
 try:
     from sqlalchemy import or_, select
@@ -413,24 +418,32 @@ class MultiSignalRetriever:
 
             # 1. Native pgvector distance query on PostgreSQL
             if dialect_name == "postgresql":
-                try:
-                    distance_expr = CodeChunk.embedding.cosine_distance(effective_query_embedding)
-                    pg_vec_stmt = (
-                        select(CodeChunk, distance_expr.label("distance"))
-                        .where(
-                            CodeChunk.snapshot_id == snapshot_id,
-                            CodeChunk.embedding.isnot(None),
-                        )
-                        .order_by(distance_expr.asc())
-                        .limit(limit_per_signal)
+                expected_dim = getattr(settings, "EMBEDDING_DIMENSION", 1536)
+                if len(effective_query_embedding) != expected_dim:
+                    logger.warning(
+                        "Query embedding dimension (%d) does not match expected PostgreSQL dimension (%d). Skipping native pgvector query.",
+                        len(effective_query_embedding),
+                        expected_dim,
                     )
-                    pg_res = await session.execute(pg_vec_stmt)
-                    for chunk, dist in pg_res.all():
-                        sim = 1.0 - float(dist) if dist is not None else 0.0
-                        if sim > 0.2:
-                            scored_vector_chunks.append((sim, chunk))
-                except Exception:
-                    scored_vector_chunks = []
+                else:
+                    try:
+                        distance_expr = CodeChunk.embedding.cosine_distance(effective_query_embedding)
+                        pg_vec_stmt = (
+                            select(CodeChunk, distance_expr.label("distance"))
+                            .where(
+                                CodeChunk.snapshot_id == snapshot_id,
+                                CodeChunk.embedding.isnot(None),
+                            )
+                            .order_by(distance_expr.asc())
+                            .limit(limit_per_signal)
+                        )
+                        pg_res = await session.execute(pg_vec_stmt)
+                        for chunk, dist in pg_res.all():
+                            sim = 1.0 - float(dist) if dist is not None else 0.0
+                            if sim > 0.2:
+                                scored_vector_chunks.append((sim, chunk))
+                    except Exception:
+                        scored_vector_chunks = []
 
             # 2. In-memory fallback if native query did not execute, failed, or yielded no matches
             if not scored_vector_chunks:
@@ -445,6 +458,14 @@ class MultiSignalRetriever:
                 vector_chunks = vec_res.scalars().all()
                 for chunk in vector_chunks:
                     if chunk.embedding:
+                        if len(chunk.embedding) != len(effective_query_embedding):
+                            logger.warning(
+                                "Vector chunk %s dimension (%d) does not match query embedding (%d). Skipping.",
+                                chunk.id,
+                                len(chunk.embedding),
+                                len(effective_query_embedding),
+                            )
+                            continue
                         sim = compute_cosine_similarity(effective_query_embedding, chunk.embedding)
                         if sim > 0.2:
                             scored_vector_chunks.append((sim, chunk))

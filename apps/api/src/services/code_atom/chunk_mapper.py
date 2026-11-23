@@ -6,7 +6,10 @@ from apps.api.src.models.chunk import CodeChunk
 from apps.api.src.models.file import RepositoryFile
 from apps.api.src.models.symbol import CodeSymbol
 from apps.api.src.schemas.code_atom import AtomicCodeChange
-from apps.api.src.services.code_atom.embedding import generate_atom_code_embedding
+from apps.api.src.services.code_atom.embedding import (
+    generate_atom_code_embedding,
+    get_code_embedding_backend,
+)
 from apps.api.src.services.code_atom.relation_resolver import (
     reconcile_code_relationships,
 )
@@ -87,12 +90,20 @@ def map_atomic_code_change_to_code_chunk(
     embedding_vec: list[float] | None = None
     if compute_embedding:
         try:
+            backend = get_code_embedding_backend()
             embedding_vec = generate_atom_code_embedding(
                 commit_message=change.commit_message,
                 content=change.raw_content,
                 file_path=change.file_path,
                 symbol_name=change.symbol_name,
+                backend=backend,
             )
+            if embedding_vec is not None:
+                prov_info = backend.provenance
+                prov_data["embedding_provider"] = prov_info.get("provider")
+                prov_data["embedding_model"] = prov_info.get("model")
+                prov_data["embedding_dimension"] = prov_info.get("dimension")
+                prov_data["is_synthetic"] = prov_info.get("is_synthetic")
         except Exception:
             embedding_vec = None
 
@@ -150,12 +161,20 @@ def resolve_and_map_atomic_changes(
             # Backfill embedding if missing from previous run
             if compute_embedding and ec.embedding is None:
                 try:
+                    backend = get_code_embedding_backend()
                     ec.embedding = generate_atom_code_embedding(
                         commit_message=change.commit_message,
                         content=change.raw_content,
                         file_path=change.file_path,
                         symbol_name=change.symbol_name,
+                        backend=backend,
                     )
+                    if ec.embedding is not None and ec.provenance and isinstance(ec.provenance, dict):
+                        prov_info = backend.provenance
+                        ec.provenance["embedding_provider"] = prov_info.get("provider")
+                        ec.provenance["embedding_model"] = prov_info.get("model")
+                        ec.provenance["embedding_dimension"] = prov_info.get("dimension")
+                        ec.provenance["is_synthetic"] = prov_info.get("is_synthetic")
                 except Exception:
                     pass
             mapped_chunks.append(ec)

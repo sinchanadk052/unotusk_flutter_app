@@ -63,6 +63,9 @@ TEMPORAL_REGEX_PATTERNS = [
     re.compile(r"\b(before|after|prior to)\s+(the|a|any)?\s*.*?\b(refactor|update|commit|release|change|migration|database)\b", re.I),
     re.compile(r"\bas\s+of\b", re.I),
     re.compile(r"\bwhat\s+did\s+.*?\b(look\s+like|do|have|contain|work)\b", re.I),
+    re.compile(r"\b(compare|diff|difference)\s+.*?\b(between|across|commits?|versions?)\b", re.I),
+    re.compile(r"\b(between|across)\s+.*?\bcommits?\b", re.I),
+    re.compile(r"\b(recent|latest|earlier|past)\s+(commits?|changes?|versions?|revisions?)\b", re.I),
 ]
 
 
@@ -87,7 +90,10 @@ def classify_temporal_intent(query_text: str) -> tuple[bool, str | None, list[st
         for pat in TEMPORAL_REGEX_PATTERNS:
             if pat.search(cleaned):
                 is_temporal = True
-                intent_str = "EVOLUTION"
+                if re.search(r"\b(compare|diff|differ|difference|between)\b", cleaned, re.I):
+                    intent_str = "DIFF"
+                else:
+                    intent_str = "EVOLUTION"
                 break
 
     return is_temporal, intent_str, list(dict.fromkeys(detected))
