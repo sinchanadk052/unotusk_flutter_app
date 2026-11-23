@@ -29,7 +29,7 @@ async def process_task(task_data: dict[str, Any], r: aioredis.Redis) -> None:
     payload = task_data.get("payload", {})
     max_retries = task_data.get("max_retries", 3)
     attempt = task_data.get("attempt", 0)
-    
+
     logger.info(f"Processing task {task_id} of type '{task_name}' (Attempt {attempt + 1}/{max_retries + 1})")
 
     # Update status to PROCESSING
@@ -56,6 +56,31 @@ async def process_task(task_data: dict[str, Any], r: aioredis.Redis) -> None:
                 "ingestion_triggered": True,
                 "snapshot_id": snapshot_id_str,
             }
+        elif task_name == "ingest_incremental":
+            snapshot_id_str = payload.get("snapshot_id")
+            override_dir = payload.get("override_local_dir")
+            before_sha = payload.get("before_sha")
+            after_sha = payload.get("after_sha") or "HEAD"
+            branch = payload.get("branch", "main")
+            payload_commits = payload.get("commits", [])
+            if snapshot_id_str:
+                from apps.api.src.services.ingestion_service import IngestionService
+                chunks = await IngestionService.run_webhook_delta_ingestion(
+                    snapshot_id=uuid.UUID(snapshot_id_str),
+                    before_sha=before_sha,
+                    after_sha=after_sha,
+                    branch=branch,
+                    payload_commits=payload_commits,
+                    override_local_dir=override_dir,
+                )
+                result = {
+                    "incremental_ingestion_triggered": True,
+                    "snapshot_id": snapshot_id_str,
+                    "chunks_ingested": len(chunks) if chunks else 0,
+                    "after_sha": after_sha,
+                }
+            else:
+                result = {"error": "Missing snapshot_id for incremental ingestion"}
         elif task_name == "discover_project":
             project_id_str = payload.get("project_id")
             snapshot_id_str = payload.get("snapshot_id")

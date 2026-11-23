@@ -21,7 +21,11 @@ from apps.api.src.models.project import Project
 from apps.api.src.models.repository import Repository
 from apps.api.src.models.snapshot import RepositorySnapshot
 from apps.api.src.models.symbol import CodeSymbol
-from apps.api.src.schemas.code_atom import GitCommitArtifact
+from apps.api.src.schemas.code_atom import (
+    CodeChangeType,
+    GitCommitArtifact,
+    GitFileDiff,
+)
 from apps.api.src.services.code_atom import (
     CodeAtomDecomposer,
     InvalidBaseCommitError,
@@ -1488,3 +1492,178 @@ class IngestionService:
                 )
                 await session.rollback()
                 raise
+
+    @staticmethod
+    async def run_webhook_delta_ingestion(
+        snapshot_id: uuid.UUID,
+        before_sha: str | None = None,
+        after_sha: str | None = None,
+        branch: str = "main",
+        payload_commits: list[dict[str, Any]] | None = None,
+        override_local_dir: str | None = None,
+    ) -> list[CodeChunk]:
+        """
+        Executes continuous delta re-indexing triggered by a live CI/CD push webhook.
+        Parses commit diffs into GitCommitArtifacts and executes ingest_incremental_commit_artifacts
+        without recloning or re-parsing the entire codebase from scratch.
+        """
+        if AsyncSessionLocal is None:
+            logger.error("Database session factory is not available.")
+            return []
+
+        async with AsyncSessionLocal() as session:
+            try:
+                # 1. Fetch snapshot & repository
+                snapshot_stmt = select(RepositorySnapshot).where(RepositorySnapshot.id == snapshot_id)
+                snapshot_res = await session.execute(snapshot_stmt)
+                snapshot = snapshot_res.scalar_one_or_none()
+                if snapshot is None:
+                    logger.error(f"Snapshot {snapshot_id} not found for webhook delta ingestion.")
+                    return []
+
+                repo_stmt = select(Repository).where(Repository.id == snapshot.repository_id)
+                repo_res = await session.execute(repo_stmt)
+                repository = repo_res.scalar_one_or_none()
+                if repository is None:
+                    logger.error(f"Repository {snapshot.repository_id} not found.")
+                    return []
+
+                snapshot.status = SnapshotStatus.INDEXING
+                snapshot.started_at = utc_now()
+                await session.commit()
+
+                # 2. Determine repository source directory
+                source_dir = None
+                if override_local_dir and os.path.exists(override_local_dir):
+                    source_dir = override_local_dir
+                else:
+                    repos_base = os.getenv("UNOTUSK_REPOS_DIR", "/tmp/unotusk-repos")
+                    repo_slug = (
+                        repository.full_name.replace("/", "_")
+                        if repository.full_name
+                        else repository.name
+                    )
+                    candidate_dir = os.path.join(repos_base, repo_slug)
+                    if os.path.exists(candidate_dir):
+                        source_dir = candidate_dir
+
+                commit_artifacts: list[GitCommitArtifact] = []
+
+                # 3. If local git directory exists, sync branch and extract real git diffs
+                if source_dir and os.path.exists(os.path.join(source_dir, ".git")):
+                    try:
+                        subprocess.run(
+                            ["git", "fetch", "origin", branch, "--depth=50"],
+                            cwd=source_dir,
+                            capture_output=True,
+                            timeout=30,
+                        )
+                        subprocess.run(
+                            ["git", "checkout", branch],
+                            cwd=source_dir,
+                            capture_output=True,
+                            timeout=10,
+                        )
+                    except Exception as sync_err:
+                        logger.warning("Git fast-fetch before delta extraction failed: %s", sync_err)
+
+                    try:
+                        base_sha = before_sha if before_sha and not before_sha.startswith("000000") else None
+                        target_sha = after_sha or "HEAD"
+                        commit_artifacts = extract_incremental_commit_artifacts(
+                            repo_dir=source_dir,
+                            base_commit_sha=base_sha,
+                            target_commit_sha=target_sha,
+                        )
+                    except Exception as ext_err:
+                        logger.warning(
+                            "extract_incremental_commit_artifacts failed: %s. Falling back to payload commits.",
+                            ext_err,
+                        )
+
+                # 4. If no artifacts from git command (or no local clone), synthesize GitCommitArtifacts from webhook payload
+                if not commit_artifacts and payload_commits:
+                    for c in payload_commits:
+                        c_sha = c.get("id") or c.get("sha") or after_sha or "unknown"
+                        c_msg = c.get("message") or "Webhook push commit"
+                        author_info = c.get("author", {})
+                        a_name = author_info.get("name") if isinstance(author_info, dict) else None
+                        a_email = author_info.get("email") if isinstance(author_info, dict) else None
+                        ts_str = c.get("timestamp")
+                        c_time = None
+                        if ts_str:
+                            try:
+                                c_time = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+                            except Exception:
+                                c_time = utc_now()
+
+                        file_diffs: list[GitFileDiff] = []
+                        for path in c.get("added", []):
+                            file_diffs.append(GitFileDiff(new_path=path, change_type=CodeChangeType.ADD))
+                        for path in c.get("modified", []):
+                            file_diffs.append(GitFileDiff(new_path=path, old_path=path, change_type=CodeChangeType.MODIFY))
+                        for path in c.get("removed", []):
+                            file_diffs.append(GitFileDiff(new_path=path, old_path=path, change_type=CodeChangeType.DELETE))
+
+                        commit_artifacts.append(
+                            GitCommitArtifact(
+                                commit_sha=c_sha,
+                                commit_message=c_msg,
+                                author_name=a_name,
+                                author_email=a_email,
+                                committed_at=c_time or utc_now(),
+                                snapshot_id=snapshot.id,
+                                project_id=repository.project_id,
+                                repository_id=repository.id,
+                                file_diffs=file_diffs,
+                            )
+                        )
+
+                # If still empty but after_sha is valid:
+                if not commit_artifacts and after_sha and not after_sha.startswith("000000"):
+                    commit_artifacts.append(
+                        GitCommitArtifact(
+                            commit_sha=after_sha,
+                            commit_message=f"CI/CD Webhook push to {branch}",
+                            snapshot_id=snapshot.id,
+                            project_id=repository.project_id,
+                            repository_id=repository.id,
+                            committed_at=utc_now(),
+                        )
+                    )
+
+                # 5. Ingest incremental artifacts into Knowledge Graph & Vectors!
+                chunks = await IngestionService.ingest_incremental_commit_artifacts(
+                    session=session,
+                    snapshot_id=snapshot.id,
+                    commit_artifacts=commit_artifacts,
+                    project_id=repository.project_id,
+                    repository_id=repository.id,
+                    advance_checkpoint=True,
+                )
+
+                # Update snapshot to COMPLETED
+                snapshot.status = SnapshotStatus.COMPLETED
+                snapshot.completed_at = utc_now()
+                if after_sha and not after_sha.startswith("000000"):
+                    snapshot.commit_sha = after_sha
+                await session.commit()
+                logger.info(
+                    f"Continuous delta re-indexing completed for snapshot {snapshot.id}: {len(chunks)} code chunks ingested."
+                )
+                return chunks
+
+            except Exception as e:
+                logger.error(f"Webhook delta ingestion failed for snapshot {snapshot_id}: {e}", exc_info=True)
+                await session.rollback()
+                try:
+                    snapshot_stmt = select(RepositorySnapshot).where(RepositorySnapshot.id == snapshot_id)
+                    snapshot_res = await session.execute(snapshot_stmt)
+                    failed_snapshot = snapshot_res.scalar_one_or_none()
+                    if failed_snapshot:
+                        failed_snapshot.status = SnapshotStatus.FAILED
+                        failed_snapshot.error_message = str(e)
+                        await session.commit()
+                except Exception:
+                    pass
+                return []

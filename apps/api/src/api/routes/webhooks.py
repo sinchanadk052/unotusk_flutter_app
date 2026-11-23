@@ -112,16 +112,20 @@ async def handle_github_webhook(
         db.add(snapshot)
         await db.commit()
 
-        # Enqueue background task
+        # Enqueue background incremental delta ingestion task
         await TaskDispatcher.dispatch_ingestion_task(
             project_id=str(repository.project_id),
             repository_id=str(repository.id),
             snapshot_id=str(snapshot_id),
             branch=branch,
+            before_sha=before_sha,
+            after_sha=after_sha,
+            task_type="incremental",
+            commits=commits,
         )
 
         logger.info(
-            f"Enqueued automated ingestion for {full_name} on branch '{branch}' (commit {after_sha[:8] if after_sha else 'HEAD'})"
+            f"Enqueued automated incremental delta ingestion for {full_name} on branch '{branch}' (commit {after_sha[:8] if after_sha else 'HEAD'})"
         )
 
         return {
@@ -156,3 +160,141 @@ async def handle_github_webhook(
         }
 
     return {"status": "unhandled_event", "event": event_type}
+
+
+def verify_gitlab_token(token_header: str | None) -> bool:
+    """Verifies secret token from GitLab webhook header X-Gitlab-Token."""
+    secret = os.getenv("GITLAB_WEBHOOK_SECRET")
+    if not secret:
+        # If no secret configured in environment, accept payload in development mode
+        return True
+
+    if not token_header:
+        return False
+
+    return hmac.compare_digest(token_header, secret)
+
+
+@router.post("/gitlab", status_code=status.HTTP_202_ACCEPTED)
+async def handle_gitlab_webhook(
+    request: Request,
+    x_gitlab_event: str | None = Header(default=None),
+    x_gitlab_token: str | None = Header(default=None),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """
+    Receives and processes incoming GitLab webhooks:
+    - Push Hook / Tag Push Hook: Automated delta/incremental re-indexing on push
+    - Merge Request Hook: MR sync and impact evaluation
+    - System Hook / Ping: Health check
+    """
+    if not verify_gitlab_token(x_gitlab_token):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing X-Gitlab-Token",
+        )
+
+    try:
+        payload = await request.json()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Malformed JSON payload",
+        ) from exc
+
+    object_kind = (payload.get("object_kind") or x_gitlab_event or "").lower()
+
+    if object_kind in ("ping", "system_hook") or x_gitlab_event == "System Hook":
+        return {"status": "pong", "provider": "gitlab"}
+
+    if "push" in object_kind or (x_gitlab_event and "push" in x_gitlab_event.lower()):
+        project_info = payload.get("project", {})
+        full_name = (
+            project_info.get("path_with_namespace")
+            or project_info.get("name")
+            or payload.get("repository", {}).get("name")
+            or ""
+        )
+        ref = payload.get("ref", "")
+        branch = ref.replace("refs/heads/", "") if ref.startswith("refs/heads/") else ref or "main"
+        before_sha = payload.get("before")
+        after_sha = payload.get("after")
+        commits = payload.get("commits", [])
+
+        if not full_name:
+            return {"status": "ignored", "reason": "Missing project.path_with_namespace"}
+
+        repo_stmt = select(Repository).where(
+            (Repository.full_name == full_name) | (Repository.name == full_name.split("/")[-1])
+        )
+        repo_res = await db.execute(repo_stmt)
+        repository = repo_res.scalar_one_or_none()
+
+        if repository is None:
+            logger.info(f"GitLab webhook push received for unregistered repository: {full_name}")
+            return {
+                "status": "ignored",
+                "provider": "gitlab",
+                "reason": f"Repository '{full_name}' is not registered in any Unotusk project.",
+            }
+
+        snapshot_id = uuid.uuid4()
+        snapshot = RepositorySnapshot(
+            id=snapshot_id,
+            repository_id=repository.id,
+            branch=branch,
+            commit_sha=after_sha,
+            status=SnapshotStatus.QUEUED,
+        )
+        db.add(snapshot)
+        await db.commit()
+
+        await TaskDispatcher.dispatch_ingestion_task(
+            project_id=str(repository.project_id),
+            repository_id=str(repository.id),
+            snapshot_id=str(snapshot_id),
+            branch=branch,
+            before_sha=before_sha,
+            after_sha=after_sha,
+            task_type="incremental",
+            commits=commits,
+        )
+
+        logger.info(
+            f"Enqueued automated GitLab incremental ingestion for {full_name} on branch '{branch}' (commit {after_sha[:8] if after_sha else 'HEAD'})"
+        )
+
+        return {
+            "status": "enqueued",
+            "provider": "gitlab",
+            "event": "push",
+            "repository": full_name,
+            "branch": branch,
+            "commit_count": len(commits),
+            "snapshot_id": str(snapshot_id),
+            "before_sha": before_sha,
+            "after_sha": after_sha,
+        }
+
+    if "merge_request" in object_kind or (x_gitlab_event and "merge request" in x_gitlab_event.lower()):
+        attrs = payload.get("object_attributes", {})
+        action = attrs.get("action", "")
+        mr_number = attrs.get("iid")
+        base_ref = attrs.get("target_branch", "main")
+        head_ref = attrs.get("source_branch", "")
+        head_sha = attrs.get("last_commit", {}).get("id", "")
+        repo_full_name = payload.get("project", {}).get("path_with_namespace", "")
+
+        return {
+            "status": "acknowledged",
+            "provider": "gitlab",
+            "event": "merge_request",
+            "action": action,
+            "pr_number": mr_number,
+            "repository": repo_full_name,
+            "base_ref": base_ref,
+            "head_ref": head_ref,
+            "head_sha": head_sha,
+        }
+
+    return {"status": "unhandled_event", "provider": "gitlab", "event": object_kind}
