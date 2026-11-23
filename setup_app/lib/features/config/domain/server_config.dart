@@ -113,7 +113,7 @@ class ServerConfig {
     buffer.writeln('REDIS_URL=redis://redis:6379/0');
     buffer.writeln('AUTH_SECRET=$authSecret');
     buffer.writeln('NEXT_PUBLIC_API_URL=$serverUrl');
-    buffer.writeln('CONTROL_PLANE_URL=http://127.0.0.1:28000');
+    buffer.writeln('CONTROL_PLANE_URL=http://host.docker.internal:28000');
     final dataPlaneSecret = ClusterAuthority.deriveDataPlaneSecret(serverName);
     buffer.writeln('CLUSTER_FEDERATION_SECRET=$dataPlaneSecret');
     if (repoUrl.isNotEmpty) buffer.writeln('TARGET_REPO_URL=$repoUrl');

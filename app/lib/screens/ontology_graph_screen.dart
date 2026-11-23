@@ -574,7 +574,7 @@ flowchart TD
                           top: 14,
                           left: 14,
                           child: Container(
-                            width: 290,
+                            width: 320,
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
                               color: p.bgElevated.withValues(alpha: 0.96),
@@ -632,20 +632,44 @@ flowchart TD
                                 Divider(height: 1, color: p.div),
                                 const SizedBox(height: 10),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      'Callers (Inbound): ${callers.length}',
-                                      style: UnoTypography.mono(
-                                        color: const Color(0xFF5BA495),
-                                        fontSize: 11,
+                                    Expanded(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF5BA495).withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(6),
+                                          border: Border.all(color: const Color(0xFF5BA495).withValues(alpha: 0.3)),
+                                        ),
+                                        child: Text(
+                                          'Inbound: ${callers.length}',
+                                          textAlign: TextAlign.center,
+                                          style: UnoTypography.mono(
+                                            color: const Color(0xFF5BA495),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                    Text(
-                                      'Callees (Outbound): ${callees.length}',
-                                      style: UnoTypography.mono(
-                                        color: const Color(0xFFE5A93C),
-                                        fontSize: 11,
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFE5A93C).withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(6),
+                                          border: Border.all(color: const Color(0xFFE5A93C).withValues(alpha: 0.3)),
+                                        ),
+                                        child: Text(
+                                          'Outbound: ${callees.length}',
+                                          textAlign: TextAlign.center,
+                                          style: UnoTypography.mono(
+                                            color: const Color(0xFFE5A93C),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -744,8 +768,8 @@ class _InteractiveOntologyGraphPainter extends CustomPainter {
 
     final isDark = palette.isDark;
     final inactiveEdgePaint = Paint()
-      ..color = isDark ? palette.div.withValues(alpha: 0.45) : palette.div.withValues(alpha: 0.6)
-      ..strokeWidth = 1.0
+      ..color = isDark ? palette.div.withValues(alpha: 0.45) : const Color(0xFFD4CEC3)
+      ..strokeWidth = 1.3
       ..style = PaintingStyle.stroke;
 
     final callerEdgePaint = Paint()

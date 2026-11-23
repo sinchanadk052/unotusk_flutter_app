@@ -138,6 +138,21 @@ def verify_cluster_sync_signature(
     if settings.AUTH_SECRET and settings.AUTH_SECRET.encode("utf-8") not in candidate_keys:
         candidate_keys.append(settings.AUTH_SECRET.encode("utf-8"))
 
+    # Also accept signatures created with derived project secrets
+    try:
+        body_json = json.loads(raw_body.decode("utf-8"))
+        if isinstance(body_json, dict) and "servers" in body_json:
+            for s in body_json["servers"]:
+                for field in ("slug", "name", "project_id"):
+                    val = s.get(field)
+                    if val:
+                        derived = derive_data_plane_secret(settings.effective_federation_secret, str(val))
+                        derived_bytes = derived.encode("utf-8")
+                        if derived_bytes not in candidate_keys:
+                            candidate_keys.append(derived_bytes)
+    except Exception:
+        pass
+
     for key in candidate_keys:
         expected = hmac.new(key, msg, hashlib.sha256).hexdigest()
         if hmac.compare_digest(expected, sig_header):

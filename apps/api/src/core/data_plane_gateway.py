@@ -11,7 +11,10 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from apps.api.src.auth.security import decode_access_token
 from apps.api.src.config.settings import settings
-from apps.api.src.core.federation import mint_federation_token
+from apps.api.src.core.federation import (
+    derive_data_plane_secret,
+    mint_federation_token,
+)
 from apps.api.src.db.session import AsyncSessionLocal
 from apps.api.src.models.enums import MembershipRole
 from apps.api.src.models.membership import (
@@ -145,6 +148,9 @@ class DataPlaneGatewayMiddleware(BaseHTTPMiddleware):
                 canonical_proj_id = project.id
                 target_port = project.port
 
+                derived_secret = derive_data_plane_secret(
+                    settings.effective_federation_secret, project.slug
+                )
                 fed_token = mint_federation_token(
                     user_id=user.id,
                     email=user.email,
@@ -153,6 +159,7 @@ class DataPlaneGatewayMiddleware(BaseHTTPMiddleware):
                     project_id=canonical_proj_id,
                     project_slug=project.slug,
                     role=role_str,
+                    target_secret=derived_secret,
                 )
         except Exception:
             return await call_next(request)
@@ -188,6 +195,33 @@ class DataPlaneGatewayMiddleware(BaseHTTPMiddleware):
                         headers=forward_headers,
                         content=body_bytes,
                     )
+                    # Automatic fallback for legacy data planes deployed with shared cluster secret
+                    if (
+                        dp_resp.status_code == 401
+                        and b"INVALID_FEDERATION_TOKEN" in dp_resp.content
+                    ):
+                        legacy_token = mint_federation_token(
+                            user_id=user.id,
+                            email=user.email,
+                            name=user.name,
+                            org_id=project.organization_id,
+                            project_id=canonical_proj_id,
+                            project_slug=project.slug,
+                            role=role_str,
+                            target_secret="unotusk-shared-cluster-secret-key-2026",
+                        )
+                        fallback_headers = dict(forward_headers)
+                        fallback_headers["X-Unotusk-Federation-Token"] = (
+                            legacy_token
+                        )
+                        retry_resp = await client.request(
+                            method=request.method,
+                            url=target_url,
+                            headers=fallback_headers,
+                            content=body_bytes,
+                        )
+                        if retry_resp.status_code != 401 or b"INVALID_FEDERATION_TOKEN" not in retry_resp.content:
+                            dp_resp = retry_resp
                     skip_resp = (
                         "content-encoding",
                         "content-length",
