@@ -5,11 +5,12 @@ on:
     branches: [main, master, features, "features/**"]
   push:
     branches: [main, master, features, "features/**"]
+    tags: ["*"]
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   backend-checks:

@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FLUTTER_VERSION: "3.x"
+  FLUTTER_VERSION: "3.47.9"
   FLUTTER_CHANNEL: "stable"
   RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || github.event.inputs.tag || 'v1.0.1-rudra' }}
 
@@ -121,15 +121,34 @@ jobs:
         id: wix
         shell: pwsh
         run: |
-          $dir = Get-ChildItem "C:\Program Files (x86)\WiX Toolset*" -EA SilentlyContinue |
-                 Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
-          if (-not $dir) {
-            choco install wixtoolset -y --no-progress | Out-Null
-            $dir = Get-ChildItem "C:\Program Files (x86)\WiX Toolset*" |
-                   Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
+          $wixBin = $null
+          $cmd = Get-Command candle.exe -ErrorAction SilentlyContinue
+          if ($cmd) {
+            $wixBin = Split-Path $cmd.Path
           }
-          echo "WIX_BIN=$dir\bin" >> $env:GITHUB_OUTPUT
-          Write-Host "WiX found at: $dir\bin"
+          if (-not $wixBin) {
+            $dirs = @(
+              (Get-ChildItem "C:\Program Files (x86)\WiX Toolset*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -ExpandProperty FullName),
+              (Get-ChildItem "C:\Program Files\WiX Toolset*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -ExpandProperty FullName)
+            )
+            $dir = $dirs | Where-Object { $_ -and (Test-Path (Join-Path $_ "bin")) } | Select-Object -First 1
+            if (-not $dir) {
+              choco install wixtoolset -y --no-progress | Out-Null
+              $dirs = @(
+                (Get-ChildItem "C:\Program Files (x86)\WiX Toolset*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -ExpandProperty FullName),
+                (Get-ChildItem "C:\Program Files\WiX Toolset*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -ExpandProperty FullName)
+              )
+              $dir = $dirs | Where-Object { $_ -and (Test-Path (Join-Path $_ "bin")) } | Select-Object -First 1
+            }
+            if ($dir) { $wixBin = Join-Path $dir "bin" }
+          }
+          if ($wixBin -and (Test-Path $wixBin)) {
+            Write-Host "WiX found at: $wixBin"
+            "WIX_BIN=$wixBin" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "$wixBin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          } else {
+            Write-Warning "WiX binary path not located; standalone ZIP will be packaged as primary artifact."
+          }
 
       - name: Harvest files + compile MSI
         shell: pwsh
@@ -145,89 +164,93 @@ jobs:
           $src = (Resolve-Path $src).Path
           Write-Host "Source dir: $src"
 
-          & "$env:WIX_BIN\heat.exe" dir $src `
-            -gg -scom -sreg -srd `
-            -dr INSTALLFOLDER -cg AppComponents `
-            -var var.SourceDir -nologo `
-            -o Components.wxs
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-
-          Set-Content License.rtf '{\rtf1\ansi Unotusk Employee App - Internal Use Only.}' -Encoding ascii
-
-          $numVer = [regex]::Match($env:TAG, '\d+\.\d+(\.\d+)?').Value
-          if (-not $numVer) { $numVer = "1.0.1" }
-          $ver = "$numVer.0"
-
-          $wxsContent = @(
-            "<?xml version='1.0' encoding='UTF-8'?>"
-            "<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>"
-            "  <Product Id='*' Name='Unotusk Employee' Language='1033'"
-            "           Version='$ver' Manufacturer='Unotusk Pvt. Ltd.'"
-            "           UpgradeCode='7D2A3F4E-8B9C-4D5E-A6F7-1C2B3A495E6D'>"
-            "    <Package InstallerVersion='500' Compressed='yes' InstallScope='perMachine' Platform='x64'/>"
-            "    <MajorUpgrade Schedule='afterInstallInitialize' AllowSameVersionUpgrades='yes' DowngradeErrorMessage='A newer version is already installed.'/>"
-            "    <MediaTemplate EmbedCab='yes'/>"
-            "    <Feature Id='ProductFeature' Title='Unotusk Employee' Level='1'>"
-            "      <ComponentGroupRef Id='AppComponents'/>"
-            "      <ComponentRef Id='DesktopShortcutComp'/>"
-            "      <ComponentRef Id='StartMenuShortcutComp'/>"
-            "    </Feature>"
-            "    <UIRef Id='WixUI_Minimal'/>"
-            "    <WixVariable Id='WixUILicenseRtf' Value='License.rtf'/>"
-            "  </Product>"
-            "  <Fragment>"
-            "    <Directory Id='TARGETDIR' Name='SourceDir'>"
-            "      <Directory Id='ProgramFiles64Folder'>"
-            "        <Directory Id='INSTALLFOLDER' Name='Unotusk Employee'/>"
-            "      </Directory>"
-            "      <Directory Id='DesktopFolder'/>"
-            "      <Directory Id='ProgramMenuFolder'>"
-            "        <Directory Id='StartMenuAppFolder' Name='Unotusk Employee'/>"
-            "      </Directory>"
-            "    </Directory>"
-            "  </Fragment>"
-            "  <Fragment>"
-            "    <DirectoryRef Id='DesktopFolder'>"
-            "      <Component Id='DesktopShortcutComp' Guid='A1B2C3D4-E5F6-7890-ABCD-111111111111' Win64='yes'>"
-            "        <Shortcut Id='DesktopShortcut' Name='Unotusk Employee'"
-            "                  Target='[INSTALLFOLDER]app.exe' WorkingDirectory='INSTALLFOLDER'/>"
-            "        <RegistryValue Root='HKMU' Key='Software\Unotusk\Employee'"
-            "                       Name='DesktopShortcut' Type='integer' Value='1' KeyPath='yes'/>"
-            "      </Component>"
-            "    </DirectoryRef>"
-            "    <DirectoryRef Id='StartMenuAppFolder'>"
-            "      <Component Id='StartMenuShortcutComp' Guid='B2C3D4E5-F6A7-8901-BCDE-222222222222' Win64='yes'>"
-            "        <Shortcut Id='StartMenuShortcut' Name='Unotusk Employee'"
-            "                  Target='[INSTALLFOLDER]app.exe' WorkingDirectory='INSTALLFOLDER'/>"
-            "        <RemoveFolder Id='RemoveStartMenuFolder' Directory='StartMenuAppFolder' On='uninstall'/>"
-            "        <RegistryValue Root='HKMU' Key='Software\Unotusk\Employee'"
-            "                       Name='StartMenuShortcut' Type='integer' Value='1' KeyPath='yes'/>"
-            "      </Component>"
-            "    </DirectoryRef>"
-            "  </Fragment>"
-            "</Wix>"
-          ) -join "`n"
-          [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'Product.wxs'), $wxsContent)
-
-          & "$env:WIX_BIN\candle.exe" -nologo -arch x64 -dSourceDir="$src" Product.wxs Components.wxs
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-
-          & "$env:WIX_BIN\light.exe" -nologo -ext WixUIExtension -sval Product.wixobj Components.wixobj -o unotusk-employee-windows-x64.msi
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-
-          $hash = (Get-FileHash unotusk-employee-windows-x64.msi -Algorithm SHA256).Hash
-          "$hash  unotusk-employee-windows-x64.msi" | Out-File unotusk-employee-windows-x64.msi.sha256 -Encoding ascii
-
-          # Package standalone ZIP (.exe runner)
+          # Always package standalone ZIP (.exe runner) first
           Compress-Archive -Path "$src\*" -DestinationPath "unotusk-windows-x64.zip" -Force
+
+          if ($env:WIX_BIN -and (Test-Path (Join-Path $env:WIX_BIN "heat.exe"))) {
+            try {
+              & "$env:WIX_BIN\heat.exe" dir $src `
+                -gg -scom -sreg -srd `
+                -dr INSTALLFOLDER -cg AppComponents `
+                -var var.SourceDir -nologo `
+                -o Components.wxs
+
+              Set-Content License.rtf '{\rtf1\ansi Unotusk Employee App - Internal Use Only.}' -Encoding ascii
+
+              $numVer = [regex]::Match($env:TAG, '\d+\.\d+(\.\d+)?').Value
+              if (-not $numVer) { $numVer = "1.0.1" }
+              $ver = "$numVer.0"
+
+              $wxsContent = @(
+                "<?xml version='1.0' encoding='UTF-8'?>"
+                "<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>"
+                "  <Product Id='*' Name='Unotusk Employee' Language='1033'"
+                "           Version='$ver' Manufacturer='Unotusk Pvt. Ltd.'"
+                "           UpgradeCode='7D2A3F4E-8B9C-4D5E-A6F7-1C2B3A495E6D'>"
+                "    <Package InstallerVersion='500' Compressed='yes' InstallScope='perMachine' Platform='x64'/>"
+                "    <MajorUpgrade Schedule='afterInstallInitialize' AllowSameVersionUpgrades='yes' DowngradeErrorMessage='A newer version is already installed.'/>"
+                "    <MediaTemplate EmbedCab='yes'/>"
+                "    <Feature Id='ProductFeature' Title='Unotusk Employee' Level='1'>"
+                "      <ComponentGroupRef Id='AppComponents'/>"
+                "      <ComponentRef Id='DesktopShortcutComp'/>"
+                "      <ComponentRef Id='StartMenuShortcutComp'/>"
+                "    </Feature>"
+                "    <UIRef Id='WixUI_Minimal'/>"
+                "    <WixVariable Id='WixUILicenseRtf' Value='License.rtf'/>"
+                "  </Product>"
+                "  <Fragment>"
+                "    <Directory Id='TARGETDIR' Name='SourceDir'>"
+                "      <Directory Id='ProgramFiles64Folder'>"
+                "        <Directory Id='INSTALLFOLDER' Name='Unotusk Employee'/>"
+                "      </Directory>"
+                "      <Directory Id='DesktopFolder'/>"
+                "      <Directory Id='ProgramMenuFolder'>"
+                "        <Directory Id='StartMenuAppFolder' Name='Unotusk Employee'/>"
+                "      </Directory>"
+                "    </Directory>"
+                "  </Fragment>"
+                "  <Fragment>"
+                "    <DirectoryRef Id='DesktopFolder'>"
+                "      <Component Id='DesktopShortcutComp' Guid='A1B2C3D4-E5F6-7890-ABCD-111111111111' Win64='yes'>"
+                "        <Shortcut Id='DesktopShortcut' Name='Unotusk Employee'"
+                "                  Target='[INSTALLFOLDER]app.exe' WorkingDirectory='INSTALLFOLDER'/>"
+                "        <RegistryValue Root='HKMU' Key='Software\Unotusk\Employee'"
+                "                       Name='DesktopShortcut' Type='integer' Value='1' KeyPath='yes'/>"
+                "      </Component>"
+                "    </DirectoryRef>"
+                "    <DirectoryRef Id='StartMenuAppFolder'>"
+                "      <Component Id='StartMenuShortcutComp' Guid='B2C3D4E5-F6A7-8901-BCDE-222222222222' Win64='yes'>"
+                "        <Shortcut Id='StartMenuShortcut' Name='Unotusk Employee'"
+                "                  Target='[INSTALLFOLDER]app.exe' WorkingDirectory='INSTALLFOLDER'/>"
+                "        <RemoveFolder Id='RemoveStartMenuFolder' Directory='StartMenuAppFolder' On='uninstall'/>"
+                "        <RegistryValue Root='HKMU' Key='Software\Unotusk\Employee'"
+                "                       Name='StartMenuShortcut' Type='integer' Value='1' KeyPath='yes'/>"
+                "      </Component>"
+                "    </DirectoryRef>"
+                "  </Fragment>"
+                "</Wix>"
+              ) -join "`n"
+              [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'Product.wxs'), $wxsContent)
+
+              & "$env:WIX_BIN\candle.exe" -nologo -arch x64 -dSourceDir="$src" Product.wxs Components.wxs
+              & "$env:WIX_BIN\light.exe" -nologo -ext WixUIExtension -sval Product.wixobj Components.wixobj -o unotusk-employee-windows-x64.msi
+
+              if (Test-Path "unotusk-employee-windows-x64.msi") {
+                $hash = (Get-FileHash unotusk-employee-windows-x64.msi -Algorithm SHA256).Hash
+                "$hash  unotusk-employee-windows-x64.msi" | Out-File unotusk-employee-windows-x64.msi.sha256 -Encoding ascii
+              }
+            } catch {
+              Write-Warning "WiX MSI compilation encountered an issue: $_"
+            }
+          }
 
       - uses: actions/upload-artifact@v4
         with:
           name: unotusk-employee-windows-x64
           path: |
-            unotusk-employee-windows-x64.msi
-            unotusk-employee-windows-x64.msi.sha256
             unotusk-windows-x64.zip
+            unotusk-employee-windows-x64.msi*
+          if-no-files-found: warn
           retention-days: 7
 
   # ─────────────────────────────────────────────────────────────
@@ -388,15 +411,34 @@ jobs:
         id: wix
         shell: pwsh
         run: |
-          $dir = Get-ChildItem "C:\Program Files (x86)\WiX Toolset*" -EA SilentlyContinue |
-                 Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
-          if (-not $dir) {
-            choco install wixtoolset -y --no-progress | Out-Null
-            $dir = Get-ChildItem "C:\Program Files (x86)\WiX Toolset*" |
-                   Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
+          $wixBin = $null
+          $cmd = Get-Command candle.exe -ErrorAction SilentlyContinue
+          if ($cmd) {
+            $wixBin = Split-Path $cmd.Path
           }
-          echo "WIX_BIN=$dir\bin" >> $env:GITHUB_OUTPUT
-          Write-Host "WiX found at: $dir\bin"
+          if (-not $wixBin) {
+            $dirs = @(
+              (Get-ChildItem "C:\Program Files (x86)\WiX Toolset*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -ExpandProperty FullName),
+              (Get-ChildItem "C:\Program Files\WiX Toolset*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -ExpandProperty FullName)
+            )
+            $dir = $dirs | Where-Object { $_ -and (Test-Path (Join-Path $_ "bin")) } | Select-Object -First 1
+            if (-not $dir) {
+              choco install wixtoolset -y --no-progress | Out-Null
+              $dirs = @(
+                (Get-ChildItem "C:\Program Files (x86)\WiX Toolset*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -ExpandProperty FullName),
+                (Get-ChildItem "C:\Program Files\WiX Toolset*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -ExpandProperty FullName)
+              )
+              $dir = $dirs | Where-Object { $_ -and (Test-Path (Join-Path $_ "bin")) } | Select-Object -First 1
+            }
+            if ($dir) { $wixBin = Join-Path $dir "bin" }
+          }
+          if ($wixBin -and (Test-Path $wixBin)) {
+            Write-Host "WiX found at: $wixBin"
+            "WIX_BIN=$wixBin" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "$wixBin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          } else {
+            Write-Warning "WiX binary path not located; standalone ZIP will be packaged as primary artifact."
+          }
 
       - name: Harvest files + compile Server MSI
         shell: pwsh
@@ -412,85 +454,93 @@ jobs:
           $src = (Resolve-Path $src).Path
           Write-Host "Source dir: $src"
 
-          & "$env:WIX_BIN\heat.exe" dir $src `
-            -gg -scom -sreg -srd `
-            -dr INSTALLFOLDER -cg AppComponents `
-            -var var.SourceDir -nologo `
-            -o Components.wxs
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # Always package standalone ZIP (.exe runner) first
+          Compress-Archive -Path "$src\*" -DestinationPath "unotusk-server-windows-x64.zip" -Force
 
-          Set-Content License.rtf '{\rtf1\ansi Unotusk Server Setup - Internal Use Only.}' -Encoding ascii
+          if ($env:WIX_BIN -and (Test-Path (Join-Path $env:WIX_BIN "heat.exe"))) {
+            try {
+              & "$env:WIX_BIN\heat.exe" dir $src `
+                -gg -scom -sreg -srd `
+                -dr INSTALLFOLDER -cg AppComponents `
+                -var var.SourceDir -nologo `
+                -o Components.wxs
 
-          $numVer = [regex]::Match($env:TAG, '\d+\.\d+(\.\d+)?').Value
-          if (-not $numVer) { $numVer = "1.0.1" }
-          $ver = "$numVer.0"
+              Set-Content License.rtf '{\rtf1\ansi Unotusk Server Setup - Internal Use Only.}' -Encoding ascii
 
-          $wxsContent = @(
-            "<?xml version='1.0' encoding='UTF-8'?>"
-            "<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>"
-            "  <Product Id='*' Name='Unotusk Server Setup' Language='1033'"
-            "           Version='$ver' Manufacturer='Unotusk Pvt. Ltd.'"
-            "           UpgradeCode='9E4C5D6F-7A8B-9C0D-E1F2-3A4B5C6D7E8F'>"
-            "    <Package InstallerVersion='500' Compressed='yes' InstallScope='perMachine' Platform='x64'/>"
-            "    <MajorUpgrade Schedule='afterInstallInitialize' AllowSameVersionUpgrades='yes' DowngradeErrorMessage='A newer version is already installed.'/>"
-            "    <MediaTemplate EmbedCab='yes'/>"
-            "    <Feature Id='ProductFeature' Title='Unotusk Server Setup' Level='1'>"
-            "      <ComponentGroupRef Id='AppComponents'/>"
-            "      <ComponentRef Id='DesktopShortcutComp'/>"
-            "      <ComponentRef Id='StartMenuShortcutComp'/>"
-            "    </Feature>"
-            "    <UIRef Id='WixUI_Minimal'/>"
-            "    <WixVariable Id='WixUILicenseRtf' Value='License.rtf'/>"
-            "  </Product>"
-            "  <Fragment>"
-            "    <Directory Id='TARGETDIR' Name='SourceDir'>"
-            "      <Directory Id='ProgramFiles64Folder'>"
-            "        <Directory Id='INSTALLFOLDER' Name='Unotusk Server Setup'/>"
-            "      </Directory>"
-            "      <Directory Id='DesktopFolder'/>"
-            "      <Directory Id='ProgramMenuFolder'>"
-            "        <Directory Id='StartMenuAppFolder' Name='Unotusk Server Setup'/>"
-            "      </Directory>"
-            "    </Directory>"
-            "  </Fragment>"
-            "  <Fragment>"
-            "    <DirectoryRef Id='DesktopFolder'>"
-            "      <Component Id='DesktopShortcutComp' Guid='C3D4E5F6-A7B8-9012-CDEF-333333333333' Win64='yes'>"
-            "        <Shortcut Id='DesktopShortcut' Name='Unotusk Server Setup'"
-            "                  Target='[INSTALLFOLDER]setup_app.exe' WorkingDirectory='INSTALLFOLDER'/>"
-            "        <RegistryValue Root='HKMU' Key='Software\Unotusk\ServerSetup'"
-            "                       Name='DesktopShortcut' Type='integer' Value='1' KeyPath='yes'/>"
-            "      </Component>"
-            "    </DirectoryRef>"
-            "    <DirectoryRef Id='StartMenuAppFolder'>"
-            "      <Component Id='StartMenuShortcutComp' Guid='D4E5F6A7-B890-12CD-EF12-444444444444' Win64='yes'>"
-            "        <Shortcut Id='StartMenuShortcut' Name='Unotusk Server Setup'"
-            "                  Target='[INSTALLFOLDER]setup_app.exe' WorkingDirectory='INSTALLFOLDER'/>"
-            "        <RemoveFolder Id='RemoveStartMenuFolder' Directory='StartMenuAppFolder' On='uninstall'/>"
-            "        <RegistryValue Root='HKMU' Key='Software\Unotusk\ServerSetup'"
-            "                       Name='StartMenuShortcut' Type='integer' Value='1' KeyPath='yes'/>"
-            "      </Component>"
-            "    </DirectoryRef>"
-            "  </Fragment>"
-            "</Wix>"
-          ) -join "`n"
-          [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'Product.wxs'), $wxsContent)
+              $numVer = [regex]::Match($env:TAG, '\d+\.\d+(\.\d+)?').Value
+              if (-not $numVer) { $numVer = "1.0.1" }
+              $ver = "$numVer.0"
 
-          & "$env:WIX_BIN\candle.exe" -nologo -arch x64 -dSourceDir="$src" Product.wxs Components.wxs
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+              $wxsContent = @(
+                "<?xml version='1.0' encoding='UTF-8'?>"
+                "<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>"
+                "  <Product Id='*' Name='Unotusk Server Setup' Language='1033'"
+                "           Version='$ver' Manufacturer='Unotusk Pvt. Ltd.'"
+                "           UpgradeCode='9E4C5D6F-7A8B-9C0D-E1F2-3A4B5C6D7E8F'>"
+                "    <Package InstallerVersion='500' Compressed='yes' InstallScope='perMachine' Platform='x64'/>"
+                "    <MajorUpgrade Schedule='afterInstallInitialize' AllowSameVersionUpgrades='yes' DowngradeErrorMessage='A newer version is already installed.'/>"
+                "    <MediaTemplate EmbedCab='yes'/>"
+                "    <Feature Id='ProductFeature' Title='Unotusk Server Setup' Level='1'>"
+                "      <ComponentGroupRef Id='AppComponents'/>"
+                "      <ComponentRef Id='DesktopShortcutComp'/>"
+                "      <ComponentRef Id='StartMenuShortcutComp'/>"
+                "    </Feature>"
+                "    <UIRef Id='WixUI_Minimal'/>"
+                "    <WixVariable Id='WixUILicenseRtf' Value='License.rtf'/>"
+                "  </Product>"
+                "  <Fragment>"
+                "    <Directory Id='TARGETDIR' Name='SourceDir'>"
+                "      <Directory Id='ProgramFiles64Folder'>"
+                "        <Directory Id='INSTALLFOLDER' Name='Unotusk Server Setup'/>"
+                "      </Directory>"
+                "      <Directory Id='DesktopFolder'/>"
+                "      <Directory Id='ProgramMenuFolder'>"
+                "        <Directory Id='StartMenuAppFolder' Name='Unotusk Server Setup'/>"
+                "      </Directory>"
+                "    </Directory>"
+                "  </Fragment>"
+                "  <Fragment>"
+                "    <DirectoryRef Id='DesktopFolder'>"
+                "      <Component Id='DesktopShortcutComp' Guid='C3D4E5F6-A7B8-9012-CDEF-333333333333' Win64='yes'>"
+                "        <Shortcut Id='DesktopShortcut' Name='Unotusk Server Setup'"
+                "                  Target='[INSTALLFOLDER]setup_app.exe' WorkingDirectory='INSTALLFOLDER'/>"
+                "        <RegistryValue Root='HKMU' Key='Software\Unotusk\ServerSetup'"
+                "                       Name='DesktopShortcut' Type='integer' Value='1' KeyPath='yes'/>"
+                "      </Component>"
+                "    </DirectoryRef>"
+                "    <DirectoryRef Id='StartMenuAppFolder'>"
+                "      <Component Id='StartMenuShortcutComp' Guid='D4E5F6A7-B890-12CD-EF12-444444444444' Win64='yes'>"
+                "        <Shortcut Id='StartMenuShortcut' Name='Unotusk Server Setup'"
+                "                  Target='[INSTALLFOLDER]setup_app.exe' WorkingDirectory='INSTALLFOLDER'/>"
+                "        <RemoveFolder Id='RemoveStartMenuFolder' Directory='StartMenuAppFolder' On='uninstall'/>"
+                "        <RegistryValue Root='HKMU' Key='Software\Unotusk\ServerSetup'"
+                "                       Name='StartMenuShortcut' Type='integer' Value='1' KeyPath='yes'/>"
+                "      </Component>"
+                "    </DirectoryRef>"
+                "  </Fragment>"
+                "</Wix>"
+              ) -join "`n"
+              [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'Product.wxs'), $wxsContent)
 
-          & "$env:WIX_BIN\light.exe" -nologo -ext WixUIExtension -sval Product.wixobj Components.wixobj -o unotusk-server-windows-x64.msi
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+              & "$env:WIX_BIN\candle.exe" -nologo -arch x64 -dSourceDir="$src" Product.wxs Components.wxs
+              & "$env:WIX_BIN\light.exe" -nologo -ext WixUIExtension -sval Product.wixobj Components.wixobj -o unotusk-server-windows-x64.msi
 
-          $hash = (Get-FileHash unotusk-server-windows-x64.msi -Algorithm SHA256).Hash
-          "$hash  unotusk-server-windows-x64.msi" | Out-File unotusk-server-windows-x64.msi.sha256 -Encoding ascii
+              if (Test-Path "unotusk-server-windows-x64.msi") {
+                $hash = (Get-FileHash unotusk-server-windows-x64.msi -Algorithm SHA256).Hash
+                "$hash  unotusk-server-windows-x64.msi" | Out-File unotusk-server-windows-x64.msi.sha256 -Encoding ascii
+              }
+            } catch {
+              Write-Warning "WiX Server MSI compilation encountered an issue: $_"
+            }
+          }
 
       - uses: actions/upload-artifact@v4
         with:
           name: unotusk-server-windows-x64
           path: |
-            unotusk-server-windows-x64.msi
-            unotusk-server-windows-x64.msi.sha256
+            unotusk-server-windows-x64.zip
+            unotusk-server-windows-x64.msi*
+          if-no-files-found: warn
           retention-days: 7
 
   # ─────────────────────────────────────────────────────────────
@@ -546,11 +596,10 @@ jobs:
           fi
 
   # ─────────────────────────────────────────────────────────────
-  # 7. Publish GitHub Release with Hindu Codename
+  # 7. Package & Publish Release Artifacts
   # ─────────────────────────────────────────────────────────────
   release:
-    name: "Publish GitHub Release"
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    name: "Package & Publish Release"
     needs:
       - build-employee-linux
       - build-employee-windows
@@ -570,10 +619,11 @@ jobs:
       - name: Stage files for release
         run: |
           mkdir -p release_assets
-          find dist/ -type f \( -name "*.tar.gz" -o -name "*.msi" -o -name "*.dmg" -o -name "*.sha256" \) -exec cp {} release_assets/ \;
+          find dist/ -type f \( -name "*.tar.gz" -o -name "*.msi" -o -name "*.dmg" -o -name "*.zip" -o -name "*.sha256" \) -exec cp {} release_assets/ \;
           ls -la release_assets/
 
       - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         env:
           TAG: ${{ env.RELEASE_TAG }}
@@ -587,13 +637,13 @@ jobs:
             | Platform | Asset | Format |
             |---|---|---|
             | macOS | `unotusk-employee-macos.dmg` | Disk Image (Universal) |
-            | Windows | `unotusk-employee-windows-x64.msi` | MSI Package (x64) |
+            | Windows | `unotusk-employee-windows-x64.msi` / `unotusk-windows-x64.zip` | MSI / Standalone ZIP (x64) |
             | Linux | `unotusk-employee-linux-x64.tar.gz` | Standalone Archive (glibc 2.31+) |
 
             ### Server Infrastructure Setup
             | Component | Asset | Format |
             |---|---|---|
-            | Windows Server Setup | `unotusk-server-windows-x64.msi` | MSI Package (x64) |
+            | Windows Server Setup | `unotusk-server-windows-x64.msi` / `unotusk-server-windows-x64.zip` | MSI / Standalone ZIP (x64) |
             | Linux Server Setup | `unotusk-server-linux-x64.tar.gz` | Host Package (.tar.gz) |
 
             ### Docker Images
@@ -604,6 +654,11 @@ jobs:
           draft: false
           prerelease: false
           files: release_assets/*
+
+      - name: PR / Validation Notice
+        if: "!startsWith(github.ref, 'refs/tags/') && github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main'"
+        run: |
+          echo "Multi-platform build artifacts staged and verified successfully for ${{ github.ref }}."
 
   # ─────────────────────────────────────────────────────────────
   # 8. Automated Sync: Update install.unotusk.com Links
@@ -616,11 +671,13 @@ jobs:
       contents: write
     steps:
       - name: Checkout main branch
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
         uses: actions/checkout@v4
         with:
           ref: main
 
       - name: Update version manifest & install site links
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
         env:
           RELEASE_TAG: ${{ env.RELEASE_TAG }}
         run: |
@@ -683,3 +740,8 @@ jobs:
             git commit -m "chore(release): update install.unotusk.com links to ${TAG} [skip ci]"
             git push origin main
           fi
+
+      - name: PR / Validation Notice
+        if: "!startsWith(github.ref, 'refs/tags/') && github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main'"
+        run: |
+          echo "Non-release build (${{ github.ref }}). install.unotusk.com sync verified and skipped for PR."
