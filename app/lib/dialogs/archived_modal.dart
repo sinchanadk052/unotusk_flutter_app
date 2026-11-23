@@ -8,12 +8,14 @@ class ArchivedModal extends StatefulWidget {
   final UnoPalette palette;
   final VoidCallback onClose;
   final Function(dynamic)? onSelectChat;
+  final String? projectId;
 
   const ArchivedModal({
     super.key,
     required this.palette,
     required this.onClose,
     this.onSelectChat,
+    this.projectId,
   });
 
   @override
@@ -31,7 +33,7 @@ class _ArchivedModalState extends State<ArchivedModal> {
   }
 
   void _loadChats() async {
-    final list = await ApiService.fetchArchivedChats();
+    final list = await ApiService.fetchArchivedChats(projectId: widget.projectId);
     if (mounted) {
       setState(() => _chats = list);
     }
@@ -223,7 +225,9 @@ class _ArchivedModalState extends State<ArchivedModal> {
                                     });
                                     await ApiService.archiveConversation(
                                         item.id.toString(),
-                                        archive: false);
+                                        archive: false,
+                                        projectId: widget.projectId,
+                                    );
                                   },
                                   style: OutlinedButton.styleFrom(
                                     side: BorderSide(color: widget.palette.div),
@@ -293,7 +297,9 @@ class _ArchivedModalState extends State<ArchivedModal> {
                                             (c) => c.id == item.id);
                                       });
                                       await ApiService.deleteConversation(
-                                          item.id.toString());
+                                          item.id.toString(),
+                                          projectId: widget.projectId,
+                                      );
                                     }
                                   },
                                 ),

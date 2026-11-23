@@ -706,6 +706,7 @@ class _AppShellState extends State<AppShell> {
           if (_archivedModalOpen)
             ArchivedModal(
               palette: palette,
+              projectId: _openedProject?.id,
               onClose: () => setState(() => _archivedModalOpen = false),
               onSelectChat: (id) {
                 setState(() => _archivedModalOpen = false);

@@ -1642,6 +1642,7 @@ class ApiService {
           // Drop locally deleted or archived chats
           if (_deletedChatIds.contains(id)) continue;
           if (_archivedChatIds.contains(id)) continue;
+          if (m['is_archived'] == true) continue;
 
           var title = m['title']?.toString() ?? 'Conversation';
           if (_customChatTitles.containsKey(id)) {
@@ -1730,6 +1731,10 @@ class ApiService {
           final id = m['id']?.toString() ?? '';
           if (_deletedChatIds.contains(id)) continue;
 
+          // Strictly require the chat to be archived (server flag or local archive set)
+          final isArchived = (m['is_archived'] == true) || _archivedChatIds.contains(id);
+          if (!isArchived) continue;
+
           var title = m['title']?.toString() ?? 'Thread';
           if (_customChatTitles.containsKey(id)) {
             title = _customChatTitles[id]!;
@@ -1766,7 +1771,19 @@ class ApiService {
       debugPrint('[ApiService] fetchArchivedChats error: $e');
     }
 
-    return const [];
+    // Fallback: return any locally archived chats if server call fails or is unreachable
+    final localResult = <ArchivedChat>[];
+    for (final id in _archivedChatIds) {
+      if (_deletedChatIds.contains(id)) continue;
+      final title = _customChatTitles[id] ?? 'Archived conversation';
+      localResult.add(ArchivedChat(
+        id: id,
+        title: title,
+        date: 'Recently',
+        messages: 1,
+      ));
+    }
+    return localResult;
   }
 
   /// Renames a conversation thread in the database
