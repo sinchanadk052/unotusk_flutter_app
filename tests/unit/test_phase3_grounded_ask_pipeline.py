@@ -16,8 +16,6 @@ enums_mod = importlib.machinery.SourceFileLoader(
 sys.modules["apps.api.src.models.enums"] = enums_mod
 
 # Provide lightweight settings module mock if pydantic is not installed in testing environment
-import importlib.util
-
 if importlib.util.find_spec("pydantic") is None:
     dummy_settings_mod = types.ModuleType("apps.api.src.config.settings")
     class _MockSettings:
