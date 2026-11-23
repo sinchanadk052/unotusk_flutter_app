@@ -13,7 +13,6 @@ from apps.api.src.api.exceptions import (
     ForbiddenException,
     NotFoundException,
 )
-from apps.api.src.config.settings import settings
 from apps.api.src.core.security_vault import decrypt_secret, encrypt_secret
 from apps.api.src.models.chunk import CodeChunk
 from apps.api.src.models.dependency import CodeDependency

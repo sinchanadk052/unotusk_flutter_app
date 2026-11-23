@@ -37,7 +37,6 @@ from apps.api.src.services.parser.dependency_extractor import (
 )
 from apps.api.src.services.parser.heuristics import (
     PARSER_SUPPORTED_LANGUAGES,
-    PYTHON_STDLIB_MODULES,
     detect_language,
     is_file_binary,
     is_file_generated,
