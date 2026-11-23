@@ -451,7 +451,12 @@ class IngestionService:
                 commit_date = None
                 recent_commits = []
 
-                if os.path.exists(source_dir):
+                if commit_artifact and commit_artifact.commit_message and commit_artifact.commit_message.strip():
+                    latest_commit_msg = commit_artifact.commit_message.strip()
+                    commit_author = commit_artifact.author_name
+                    commit_date = commit_artifact.committed_at.isoformat() if commit_artifact.committed_at else None
+
+                if not latest_commit_msg and os.path.exists(source_dir):
                     try:
                         msg_res = subprocess.run(
                             ["git", "log", "-1", "--format=%s", "HEAD"],
@@ -485,6 +490,14 @@ class IngestionService:
                     except Exception:
                         pass
 
+                if not latest_commit_msg and source_dir:
+                    try:
+                        extracted_art = extract_git_commit_artifact(source_dir, fallback_sha=commit_sha)
+                        if extracted_art and extracted_art.commit_message and extracted_art.commit_message.strip():
+                            latest_commit_msg = extracted_art.commit_message.strip()
+                    except Exception as e:
+                        logger.debug(f"Could not extract git commit message for embedding: {e}")
+
                 if not latest_commit_msg:
                     try:
                         from apps.api.src.services.git_operations import GitOperationsService
@@ -499,6 +512,8 @@ class IngestionService:
 
                 if not latest_commit_msg:
                     latest_commit_msg = "Initial repository codebase commit"
+
+                active_commit_message = latest_commit_msg
 
                 # 3. SCANNING: File Discovery
                 discovered_files: list[dict] = []

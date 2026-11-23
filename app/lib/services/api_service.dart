@@ -145,9 +145,11 @@ class ApiService {
   /// Toggles pin state of a chat
   static void togglePinRecentChat(dynamic id) {
     final strId = id.toString();
+    bool willBePinned = false;
     for (var list in [_recordedChats, _allRecentChats]) {
       final idx = list.indexWhere((c) => c.id.toString() == strId);
       if (idx != -1) {
+        willBePinned = !list[idx].isPinned;
         list[idx] = RecentChat(
           id: list[idx].id,
           title: list[idx].title,
@@ -155,11 +157,18 @@ class ApiService {
           time: list[idx].time,
           projectId: list[idx].projectId,
           messageCount: list[idx].messageCount,
-          isPinned: !list[idx].isPinned,
+          isPinned: willBePinned,
           isArchived: list[idx].isArchived,
         );
       }
     }
+    if (willBePinned) {
+      _pinnedChatIds.add(strId);
+    } else {
+      _pinnedChatIds.remove(strId);
+    }
+    _saveLocalPrefs();
+
     _allRecentChats.sort((a, b) {
       if (a.isPinned && !b.isPinned) return -1;
       if (!a.isPinned && b.isPinned) return 1;
@@ -1736,6 +1745,9 @@ class ApiService {
         // Merge newly recorded chats that may not yet be returned from the server
         final merged = <RecentChat>[...serverChats];
         for (final rec in _recordedChats) {
+          final recId = rec.id.toString();
+          if (_deletedChatIds.contains(recId)) continue;
+          if (_archivedChatIds.contains(recId)) continue;
           if (!merged.any((s) => s.id == rec.id || s.title == rec.title)) {
             merged.insert(0, rec);
           }
@@ -1754,13 +1766,20 @@ class ApiService {
       debugPrint('[ApiService] fetchRecentChats error: $e');
     }
 
+    await _loadLocalPrefs();
     if (_allRecentChats.isNotEmpty) {
+      _allRecentChats.removeWhere((c) =>
+          _deletedChatIds.contains(c.id.toString()) ||
+          _archivedChatIds.contains(c.id.toString()));
       recentChatsNotifier.value = List.of(_allRecentChats);
       return List.of(_allRecentChats);
     }
 
-    // Fallback: return only chats recorded in this session (no mock data)
+    // Fallback: return only chats recorded in this session (filtered by local deletions)
     final fallback = <RecentChat>[..._recordedChats];
+    fallback.removeWhere((c) =>
+        _deletedChatIds.contains(c.id.toString()) ||
+        _archivedChatIds.contains(c.id.toString()));
     fallback.sort((a, b) {
       if (a.isPinned && !b.isPinned) return -1;
       if (!a.isPinned && b.isPinned) return 1;
@@ -1814,7 +1833,7 @@ class ApiService {
           if (_deletedChatIds.contains(id)) continue;
           if (!result.any((c) => c.id == id)) {
             final title = _customChatTitles[id] ?? 'Archived conversation';
-            result.add(ArchivedChat(
+            result.insert(0, ArchivedChat(
               id: id,
               title: title,
               date: 'Recently',
@@ -1864,6 +1883,7 @@ class ApiService {
         headers: _headers,
         body: jsonEncode({'title': newTitle}),
       ).timeout(_timeout);
+      debugPrint('[ApiService] renameConversation: status=${res.statusCode}, body=${res.body}');
       return res.statusCode == 200;
     } catch (e) {
       debugPrint('[ApiService] renameConversation error: $e');
@@ -1918,6 +1938,7 @@ class ApiService {
         headers: _headers,
         body: jsonEncode({'is_pinned': isPinned}),
       ).timeout(_timeout);
+      debugPrint('[ApiService] togglePinConversation: status=${res.statusCode}, body=${res.body}');
       return res.statusCode == 200;
     } catch (e) {
       debugPrint('[ApiService] togglePinConversation error: $e');
@@ -1953,9 +1974,9 @@ class ApiService {
         headers: _headers,
         body: jsonEncode({'is_archived': archive}),
       ).timeout(_timeout);
+      debugPrint('[ApiService] archiveConversation: status=${res.statusCode}, body=${res.body}');
 
       if (!archive) {
-        // Reload recent chats on unarchive
         await fetchRecentChats(projectId: pid);
       }
       return res.statusCode == 200;
@@ -1977,6 +1998,7 @@ class ApiService {
       final pid = _resolveProjectId(projectId);
       final uri = Uri.parse('$baseUrl/api/v1/projects/$pid/conversations/$conversationId');
       final res = await _client.delete(uri, headers: _headers).timeout(_timeout);
+      debugPrint('[ApiService] deleteConversation: status=${res.statusCode}, body=${res.body}');
       return res.statusCode == 200 || res.statusCode == 204;
     } catch (e) {
       debugPrint('[ApiService] deleteConversation error: $e');
