@@ -1,4 +1,6 @@
+import os
 import re
+import subprocess
 import uuid
 from typing import Any
 
@@ -42,12 +44,19 @@ class ProjectContextEngine:
         # 1. Query Analysis
         analyzed = await analyze_query_async(question)
 
-        # 1b. Resolve repository_id if not explicitly provided
-        if repository_id is None:
-            snap_repo_stmt = select(RepositorySnapshot.repository_id).where(
-                RepositorySnapshot.id == snapshot_id
-            )
-            repository_id = (await session.execute(snap_repo_stmt)).scalar_one_or_none()
+        # 1b. Resolve repository_id and snapshot metadata
+        snap_stmt = select(RepositorySnapshot).where(RepositorySnapshot.id == snapshot_id)
+        snapshot_obj = (await session.execute(snap_stmt)).scalar_one_or_none()
+        if repository_id is None and snapshot_obj is not None:
+            repository_id = snapshot_obj.repository_id
+
+        repo_obj = None
+        if repository_id is not None:
+            repo_stmt = select(Repository).where(Repository.id == repository_id)
+            repo_obj = (await session.execute(repo_stmt)).scalar_one_or_none()
+        elif snapshot_obj is not None:
+            repo_stmt = select(Repository).where(Repository.id == snapshot_obj.repository_id)
+            repo_obj = (await session.execute(repo_stmt)).scalar_one_or_none()
 
         # 1c. Generate Query Embedding for semantic retrieval if not provided
         vector_status = "not_attempted"
@@ -591,9 +600,121 @@ class ProjectContextEngine:
         else:
             all_evidence_items = assembled.evidence_items
 
+        # Extract authoritative Git Snapshot intelligence
+        active_branch = (snapshot_obj.branch if snapshot_obj else None) or (repo_obj.default_branch if repo_obj else "main") or "main"
+        active_commit_sha = (snapshot_obj.commit_sha if snapshot_obj and snapshot_obj.commit_sha else None) or "HEAD"
+        repo_meta = dict((repo_obj.repo_metadata if repo_obj else {}) or {})
+
+        latest_commit_msg = repo_meta.get("latest_commit_message")
+        latest_author = repo_meta.get("latest_commit_author")
+        latest_date = repo_meta.get("latest_committed_at")
+        recent_commits = repo_meta.get("recent_commits") or []
+
+        # If missing from repo_metadata, inspect CodeChunk in database
+        if not latest_commit_msg:
+            from apps.api.src.models.chunk import CodeChunk
+            chunk_cm_stmt = (
+                select(CodeChunk.commit_message, CodeChunk.commit_sha)
+                .where(
+                    CodeChunk.snapshot_id == snapshot_id,
+                    CodeChunk.commit_message.isnot(None),
+                    CodeChunk.commit_message != "",
+                )
+                .limit(1)
+            )
+            c_row = (await session.execute(chunk_cm_stmt)).first()
+            if c_row and c_row[0]:
+                latest_commit_msg = c_row[0]
+                if c_row[1] and active_commit_sha in ("HEAD", "mock-initial-commit", "local-dev-commit", "unknown"):
+                    active_commit_sha = c_row[1]
+
+        # If still missing, check repository on disk
+        if not latest_commit_msg and repo_obj:
+            repos_base = os.getenv("UNOTUSK_REPOS_DIR", "/tmp/unotusk-repos")
+            repo_slug = (repo_obj.full_name.replace("/", "_") if repo_obj.full_name else repo_obj.name)
+            s_dir = os.path.join(repos_base, repo_slug)
+            if os.path.exists(s_dir):
+                try:
+                    if active_commit_sha in ("HEAD", "mock-initial-commit", "local-dev-commit", "unknown"):
+                        s_res = subprocess.run(["git", "rev-parse", "HEAD"], cwd=s_dir, capture_output=True, text=True, timeout=3)
+                        if s_res.returncode == 0 and s_res.stdout.strip():
+                            active_commit_sha = s_res.stdout.strip()
+                    m_res = subprocess.run(["git", "log", "-1", "--format=%s", "HEAD"], cwd=s_dir, capture_output=True, text=True, timeout=3)
+                    if m_res.returncode == 0 and m_res.stdout.strip():
+                        latest_commit_msg = m_res.stdout.strip()
+                    a_res = subprocess.run(["git", "log", "-1", "--format=%an", "HEAD"], cwd=s_dir, capture_output=True, text=True, timeout=3)
+                    if a_res.returncode == 0 and a_res.stdout.strip():
+                        latest_author = a_res.stdout.strip()
+                    d_res = subprocess.run(["git", "log", "-1", "--format=%cI", "HEAD"], cwd=s_dir, capture_output=True, text=True, timeout=3)
+                    if d_res.returncode == 0 and d_res.stdout.strip():
+                        latest_date = d_res.stdout.strip()
+                    log_res = subprocess.run(["git", "log", "-10", "--format=%H%x1f%s%x1f%an%x1f%cI", "HEAD"], cwd=s_dir, capture_output=True, text=True, timeout=5)
+                    if log_res.returncode == 0 and log_res.stdout.strip():
+                        for line in log_res.stdout.strip().splitlines():
+                            parts = line.split("\x1f")
+                            if len(parts) >= 2:
+                                recent_commits.append({
+                                    "sha": parts[0],
+                                    "message": parts[1],
+                                    "author": parts[2] if len(parts) > 2 else "",
+                                    "committed_at": parts[3] if len(parts) > 3 else "",
+                                })
+                except Exception:
+                    pass
+
+        git_context_parts = [
+            "## REPOSITORY SNAPSHOT & GIT COMMIT METADATA",
+            f"- Repository: {repo_obj.name if repo_obj else 'Codebase'}",
+            f"- Active Branch: {active_branch}",
+            f"- Latest Commit SHA: {active_commit_sha}",
+        ]
+        if latest_commit_msg:
+            git_context_parts.append(f"- Latest Commit Message: {latest_commit_msg}")
+        if latest_author:
+            git_context_parts.append(f"- Commit Author: {latest_author}")
+        if latest_date:
+            git_context_parts.append(f"- Committed At: {latest_date}")
+
+        if recent_commits:
+            git_context_parts.append("\n### Recent Commit History (Newest First):")
+            for idx, c in enumerate(recent_commits[:10], 1):
+                c_sha = (c.get("sha") or "")[:8]
+                c_msg = c.get("message") or ""
+                c_auth = c.get("author") or ""
+                c_dt = c.get("committed_at") or ""
+                details = f" ({c_auth}, {c_dt[:10]})" if c_auth or c_dt else ""
+                git_context_parts.append(f"{idx}. [{c_sha}] {c_msg}{details}")
+
+        git_context = "\n".join(git_context_parts)
+
+        # Check if question asks about commits / git
+        is_git_query = any(k in question.lower() for k in ("commit", "git", "sha", "log", "author", "revision", "hash", "latest change", "recent change"))
+        if is_git_query and latest_commit_msg:
+            commit_evidence_item = {
+                "type": "commit",
+                "file": f"git://{active_branch}/commit/{active_commit_sha[:8]}",
+                "symbol": "HEAD",
+                "lines": None,
+                "relevance": 1.0,
+                "snippet": f"Commit SHA: {active_commit_sha[:8]}\nMessage: {latest_commit_msg}\nAuthor: {latest_author or 'Repository Contributor'}\nDate: {latest_date or ''}",
+                "commit_sha": active_commit_sha,
+                "commit_message": latest_commit_msg,
+                "retrieval_reason": "Authoritative repository snapshot commit metadata",
+                "provenance": {
+                    "branch": active_branch,
+                    "commit_sha": active_commit_sha,
+                    "commit_message": latest_commit_msg,
+                    "author": latest_author,
+                    "committed_at": latest_date,
+                },
+            }
+            all_evidence_items.insert(0, commit_evidence_item)
+
         assembled.evidence_items = all_evidence_items
 
         full_prompt_parts = []
+        if git_context:
+            full_prompt_parts.append(git_context)
         if skeleton_context:
             full_prompt_parts.append(skeleton_context)
         if knowledge_context:

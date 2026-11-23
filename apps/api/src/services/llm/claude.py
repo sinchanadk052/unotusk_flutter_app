@@ -218,6 +218,22 @@ class ClaudeProvider(LLMProvider):
         customer_notes = extract_customer_notes(project_context)
         integration_notes = extract_integration_notes(project_context)
 
+        q_lower = question.lower()
+        is_git_query = any(k in q_lower for k in ("commit", "git", "sha", "log", "author", "revision", "hash", "latest change", "recent change"))
+        commit_item = next((e for e in evidence_items if e.get("type") == "commit" or e.get("commit_message")), None)
+        if is_git_query and commit_item:
+            c_msg = commit_item.get("commit_message") or ""
+            c_sha = (commit_item.get("commit_sha") or "")[:8]
+            c_auth = (commit_item.get("provenance") or {}).get("author") or "Repository Contributor"
+            c_date = (commit_item.get("provenance") or {}).get("committed_at") or ""
+            date_line = f"\n- **Committed At**: {c_date}" if c_date else ""
+            return (
+                f"### Latest Commit Intelligence\n\n"
+                f"The latest commit on the active branch is **`{c_sha}`**:\n\n"
+                f"> **{c_msg}**\n\n"
+                f"- **Author**: {c_auth}{date_line}\n"
+            )
+
         if not evidence_items and not customer_notes and not integration_notes:
             return (
                 f"### Analysis\n\n"

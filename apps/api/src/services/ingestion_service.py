@@ -422,21 +422,79 @@ class IngestionService:
                         commit_sha = "mock-initial-commit"
                         IngestionService.seed_mock_codebase(source_dir, repository.name, repository.full_name)
 
+                # If commit_sha is a placeholder or empty, extract the real HEAD commit SHA from source_dir
+                if (not commit_sha or commit_sha in ("mock-initial-commit", "local-dev-commit", "unknown")) and os.path.exists(source_dir):
+                    try:
+                        sha_check = subprocess.run(
+                            ["git", "rev-parse", "HEAD"],
+                            cwd=source_dir,
+                            capture_output=True,
+                            text=True,
+                            timeout=5,
+                        )
+                        if sha_check.returncode == 0 and sha_check.stdout.strip():
+                            commit_sha = sha_check.stdout.strip()
+                    except Exception:
+                        pass
+
                 snapshot.commit_sha = commit_sha
                 snapshot.status = SnapshotStatus.SCANNING
                 await session.commit()
 
-                # Extract latest commit message for ATOM semantic embedding
+                # Extract latest commit message, author, and date for ATOM semantic embedding and snapshot metadata
                 latest_commit_msg = None
-                try:
-                    from apps.api.src.services.git_operations import GitOperationsService
-                    c_logs = await GitOperationsService.get_commit_log(source_dir, max_count=1)
-                    if c_logs:
-                        latest_commit_msg = c_logs[0].get("message")
-                except Exception:
-                    pass
+                commit_author = None
+                commit_date = None
+                recent_commits = []
+
+                if os.path.exists(source_dir):
+                    try:
+                        msg_res = subprocess.run(
+                            ["git", "log", "-1", "--format=%s", "HEAD"],
+                            cwd=source_dir,
+                            capture_output=True,
+                            text=True,
+                            timeout=5,
+                        )
+                        if msg_res.returncode == 0 and msg_res.stdout.strip():
+                            latest_commit_msg = msg_res.stdout.strip()
+
+                        auth_res = subprocess.run(
+                            ["git", "log", "-1", "--format=%an", "HEAD"],
+                            cwd=source_dir,
+                            capture_output=True,
+                            text=True,
+                            timeout=5,
+                        )
+                        if auth_res.returncode == 0 and auth_res.stdout.strip():
+                            commit_author = auth_res.stdout.strip()
+
+                        date_res = subprocess.run(
+                            ["git", "log", "-1", "--format=%cI", "HEAD"],
+                            cwd=source_dir,
+                            capture_output=True,
+                            text=True,
+                            timeout=5,
+                        )
+                        if date_res.returncode == 0 and date_res.stdout.strip():
+                            commit_date = date_res.stdout.strip()
+                    except Exception:
+                        pass
+
                 if not latest_commit_msg:
-                    latest_commit_msg = f"Commit {commit_sha[:8]}" if commit_sha else None
+                    try:
+                        from apps.api.src.services.git_operations import GitOperationsService
+                        c_logs = await GitOperationsService.get_commit_log(source_dir, max_count=20)
+                        if c_logs:
+                            latest_commit_msg = c_logs[0].get("message")
+                            commit_author = c_logs[0].get("author_name")
+                            commit_date = c_logs[0].get("committed_at")
+                            recent_commits = c_logs
+                    except Exception:
+                        pass
+
+                if not latest_commit_msg:
+                    latest_commit_msg = "Initial repository codebase commit"
 
                 # 3. SCANNING: File Discovery
                 discovered_files: list[dict] = []
@@ -742,6 +800,8 @@ class IngestionService:
                                     content=sym_chunk_content,
                                     start_line=sym.start_line,
                                     end_line=sym.end_line,
+                                    commit_sha=snapshot.commit_sha or commit_sha,
+                                    commit_message=latest_commit_msg,
                                     embedding=sym_embedding,
                                 )
                                 session.add(sym_chunk)
@@ -788,6 +848,8 @@ class IngestionService:
                                         content=child_chunk_content,
                                         start_line=child_sym.start_line,
                                         end_line=child_sym.end_line,
+                                        commit_sha=snapshot.commit_sha or commit_sha,
+                                        commit_message=latest_commit_msg,
                                         embedding=child_embedding,
                                     )
                                     session.add(child_chunk)
@@ -858,6 +920,8 @@ class IngestionService:
                                     content=file_chunk_content,
                                     start_line=start_idx + 1,
                                     end_line=end_idx,
+                                    commit_sha=snapshot.commit_sha or commit_sha,
+                                    commit_message=latest_commit_msg,
                                     embedding=file_embedding,
                                 )
                                 session.add(file_chunk)
@@ -905,6 +969,33 @@ class IngestionService:
                     latest_art = commit_artifacts[-1]
                     if latest_art.commit_sha and latest_art.commit_sha != "unknown":
                         snapshot.commit_sha = latest_art.commit_sha
+                    if latest_art.commit_message:
+                        latest_commit_msg = latest_art.commit_message
+                    if latest_art.author_name:
+                        commit_author = latest_art.author_name
+                    if latest_art.committed_at:
+                        commit_date = str(latest_art.committed_at)
+                    recent_commits = [
+                        {
+                            "sha": art.commit_sha,
+                            "message": art.commit_message,
+                            "author": art.author_name,
+                            "committed_at": str(art.committed_at) if art.committed_at else None,
+                        }
+                        for art in commit_artifacts[-20:]
+                    ]
+
+                if repository:
+                    repo_meta = dict(repository.repo_metadata or {})
+                    repo_meta.update({
+                        "latest_commit_sha": snapshot.commit_sha,
+                        "latest_commit_message": latest_commit_msg,
+                        "latest_commit_author": commit_author or "Repository Contributor",
+                        "latest_committed_at": commit_date,
+                        "recent_commits": recent_commits,
+                    })
+                    repository.repo_metadata = repo_meta
+                    session.add(repository)
 
                     symbol_catalog = [
                         {
