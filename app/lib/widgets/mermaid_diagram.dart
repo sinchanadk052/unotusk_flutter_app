@@ -814,7 +814,9 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
         return Container(
           width: double.infinity,
           height: boxHeight,
-          color: canvasBg,
+          decoration: BoxDecoration(
+            color: canvasBg,
+          ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             clipBehavior: Clip.antiAlias,
