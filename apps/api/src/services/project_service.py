@@ -45,22 +45,49 @@ class ProjectService:
     ) -> uuid.UUID:
         if isinstance(project_id, uuid.UUID):
             return project_id
-        project_str = str(project_id).strip()
+        import urllib.parse
+        project_str = urllib.parse.unquote(str(project_id)).strip()
         try:
             return uuid.UUID(project_str)
         except (ValueError, AttributeError):
             pass
 
-        # Lookup by slug or name (case-insensitive)
+        # Normalize project_str: strip .git suffix, strip extra slashes
+        clean_name = project_str
+        if clean_name.lower().endswith(".git"):
+            clean_name = clean_name[:-4].strip()
+
+        from apps.api.src.models.repository import Repository
+        from apps.api.src.services.server_sync_service import slugify
+
+        clean_slug = slugify(clean_name)
+
+        # Lookup by slug, name (case-insensitive), or repository name
         result = await session.execute(
-            select(Project.id).where(
+            select(Project.id)
+            .outerjoin(Repository, Repository.project_id == Project.id)
+            .where(
                 (Project.slug == project_str.lower())
+                | (Project.slug == clean_slug)
                 | (Project.name.ilike(project_str))
+                | (Project.name.ilike(clean_name))
+                | (Repository.name.ilike(clean_name))
+                | (Repository.full_name.ilike(f"%/{clean_name}"))
             ).limit(1)
         )
         found_id = result.scalar_one_or_none()
         if found_id is not None:
             return found_id
+
+        # Auto-discovery fallback from running servers/containers
+        try:
+            from apps.api.src.services.server_sync_service import ServerSyncService
+            synced_id = await ServerSyncService.sync_and_resolve(session, clean_name)
+            if synced_id is not None:
+                return synced_id
+        except Exception:
+            pass
+
         raise NotFoundException(
             code="PROJECT_NOT_FOUND",
             message=f"Project '{project_id}' not found",

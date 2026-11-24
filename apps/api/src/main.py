@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -219,9 +220,39 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"Database column self-check notice: {e}")
 
+    sync_task = None
+    active_port = settings.SERVER_PORT or settings.PORT
+    if not settings.is_data_plane and active_port == 28000:
+        from apps.api.src.db.session import AsyncSessionLocal
+        from apps.api.src.services.server_sync_service import ServerSyncService
+        try:
+            async with AsyncSessionLocal() as session:
+                await ServerSyncService.sync_all_servers(session)
+        except Exception as sync_e:
+            logger.warning(f"Initial server sync notice: {sync_e}")
+
+        async def _periodic_server_sync():
+            while True:
+                try:
+                    await asyncio.sleep(30)
+                    async with AsyncSessionLocal() as session:
+                        await ServerSyncService.sync_all_servers(session)
+                except asyncio.CancelledError:
+                    break
+                except Exception as p_err:
+                    logger.debug("Periodic server sync note: %s", p_err)
+
+        sync_task = asyncio.create_task(_periodic_server_sync())
+
     if settings.TARGET_REPO_URL or settings.is_data_plane:
         await bootstrap_data_plane_on_startup()
     yield
+    if sync_task:
+        sync_task.cancel()
+        try:
+            await sync_task
+        except asyncio.CancelledError:
+            pass
     logger.info(f"Shutting down {settings.APP_NAME}...")
 
 
