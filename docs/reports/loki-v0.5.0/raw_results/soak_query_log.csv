@@ -1,0 +1,2 @@
+timestamp,query_count,query_id,status_code,latency_ms,success,error
+2026-11-24T09:53:43Z,1,REQ-01,200,11990.36,True,
