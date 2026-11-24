@@ -9,12 +9,12 @@
 .venv/
 __pycache__/
 alembic.ini
-app/
-apps/api/
+/app/
+/apps/api/
 diagnostics/
 dist/
 docker-compose.yml
-docs/
+/docs/
 experiments/
 fix_*.py
 infrastructure/
@@ -28,7 +28,7 @@ ruff.toml
 scripts/
 services/
 sessions/
-setup_app/
+/setup_app/
 test_*.py
 test_generator.dart
 tests/
