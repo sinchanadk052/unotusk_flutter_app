@@ -54,7 +54,7 @@ class Settings(BaseSettings):
 
     # DeepSeek LLM Settings (Primary)
     DEEPSEEK_API_KEY: str | None = Field(default=None)
-    DEEPSEEK_MODEL: str = Field(default="deepseek-chat")
+    DEEPSEEK_MODEL: str = Field(default="deepseek-flash")
     DEEPSEEK_BASE_URL: str = Field(default="https://api.deepseek.com")
 
     # Anthropic / Claude LLM Settings (Secondary / Optional)

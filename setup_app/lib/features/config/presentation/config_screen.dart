@@ -193,7 +193,7 @@ class _ConfigScreenState extends ConsumerState<ConfigScreen> {
                       runSpacing: 8,
                       children: [
                         _buildProviderChip(
-                          label: 'DeepSeek (deepseek-chat)',
+                          label: 'DeepSeek (deepseek-flash)',
                           isSelected: currentConfig.llmProvider == LlmProviderType.deepseek,
                           onTap: () => configNotifier.updateLlmProvider(LlmProviderType.deepseek),
                         ),

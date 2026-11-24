@@ -82,7 +82,7 @@ services:
       - DATA_PLANE_PROJECT_SLUG=${config.serverName.toLowerCase().trim().replaceAll(RegExp(r'[^a-z0-9_-]'), '-')}
       - LLM_PROVIDER=\${LLM_PROVIDER:-deepseek}
       - DEEPSEEK_API_KEY=\${DEEPSEEK_API_KEY:-}
-      - DEEPSEEK_MODEL=\${DEEPSEEK_MODEL:-deepseek-chat}
+      - DEEPSEEK_MODEL=\${DEEPSEEK_MODEL:-deepseek-flash}
       - ANTHROPIC_API_KEY=\${ANTHROPIC_API_KEY:-}
       - ANTHROPIC_MODEL=\${ANTHROPIC_MODEL:-claude-3-5-sonnet-20241022}
       - SERVER_PORT=${config.serverPort}
@@ -118,7 +118,7 @@ services:
       - AUTH_SECRET=\${AUTH_SECRET}
       - LLM_PROVIDER=\${LLM_PROVIDER:-deepseek}
       - DEEPSEEK_API_KEY=\${DEEPSEEK_API_KEY:-}
-      - DEEPSEEK_MODEL=\${DEEPSEEK_MODEL:-deepseek-chat}
+      - DEEPSEEK_MODEL=\${DEEPSEEK_MODEL:-deepseek-flash}
       - ANTHROPIC_API_KEY=\${ANTHROPIC_API_KEY:-}
       - ANTHROPIC_MODEL=\${ANTHROPIC_MODEL:-claude-3-5-sonnet-20241022}
       - TARGET_REPO_URL=\${TARGET_REPO_URL:-}

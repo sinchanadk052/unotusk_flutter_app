@@ -10,7 +10,7 @@ enum LlmProviderType {
   String get label {
     switch (this) {
       case LlmProviderType.deepseek:
-        return 'DeepSeek (deepseek-chat)';
+        return 'DeepSeek (deepseek-flash)';
       case LlmProviderType.claude:
         return 'Anthropic (Claude 3.5 Sonnet)';
       case LlmProviderType.offline:

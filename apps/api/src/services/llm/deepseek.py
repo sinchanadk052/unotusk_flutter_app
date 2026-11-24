@@ -34,8 +34,8 @@ class DeepSeekProvider(LLMProvider):
         model: str | None = None,
         base_url: str | None = None,
     ):
-        self.api_key = api_key or settings.DEEPSEEK_API_KEY
-        self.model = model or settings.DEEPSEEK_MODEL or "deepseek-chat"
+        self.api_key = (api_key or settings.DEEPSEEK_API_KEY or "").strip()
+        self.model = model or settings.DEEPSEEK_MODEL or "deepseek-flash"
         self.base_url = (base_url or settings.DEEPSEEK_BASE_URL or "https://api.deepseek.com").rstrip("/")
         self.provider_name = "deepseek"
         self.model_name = self.model
