@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-24 08:25:58 UTC",
+    "target_url": "http://localhost:28110",
+    "project_id": "benchmarks",
+    "mode": "streaming",
+    "concurrent_users": 1,
+    "total_queries": 2,
+    "thinking_tier": "warm",
+    "total_wall_clock_sec": 23.91,
+    "throughput_qps": 0.08,
+    "error_rate_pct": 0.0
+  },
+  "ttft_metrics_ms": {
+    "min": 7663.96,
+    "mean": 11836.0,
+    "p50": 7663.96,
+    "p90": 16008.03,
+    "p95": 16008.03,
+    "p99": 16008.03,
+    "max": 16008.03
+  },
+  "latency_metrics_ms": {
+    "min": 7693.42,
+    "mean": 11868.1,
+    "p50": 7693.42,
+    "p90": 16042.78,
+    "p95": 16042.78,
+    "p99": 16042.78,
+    "max": 16042.78
+  },
+  "results": [
+    {
+      "worker_id": 1,
+      "query_id": "REQ-01",
+      "question": "Where is the Session class defined and how does request dispatching handle adapters?",
+      "status_code": 200,
+      "success": true,
+      "error": null,
+      "ttft_ms": 16008.03,
+      "total_ms": 16042.78,
+      "token_count": 253,
+      "citation_count": 0,
+      "citations": [],
+      "first_chunk_type": "token"
+    },
+    {
+      "worker_id": 1,
+      "query_id": "REQ-02",
+      "question": "Explain how cookie persistence works in requests.cookies.RequestsCookieJar.",
+      "status_code": 200,
+      "success": true,
+      "error": null,
+      "ttft_ms": 7663.96,
+      "total_ms": 7693.42,
+      "token_count": 175,
+      "citation_count": 0,
+      "citations": [],
+      "first_chunk_type": "token"
+    }
+  ]
+}

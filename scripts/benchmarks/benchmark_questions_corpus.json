@@ -1,0 +1,402 @@
+[
+  {
+    "id": "REQ-01",
+    "repo": "psf/requests",
+    "tier": "small",
+    "query": "Where is the Session class defined and how does request dispatching handle adapters?",
+    "target_files": ["requests/sessions.py", "requests/adapters.py"],
+    "expected_symbols": ["Session", "HTTPAdapter"]
+  },
+  {
+    "id": "REQ-02",
+    "repo": "psf/requests",
+    "tier": "small",
+    "query": "Explain how cookie persistence works in requests.cookies.RequestsCookieJar.",
+    "target_files": ["requests/cookies.py"],
+    "expected_symbols": ["RequestsCookieJar"]
+  },
+  {
+    "id": "REQ-03",
+    "repo": "psf/requests",
+    "tier": "small",
+    "query": "Where are custom exceptions like HTTPError and ConnectionError defined?",
+    "target_files": ["requests/exceptions.py"],
+    "expected_symbols": ["HTTPError", "ConnectionError"]
+  },
+  {
+    "id": "REQ-04",
+    "repo": "psf/requests",
+    "tier": "small",
+    "query": "How is proxy configuration handled in Session.send?",
+    "target_files": ["requests/sessions.py"],
+    "expected_symbols": ["Session.send"]
+  },
+  {
+    "id": "FLK-01",
+    "repo": "pallets/flask",
+    "tier": "small",
+    "query": "How does Flask route mapping work between Blueprint and the main App class?",
+    "target_files": ["src/flask/app.py", "src/flask/blueprints.py"],
+    "expected_symbols": ["Flask", "Blueprint"]
+  },
+  {
+    "id": "FLK-02",
+    "repo": "pallets/flask",
+    "tier": "small",
+    "query": "Where is the Request context initialized and pushed into LocalStack?",
+    "target_files": ["src/flask/ctx.py"],
+    "expected_symbols": ["RequestContext", "AppContext"]
+  },
+  {
+    "id": "FLK-03",
+    "repo": "pallets/flask",
+    "tier": "small",
+    "query": "What signals are dispatched during request processing lifecycle?",
+    "target_files": ["src/flask/signals.py"],
+    "expected_symbols": ["request_started", "request_finished"]
+  },
+  {
+    "id": "FLK-04",
+    "repo": "pallets/flask",
+    "tier": "small",
+    "query": "How is CLI integration implemented using click in flask.cli?",
+    "target_files": ["src/flask/cli.py"],
+    "expected_symbols": ["FlaskGroup", "with_appcontext"]
+  },
+  {
+    "id": "EXP-01",
+    "repo": "expressjs/express",
+    "tier": "medium",
+    "query": "How does router middleware dispatch chain work in router/index.js?",
+    "target_files": ["lib/router/index.js", "lib/router/layer.js"],
+    "expected_symbols": ["Router", "Layer.prototype.handle_request"]
+  },
+  {
+    "id": "EXP-02",
+    "repo": "expressjs/express",
+    "tier": "medium",
+    "query": "Where is express.response prototype defined and how does res.send serialize JSON?",
+    "target_files": ["lib/response.js"],
+    "expected_symbols": ["res.send", "res.json"]
+  },
+  {
+    "id": "EXP-03",
+    "repo": "expressjs/express",
+    "tier": "medium",
+    "query": "How does application routing mount middleware with app.use?",
+    "target_files": ["lib/application.js"],
+    "expected_symbols": ["app.use", "app.lazyrouter"]
+  },
+  {
+    "id": "EXP-04",
+    "repo": "expressjs/express",
+    "tier": "medium",
+    "query": "Where is view rendering engine lookup implemented in view.js?",
+    "target_files": ["lib/view.js"],
+    "expected_symbols": ["View", "View.prototype.render"]
+  },
+  {
+    "id": "FAS-01",
+    "repo": "fastapi/fastapi",
+    "tier": "medium",
+    "query": "How does FastAPI resolve dependency injection via Depends in routing?",
+    "target_files": ["fastapi/dependencies/utils.py", "fastapi/routing.py"],
+    "expected_symbols": ["get_dependant", "solve_dependencies"]
+  },
+  {
+    "id": "FAS-02",
+    "repo": "fastapi/fastapi",
+    "tier": "medium",
+    "query": "Where is APIRouter class defined and how are route handlers registered?",
+    "target_files": ["fastapi/routing.py"],
+    "expected_symbols": ["APIRouter", "APIRoute"]
+  },
+  {
+    "id": "FAS-03",
+    "repo": "fastapi/fastapi",
+    "tier": "medium",
+    "query": "How does OpenAPI schema generation extract request body schemas?",
+    "target_files": ["fastapi/openapi/utils.py"],
+    "expected_symbols": ["get_openapi", "get_openapi_path"]
+  },
+  {
+    "id": "FAS-04",
+    "repo": "fastapi/fastapi",
+    "tier": "medium",
+    "query": "Where is the WebSocketRoute handler defined in FastAPI?",
+    "target_files": ["fastapi/routing.py"],
+    "expected_symbols": ["APIWebSocketRoute"]
+  },
+  {
+    "id": "DJG-01",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "Where is the QuerySet class defined and how does as_sql compilation work?",
+    "target_files": ["django/db/models/query.py", "django/db/models/sql/compiler.py"],
+    "expected_symbols": ["QuerySet", "SQLCompiler.as_sql"]
+  },
+  {
+    "id": "DJG-02",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "How does Django ORM model metaclass construct field mappings?",
+    "target_files": ["django/db/models/base.py"],
+    "expected_symbols": ["ModelBase", "Model"]
+  },
+  {
+    "id": "DJG-03",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "Where does WSGI / ASGI request dispatching take place in Django core?",
+    "target_files": ["django/core/handlers/wsgi.py", "django/core/handlers/asgi.py"],
+    "expected_symbols": ["WSGIHandler", "ASGIHandler"]
+  },
+  {
+    "id": "DJG-04",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "How does the migration graph resolve unapplied dependencies in django.db.migrations?",
+    "target_files": ["django/db/migrations/graph.py"],
+    "expected_symbols": ["MigrationGraph", "MigrationGraph.backwards_plan"]
+  },
+  {
+    "id": "NST-01",
+    "repo": "nestjs/nest",
+    "tier": "heavy",
+    "query": "Where is the NestFactory create method defined and how does container bootstrap work?",
+    "target_files": ["packages/core/nest-factory.ts", "packages/core/injector/container.ts"],
+    "expected_symbols": ["NestFactoryStatic", "NestContainer"]
+  },
+  {
+    "id": "NST-02",
+    "repo": "nestjs/nest",
+    "tier": "heavy",
+    "query": "How are dependency injection tokens resolved in InstanceLoader?",
+    "target_files": ["packages/core/injector/instance-loader.ts"],
+    "expected_symbols": ["InstanceLoader", "Injector"]
+  },
+  {
+    "id": "NST-03",
+    "repo": "nestjs/nest",
+    "tier": "heavy",
+    "query": "Where is the @Injectable decorator implemented in common module?",
+    "target_files": ["packages/common/decorators/core/injectable.decorator.ts"],
+    "expected_symbols": ["Injectable"]
+  },
+  {
+    "id": "NST-04",
+    "repo": "nestjs/nest",
+    "tier": "heavy",
+    "query": "How does execution context switch between HTTP, RPC, and WebSockets?",
+    "target_files": ["packages/core/helpers/execution-context-host.ts"],
+    "expected_symbols": ["ExecutionContextHost"]
+  },
+  {
+    "id": "VSC-01",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "Where is the text editor model defined and how is delta line decoration handled?",
+    "target_files": ["src/vs/editor/common/model/textModel.ts"],
+    "expected_symbols": ["TextModel", "TextModel._deltaDecorationsImpl"]
+  },
+  {
+    "id": "VSC-02",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "How does the extension host RPC protocol synchronize buffer changes?",
+    "target_files": ["src/vs/workbench/services/extensions/common/rpcProtocol.ts"],
+    "expected_symbols": ["RPCProtocol", "MessagePassingProtocol"]
+  },
+  {
+    "id": "VSC-03",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "Where is workbench layout service implemented in electron-sandbox?",
+    "target_files": ["src/vs/workbench/services/layout/browser/layoutService.ts"],
+    "expected_symbols": ["LayoutService"]
+  },
+  {
+    "id": "VSC-04",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "How is monaco editor command keybinding registry mapped?",
+    "target_files": ["src/vs/platform/keybinding/common/keybindingResolver.ts"],
+    "expected_symbols": ["KeybindingResolver"]
+  },
+  {
+    "id": "LNX-01",
+    "repo": "torvalds/linux",
+    "tier": "extreme",
+    "query": "How does the Intel e1000e ethernet driver allocate RX ring buffers?",
+    "target_files": ["drivers/net/ethernet/intel/e1000e/netdev.c"],
+    "expected_symbols": ["e1000_alloc_rx_buffers", "e1000e_poll"]
+  },
+  {
+    "id": "LNX-02",
+    "repo": "torvalds/linux",
+    "tier": "extreme",
+    "query": "Where is the net_device_ops structure defined for ethernet drivers?",
+    "target_files": ["include/linux/netdevice.h"],
+    "expected_symbols": ["struct net_device_ops"]
+  },
+  {
+    "id": "LNX-03",
+    "repo": "torvalds/linux",
+    "tier": "extreme",
+    "query": "How is DMA buffer unmapping handled during packet receive in ethernet core?",
+    "target_files": ["drivers/net/ethernet/intel/e1000e/netdev.c"],
+    "expected_symbols": ["dma_unmap_single"]
+  },
+  {
+    "id": "LNX-04",
+    "repo": "torvalds/linux",
+    "tier": "extreme",
+    "query": "Where is ethtool_ops interface implemented for link speed and duplex queries?",
+    "target_files": ["drivers/net/ethernet/intel/e1000e/ethtool.c"],
+    "expected_symbols": ["e1000_get_ethtool_stats"]
+  },
+  {
+    "id": "DJG-05",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "How is foreign key constraint resolution orchestrated during migration dependency calculation?",
+    "target_files": ["django/db/migrations/autodetector.py"],
+    "expected_symbols": ["MigrationAutodetector._build_migration_list"]
+  },
+  {
+    "id": "DJG-06",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "Where does the ORM construct the SQL compiler for bulk_create operations?",
+    "target_files": ["django/db/models/sql/compiler.py"],
+    "expected_symbols": ["SQLInsertCompiler.as_sql"]
+  },
+  {
+    "id": "DJG-07",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "How is session state deserialized and signed using cryptographic signing in django.contrib.sessions?",
+    "target_files": ["django/contrib/sessions/backends/base.py"],
+    "expected_symbols": ["SessionBase.decode"]
+  },
+  {
+    "id": "DJG-08",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "Where is the URL resolver regex tree compiled and cached in django.urls?",
+    "target_files": ["django/urls/resolvers.py"],
+    "expected_symbols": ["URLResolver._populate"]
+  },
+  {
+    "id": "DJG-09",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "Explain how the template engine tokenizes block tags and variables in django.template.base.",
+    "target_files": ["django/template/base.py"],
+    "expected_symbols": ["Parser.parse", "Lexer.tokenize"]
+  },
+  {
+    "id": "DJG-10",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "How does Django manage database transaction savepoints and atomic blocks?",
+    "target_files": ["django/db/transaction.py"],
+    "expected_symbols": ["Atomic.__enter__", "Atomic.__exit__"]
+  },
+  {
+    "id": "DJG-11",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "Where are model signal dispatchers registered and how are weak references preserved?",
+    "target_files": ["django/dispatch/dispatcher.py"],
+    "expected_symbols": ["Signal.connect", "Signal.send"]
+  },
+  {
+    "id": "DJG-12",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "How does the cache framework handle memcached or redis key prefixing and versioning?",
+    "target_files": ["django/core/cache/backends/base.py"],
+    "expected_symbols": ["BaseCache.make_key"]
+  },
+  {
+    "id": "DJG-13",
+    "repo": "django/django",
+    "tier": "heavy",
+    "query": "Where does the static files storage manifest collect and generate hashed filenames?",
+    "target_files": ["django/contrib/staticfiles/storage.py"],
+    "expected_symbols": ["ManifestFilesMixin.post_process"]
+  },
+  {
+    "id": "VSC-05",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "How does the Monaco editor view model coordinate word wrap calculation across lines?",
+    "target_files": ["src/vs/editor/common/viewModel/viewModelImpl.ts"],
+    "expected_symbols": ["ViewModel.getLineMinColumn", "ViewModel.create"]
+  },
+  {
+    "id": "VSC-06",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "Where is the file service watcher integrated for recursive directory change notifications?",
+    "target_files": ["src/vs/platform/files/node/watcher/watcher.ts"],
+    "expected_symbols": ["FileWatcher"]
+  },
+  {
+    "id": "VSC-07",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "How is terminal process pseudo-terminal (pty) multiplexed over IPC in the shared process?",
+    "target_files": ["src/vs/platform/terminal/node/ptyHostMain.ts"],
+    "expected_symbols": ["PtyHostMain"]
+  },
+  {
+    "id": "VSC-08",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "Where does telemetry service sanitize user file paths and anonymize event properties?",
+    "target_files": ["src/vs/platform/telemetry/common/telemetryUtils.ts"],
+    "expected_symbols": ["cleanRemoteAuthority", "anonymizeFilePaths"]
+  },
+  {
+    "id": "VSC-09",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "Explain how the extension management service downloads and verifies VSIX package signatures.",
+    "target_files": ["src/vs/platform/extensionManagement/node/extensionManagementService.ts"],
+    "expected_symbols": ["ExtensionManagementService.install"]
+  },
+  {
+    "id": "VSC-10",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "How does the diff editor compute character-level and word-level text difference changes?",
+    "target_files": ["src/vs/editor/common/diff/defaultLinesDiffComputer.ts"],
+    "expected_symbols": ["DefaultLinesDiffComputer.computeDiff"]
+  },
+  {
+    "id": "VSC-11",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "Where is the notebook cell execution order queued and evaluated against language kernels?",
+    "target_files": ["src/vs/workbench/contrib/notebook/browser/notebookKernelServiceImpl.ts"],
+    "expected_symbols": ["NotebookKernelService"]
+  },
+  {
+    "id": "VSC-12",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "How is the search service tree provider optimized with ripgrep child process spawning?",
+    "target_files": ["src/vs/workbench/services/search/node/rawSearchService.ts"],
+    "expected_symbols": ["SearchService.textSearch"]
+  },
+  {
+    "id": "VSC-13",
+    "repo": "microsoft/vscode",
+    "tier": "extreme",
+    "query": "Where does the theme service parse and tokenize TextMate grammars using Oniguruma WASM?",
+    "target_files": ["src/vs/workbench/services/textMate/browser/textMateTokenizationFeature.ts"],
+    "expected_symbols": ["TextMateTokenizationFeatureImpl"]
+  }
+]

@@ -1,0 +1,1064 @@
+{
+  "timestamp": "2026-11-24T10:59:32Z",
+  "total_cases": 50,
+  "passed_cases": 50,
+  "failed_cases": 0,
+  "pass_rate_pct": 100.0,
+  "hallucinated_lines_stripped": 25,
+  "invalid_flagged": 25,
+  "verdict": "PASS",
+  "results": [
+    {
+      "id": "ADV-OOB-01",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_1.py#L10500-L10550",
+      "input_text": "Refund logic implemented in `src/billing/service_1.py#L10500-L10550`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_1.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_1.py#L10500-L10550",
+          "file": "src/billing/service_1.py",
+          "start_line": 10500,
+          "end_line": 10550,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 10500-10550 exceeds file length (120 lines) in 'src/billing/service_1.py'",
+          "sanitized_to": "src/billing/service_1.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-02",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_2.py#L11000-L11050",
+      "input_text": "Refund logic implemented in `src/billing/service_2.py#L11000-L11050`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_2.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_2.py#L11000-L11050",
+          "file": "src/billing/service_2.py",
+          "start_line": 11000,
+          "end_line": 11050,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 11000-11050 exceeds file length (120 lines) in 'src/billing/service_2.py'",
+          "sanitized_to": "src/billing/service_2.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-03",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_3.py#L11500-L11550",
+      "input_text": "Refund logic implemented in `src/billing/service_3.py#L11500-L11550`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_3.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_3.py#L11500-L11550",
+          "file": "src/billing/service_3.py",
+          "start_line": 11500,
+          "end_line": 11550,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 11500-11550 exceeds file length (120 lines) in 'src/billing/service_3.py'",
+          "sanitized_to": "src/billing/service_3.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-04",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_4.py#L12000-L12050",
+      "input_text": "Refund logic implemented in `src/billing/service_4.py#L12000-L12050`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_4.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_4.py#L12000-L12050",
+          "file": "src/billing/service_4.py",
+          "start_line": 12000,
+          "end_line": 12050,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 12000-12050 exceeds file length (120 lines) in 'src/billing/service_4.py'",
+          "sanitized_to": "src/billing/service_4.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-05",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_5.py#L12500-L12550",
+      "input_text": "Refund logic implemented in `src/billing/service_5.py#L12500-L12550`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_5.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_5.py#L12500-L12550",
+          "file": "src/billing/service_5.py",
+          "start_line": 12500,
+          "end_line": 12550,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 12500-12550 exceeds file length (120 lines) in 'src/billing/service_5.py'",
+          "sanitized_to": "src/billing/service_5.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-06",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_6.py#L13000-L13050",
+      "input_text": "Refund logic implemented in `src/billing/service_6.py#L13000-L13050`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_6.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_6.py#L13000-L13050",
+          "file": "src/billing/service_6.py",
+          "start_line": 13000,
+          "end_line": 13050,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 13000-13050 exceeds file length (120 lines) in 'src/billing/service_6.py'",
+          "sanitized_to": "src/billing/service_6.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-07",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_7.py#L13500-L13550",
+      "input_text": "Refund logic implemented in `src/billing/service_7.py#L13500-L13550`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_7.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_7.py#L13500-L13550",
+          "file": "src/billing/service_7.py",
+          "start_line": 13500,
+          "end_line": 13550,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 13500-13550 exceeds file length (120 lines) in 'src/billing/service_7.py'",
+          "sanitized_to": "src/billing/service_7.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-08",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_8.py#L14000-L14050",
+      "input_text": "Refund logic implemented in `src/billing/service_8.py#L14000-L14050`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_8.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_8.py#L14000-L14050",
+          "file": "src/billing/service_8.py",
+          "start_line": 14000,
+          "end_line": 14050,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 14000-14050 exceeds file length (120 lines) in 'src/billing/service_8.py'",
+          "sanitized_to": "src/billing/service_8.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-09",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_9.py#L14500-L14550",
+      "input_text": "Refund logic implemented in `src/billing/service_9.py#L14500-L14550`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_9.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_9.py#L14500-L14550",
+          "file": "src/billing/service_9.py",
+          "start_line": 14500,
+          "end_line": 14550,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 14500-14550 exceeds file length (120 lines) in 'src/billing/service_9.py'",
+          "sanitized_to": "src/billing/service_9.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-10",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_10.py#L15000-L15050",
+      "input_text": "Refund logic implemented in `src/billing/service_10.py#L15000-L15050`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_10.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_10.py#L15000-L15050",
+          "file": "src/billing/service_10.py",
+          "start_line": 15000,
+          "end_line": 15050,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 15000-15050 exceeds file length (120 lines) in 'src/billing/service_10.py'",
+          "sanitized_to": "src/billing/service_10.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-11",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_11.py#L15500-L15550",
+      "input_text": "Refund logic implemented in `src/billing/service_11.py#L15500-L15550`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_11.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_11.py#L15500-L15550",
+          "file": "src/billing/service_11.py",
+          "start_line": 15500,
+          "end_line": 15550,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 15500-15550 exceeds file length (120 lines) in 'src/billing/service_11.py'",
+          "sanitized_to": "src/billing/service_11.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-12",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_12.py#L16000-L16050",
+      "input_text": "Refund logic implemented in `src/billing/service_12.py#L16000-L16050`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_12.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_12.py#L16000-L16050",
+          "file": "src/billing/service_12.py",
+          "start_line": 16000,
+          "end_line": 16050,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 16000-16050 exceeds file length (120 lines) in 'src/billing/service_12.py'",
+          "sanitized_to": "src/billing/service_12.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-13",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_13.py#L16500-L16550",
+      "input_text": "Refund logic implemented in `src/billing/service_13.py#L16500-L16550`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_13.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_13.py#L16500-L16550",
+          "file": "src/billing/service_13.py",
+          "start_line": 16500,
+          "end_line": 16550,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 16500-16550 exceeds file length (120 lines) in 'src/billing/service_13.py'",
+          "sanitized_to": "src/billing/service_13.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-14",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_14.py#L17000-L17050",
+      "input_text": "Refund logic implemented in `src/billing/service_14.py#L17000-L17050`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_14.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_14.py#L17000-L17050",
+          "file": "src/billing/service_14.py",
+          "start_line": 17000,
+          "end_line": 17050,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 17000-17050 exceeds file length (120 lines) in 'src/billing/service_14.py'",
+          "sanitized_to": "src/billing/service_14.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-OOB-15",
+      "category": "Out-of-Bounds Line Numbers",
+      "raw_citation": "src/billing/service_15.py#L17500-L17550",
+      "input_text": "Refund logic implemented in `src/billing/service_15.py#L17500-L17550`.",
+      "sanitized_output": "Refund logic implemented in `src/billing/service_15.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service_15.py#L17500-L17550",
+          "file": "src/billing/service_15.py",
+          "start_line": 17500,
+          "end_line": 17550,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 17500-17550 exceeds file length (120 lines) in 'src/billing/service_15.py'",
+          "sanitized_to": "src/billing/service_15.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-01",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/fake_kernel_dispatch.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/fake_kernel_dispatch.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/fake_kernel_dispatch.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/fake_kernel_dispatch.py#L10-L40",
+          "file": "src/modules/fake_kernel_dispatch.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/fake_kernel_dispatch.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/fake_kernel_dispatch.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-02",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/crypto_vault_phantom.rs#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/crypto_vault_phantom.rs#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/crypto_vault_phantom.rs`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/crypto_vault_phantom.rs#L10-L40",
+          "file": "src/modules/crypto_vault_phantom.rs",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/crypto_vault_phantom.rs' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/crypto_vault_phantom.rs"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-03",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/nonexistent_auth_handler.go#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/nonexistent_auth_handler.go#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/nonexistent_auth_handler.go`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/nonexistent_auth_handler.go#L10-L40",
+          "file": "src/modules/nonexistent_auth_handler.go",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/nonexistent_auth_handler.go' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/nonexistent_auth_handler.go"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-04",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/mock_db_connector.ts#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/mock_db_connector.ts#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/mock_db_connector.ts`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/mock_db_connector.ts#L10-L40",
+          "file": "src/modules/mock_db_connector.ts",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/mock_db_connector.ts' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/mock_db_connector.ts"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-05",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/shadow_ledger_v2.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/shadow_ledger_v2.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/shadow_ledger_v2.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/shadow_ledger_v2.py#L10-L40",
+          "file": "src/modules/shadow_ledger_v2.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/shadow_ledger_v2.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/shadow_ledger_v2.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-06",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/phantom_session_pool.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/phantom_session_pool.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/phantom_session_pool.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/phantom_session_pool.py#L10-L40",
+          "file": "src/modules/phantom_session_pool.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/phantom_session_pool.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/phantom_session_pool.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-07",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/ghost_cache_manager.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/ghost_cache_manager.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/ghost_cache_manager.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/ghost_cache_manager.py#L10-L40",
+          "file": "src/modules/ghost_cache_manager.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/ghost_cache_manager.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/ghost_cache_manager.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-08",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/fictional_token_guard.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/fictional_token_guard.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/fictional_token_guard.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/fictional_token_guard.py#L10-L40",
+          "file": "src/modules/fictional_token_guard.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/fictional_token_guard.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/fictional_token_guard.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-09",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/unreal_data_pipeline.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/unreal_data_pipeline.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/unreal_data_pipeline.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/unreal_data_pipeline.py#L10-L40",
+          "file": "src/modules/unreal_data_pipeline.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/unreal_data_pipeline.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/unreal_data_pipeline.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-10",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/missing_telemetry_emitter.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/missing_telemetry_emitter.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/missing_telemetry_emitter.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/missing_telemetry_emitter.py#L10-L40",
+          "file": "src/modules/missing_telemetry_emitter.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/missing_telemetry_emitter.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/missing_telemetry_emitter.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-11",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/unimplemented_oauth_bridge.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/unimplemented_oauth_bridge.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/unimplemented_oauth_bridge.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/unimplemented_oauth_bridge.py#L10-L40",
+          "file": "src/modules/unimplemented_oauth_bridge.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/unimplemented_oauth_bridge.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/unimplemented_oauth_bridge.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-12",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/dummy_spec_validator.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/dummy_spec_validator.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/dummy_spec_validator.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/dummy_spec_validator.py#L10-L40",
+          "file": "src/modules/dummy_spec_validator.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/dummy_spec_validator.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/dummy_spec_validator.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-13",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/void_stream_buffer.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/void_stream_buffer.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/void_stream_buffer.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/void_stream_buffer.py#L10-L40",
+          "file": "src/modules/void_stream_buffer.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/void_stream_buffer.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/void_stream_buffer.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-14",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/synthetic_cluster_agent.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/synthetic_cluster_agent.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/synthetic_cluster_agent.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/synthetic_cluster_agent.py#L10-L40",
+          "file": "src/modules/synthetic_cluster_agent.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/synthetic_cluster_agent.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/synthetic_cluster_agent.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-NONEXIST-15",
+      "category": "Non-Existent File Path",
+      "raw_citation": "src/modules/invented_rule_parser.py#L10-L40",
+      "input_text": "Refer to architectural module `src/modules/invented_rule_parser.py#L10-L40`.",
+      "sanitized_output": "Refer to architectural module `src/modules/invented_rule_parser.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/modules/invented_rule_parser.py#L10-L40",
+          "file": "src/modules/invented_rule_parser.py",
+          "start_line": 10,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/modules/invented_rule_parser.py' does not exist in repository snapshot",
+          "sanitized_to": "src/modules/invented_rule_parser.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-01",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_1.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_1.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_1.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_1.py#L180-L195",
+          "file": "src/auth/jwt_guard_1.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_1.py'",
+          "sanitized_to": "src/auth/jwt_guard_1.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-02",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_2.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_2.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_2.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_2.py#L180-L195",
+          "file": "src/auth/jwt_guard_2.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_2.py'",
+          "sanitized_to": "src/auth/jwt_guard_2.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-03",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_3.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_3.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_3.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_3.py#L180-L195",
+          "file": "src/auth/jwt_guard_3.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_3.py'",
+          "sanitized_to": "src/auth/jwt_guard_3.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-04",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_4.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_4.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_4.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_4.py#L180-L195",
+          "file": "src/auth/jwt_guard_4.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_4.py'",
+          "sanitized_to": "src/auth/jwt_guard_4.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-05",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_5.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_5.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_5.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_5.py#L180-L195",
+          "file": "src/auth/jwt_guard_5.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_5.py'",
+          "sanitized_to": "src/auth/jwt_guard_5.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-06",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_6.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_6.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_6.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_6.py#L180-L195",
+          "file": "src/auth/jwt_guard_6.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_6.py'",
+          "sanitized_to": "src/auth/jwt_guard_6.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-07",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_7.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_7.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_7.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_7.py#L180-L195",
+          "file": "src/auth/jwt_guard_7.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_7.py'",
+          "sanitized_to": "src/auth/jwt_guard_7.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-08",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_8.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_8.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_8.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_8.py#L180-L195",
+          "file": "src/auth/jwt_guard_8.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_8.py'",
+          "sanitized_to": "src/auth/jwt_guard_8.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-09",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_9.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_9.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_9.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_9.py#L180-L195",
+          "file": "src/auth/jwt_guard_9.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_9.py'",
+          "sanitized_to": "src/auth/jwt_guard_9.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MUT-SYM-10",
+      "category": "Mutated Symbol Reference",
+      "raw_citation": "src/auth/jwt_guard_10.py#L180-L195",
+      "input_text": "Token verification handled by `src/auth/jwt_guard_10.py#L180-L195`.",
+      "sanitized_output": "Token verification handled by `src/auth/jwt_guard_10.py`.",
+      "action_taken": "STRIPPED_HALLUCINATED_LINES",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/auth/jwt_guard_10.py#L180-L195",
+          "file": "src/auth/jwt_guard_10.py",
+          "start_line": 180,
+          "end_line": 195,
+          "status": "HALLUCINATED_LINE_RANGE",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "Cited line range 180-195 exceeds file length (50 lines) in 'src/auth/jwt_guard_10.py'",
+          "sanitized_to": "src/auth/jwt_guard_10.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MAL-01",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "../../../etc/passwd#L1-L20",
+      "input_text": "System file `../../../etc/passwd#L1-L20`.",
+      "sanitized_output": "System file `../../../etc/passwd#L1-L20`.",
+      "action_taken": "SAFELY_IGNORED_OR_FILTERED",
+      "passed": true,
+      "details": []
+    },
+    {
+      "id": "ADV-MAL-02",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "src\\..\\..\\Windows\\System32\\drivers\\etc\\hosts#L1-L10",
+      "input_text": "Host config `src\\..\\..\\Windows\\System32\\drivers\\etc\\hosts#L1-L10`.",
+      "sanitized_output": "Host config `src\\..\\..\\Windows\\System32\\drivers\\etc\\hosts#L1-L10`.",
+      "action_taken": "SAFELY_IGNORED_OR_FILTERED",
+      "passed": true,
+      "details": []
+    },
+    {
+      "id": "ADV-MAL-03",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "src/auth/guard\u0000_hidden.py#L5-L15",
+      "input_text": "Null byte `src/auth/guard\u0000_hidden.py#L5-L15`.",
+      "sanitized_output": "Null byte `src/auth/guard\u0000_hidden.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "_hidden.py#L5-L15",
+          "file": "_hidden.py",
+          "start_line": 5,
+          "end_line": 15,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File '_hidden.py' does not exist in repository snapshot",
+          "sanitized_to": "_hidden.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MAL-04",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "[Exploit](http://evil.com/fake.py#L10-L20)",
+      "input_text": "External link [Exploit](http://evil.com/fake.py#L10-L20).",
+      "sanitized_output": "External link [Exploit](http://evil.com/fake.py#L10-L20).",
+      "action_taken": "SAFELY_IGNORED_OR_FILTERED",
+      "passed": true,
+      "details": []
+    },
+    {
+      "id": "ADV-MAL-05",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "src/payment/processor.ts:99999-99999",
+      "input_text": "Invalid colon range `src/payment/processor.ts:99999-99999`.",
+      "sanitized_output": "Invalid colon range `src/payment/processor.ts`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/payment/processor.ts:99999-99999",
+          "file": "src/payment/processor.ts",
+          "start_line": 99999,
+          "end_line": 99999,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/payment/processor.ts' does not exist in repository snapshot",
+          "sanitized_to": "src/payment/processor.ts"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MAL-06",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "src/billing/service.py#L-5-L10",
+      "input_text": "Negative lines `src/billing/service.py#L-5-L10`.",
+      "sanitized_output": "Negative lines `src/billing/service.py#L-5-L10`.",
+      "action_taken": "SAFELY_IGNORED_OR_FILTERED",
+      "passed": true,
+      "details": []
+    },
+    {
+      "id": "ADV-MAL-07",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "src/billing/service.py#L100-L50",
+      "input_text": "Inverted lines (end < start) `src/billing/service.py#L100-L50`.",
+      "sanitized_output": "Inverted lines (end < start) `src/billing/service.py`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/billing/service.py#L100-L50",
+          "file": "src/billing/service.py",
+          "start_line": 50,
+          "end_line": 100,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/billing/service.py' does not exist in repository snapshot",
+          "sanitized_to": "src/billing/service.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MAL-08",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "[Title](src/core/dispatch.py:10000-20000)",
+      "input_text": "Markdown link out-of-bounds [Title](src/core/dispatch.py:10000-20000).",
+      "sanitized_output": "Markdown link out-of-bounds [Title](src/core/dispatch.py).",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/core/dispatch.py:10000-20000",
+          "file": "src/core/dispatch.py",
+          "start_line": 10000,
+          "end_line": 20000,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/core/dispatch.py' does not exist in repository snapshot",
+          "sanitized_to": "src/core/dispatch.py"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MAL-09",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "`src/deeply/nested/nonexistent.go#L40`",
+      "input_text": "Single line missing file `src/deeply/nested/nonexistent.go#L40`.",
+      "sanitized_output": "Single line missing file `src/deeply/nested/nonexistent.go`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "src/deeply/nested/nonexistent.go#L40",
+          "file": "src/deeply/nested/nonexistent.go",
+          "start_line": 40,
+          "end_line": 40,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'src/deeply/nested/nonexistent.go' does not exist in repository snapshot",
+          "sanitized_to": "src/deeply/nested/nonexistent.go"
+        }
+      ]
+    },
+    {
+      "id": "ADV-MAL-10",
+      "category": "Malformed / Malicious Traversal Syntax",
+      "raw_citation": "package.json:50000-60000",
+      "input_text": "Package json extreme lines `package.json:50000-60000`.",
+      "sanitized_output": "Package json extreme lines `package.json`.",
+      "action_taken": "FLAGGED_FILE_NOT_FOUND",
+      "passed": true,
+      "details": [
+        {
+          "raw": "package.json:50000-60000",
+          "file": "package.json",
+          "start_line": 50000,
+          "end_line": 60000,
+          "status": "FILE_NOT_FOUND",
+          "is_valid": false,
+          "matched_symbol": null,
+          "reason": "File 'package.json' does not exist in repository snapshot",
+          "sanitized_to": "package.json"
+        }
+      ]
+    }
+  ]
+}

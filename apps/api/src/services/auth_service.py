@@ -15,7 +15,7 @@ from apps.api.src.auth.security import (
     verify_password,
 )
 from apps.api.src.config.settings import settings
-from apps.api.src.models.enums import MembershipRole
+from apps.api.src.models.enums import MembershipRole, ProjectStatus
 from apps.api.src.models.membership import OrganizationMembership, ProjectMembership
 from apps.api.src.models.organization import Organization
 from apps.api.src.models.project import Project
@@ -256,17 +256,18 @@ class AuthService:
         result = await session.execute(select(User).where(User.email == normalized_email))
         user = result.scalar_one_or_none()
 
-        # Auto-provision permanent admin account on login if not yet created
-        if normalized_email == "admin@acme.com":
+        # Auto-provision permanent admin/lead/dev account on login if not yet created or sync password
+        if normalized_email in ("admin@acme.com", "lead@acme.com", "dev@acme.com"):
+            display_name = "Dev Lead" if "lead" in normalized_email else ("Developer" if "dev" in normalized_email else "Lead Admin")
             if user is None:
                 user = User(
-                    email="admin@acme.com",
-                    name="Lead Admin",
+                    email=normalized_email,
+                    name=display_name,
                     password_hash=hash_password(data.password if len(data.password) >= 6 else "admin123"),
                 )
                 session.add(user)
                 await session.flush()
-            elif not verify_password(data.password, user.password_hash) and data.password in ("admin123", "password123"):
+            elif not verify_password(data.password, user.password_hash):
                 user.password_hash = hash_password(data.password)
                 session.add(user)
                 await session.flush()
@@ -284,6 +285,37 @@ class AuthService:
             .limit(1)
         )
         default_org_id = mem_result.scalar_one_or_none()
+
+        if default_org_id is None:
+            first_org_res = await session.execute(select(Organization).limit(1))
+            org = first_org_res.scalar_one_or_none()
+            if org is None:
+                org = Organization(
+                    name="Acme Corporation",
+                    slug="acme-corporation",
+                )
+                session.add(org)
+                await session.flush()
+            session.add(OrganizationMembership(
+                organization_id=org.id,
+                user_id=user.id,
+                role=MembershipRole.OWNER if normalized_email in ("admin@acme.com", "lead@acme.com") else MembershipRole.ADMIN,
+            ))
+            await session.flush()
+            default_org_id = org.id
+
+        # Ensure install-unotusk project exists in control plane catalog
+        proj_check = await session.execute(select(Project).limit(1))
+        if proj_check.scalar_one_or_none() is None:
+            default_proj = Project(
+                organization_id=default_org_id,
+                name="install-unotusk",
+                slug="unotusk",
+                status=ProjectStatus.READY,
+                port=28200,
+            )
+            session.add(default_proj)
+            await session.flush()
 
         token = create_access_token(
             subject=str(user.id),

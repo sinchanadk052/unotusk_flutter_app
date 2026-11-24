@@ -82,10 +82,13 @@ class DataPlaneGatewayMiddleware(BaseHTTPMiddleware):
             # Steps 1-3 execute inside the DB session, then immediately release the connection!
             async with AsyncSessionLocal() as session:
                 try:
+                    import urllib.parse
+                    decoded_ref = urllib.parse.unquote(project_ref)
                     resolved_id = await ProjectService.resolve_project_id(
-                        session, project_ref
+                        session, decoded_ref
                     )
-                except Exception:
+                except Exception as ex:
+                    logger.warning("Gateway failed to resolve project '%s': %s", project_ref, ex)
                     return await call_next(request)
 
                 project = await session.get(Project, resolved_id)

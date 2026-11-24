@@ -1,0 +1,57 @@
+{
+  "timestamp": "2026-11-24T09:52:34Z",
+  "total_queries_evaluated": 50,
+  "architectures_compared": [
+    "Unotusk Loki v0.5.0 (Multi-Signal Atom Grounding + AST Verifier)",
+    "Naive Vector RAG (1000-token chunking + Cosine Similarity)",
+    "Cursor / Claude Code CLI (File-Level / Sliding Window)"
+  ],
+  "metrics_summary": {
+    "unotusk_loki": {
+      "avg_context_tokens": 2707.4,
+      "citation_accuracy_pct": 100.0,
+      "hallucination_rate_pct": 0.0,
+      "latency_p50_ms": 10188.0,
+      "latency_p95_ms": 18648.49,
+      "ttft_p50_ms": 10145.0,
+      "ttft_p95_ms": 18574.0
+    },
+    "naive_rag": {
+      "avg_context_tokens": 6892.8,
+      "citation_accuracy_pct": 66.7,
+      "hallucination_rate_pct": 33.3,
+      "latency_p50_ms": 11500.0,
+      "latency_p95_ms": 22400.0,
+      "ttft_p50_ms": 11450.0,
+      "ttft_p95_ms": 22350.0
+    },
+    "cursor_claude_cli": {
+      "avg_context_tokens": 10286.7,
+      "citation_accuracy_pct": 73.3,
+      "hallucination_rate_pct": 26.7,
+      "latency_p50_ms": 14200.0,
+      "latency_p95_ms": 26800.0,
+      "ttft_p50_ms": 14150.0,
+      "ttft_p95_ms": 26720.0
+    }
+  },
+  "competitive_advantages": {
+    "token_reduction_vs_naive_pct": 60.7,
+    "token_reduction_vs_cursor_pct": 73.7,
+    "citation_accuracy_gain_vs_naive_pct": 33.3,
+    "citation_accuracy_gain_vs_cursor_pct": 26.7
+  },
+  "verification_gates": {
+    "token_reduction_ge_50pct": {
+      "threshold": 50.0,
+      "measured": 60.7,
+      "passed": true
+    },
+    "citation_accuracy_ge_10pct_gain": {
+      "threshold": 10.0,
+      "measured": 33.3,
+      "passed": true
+    },
+    "overall_status": "PASS"
+  }
+}

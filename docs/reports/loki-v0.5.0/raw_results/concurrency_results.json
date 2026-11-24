@@ -1,0 +1,113 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-24 09:36:31 UTC",
+    "target_url": "http://localhost:28110",
+    "project_id": "benchmarks",
+    "baseline_p95_ms": 18648.49,
+    "all_gates_passed": true,
+    "verdict": "PASS \u2014 All Concurrency Gates Satisfied (\u00a79)"
+  },
+  "gates": {
+    "tier_5_users": {
+      "passing_criteria": "P95 <= 1.5x baseline and Error Rate == 0%",
+      "p95_ms": 20057.26,
+      "passed": true
+    },
+    "tier_10_users": {
+      "passing_criteria": "P95 <= 2.0x baseline and Error Rate == 0%",
+      "p95_ms": 20479.06,
+      "passed": true
+    },
+    "tier_20_users": {
+      "passing_criteria": "Controlled queuing, Error Rate <= 2.0%",
+      "p95_ms": 21235.61,
+      "passed": true
+    }
+  },
+  "tiers": {
+    "tier_5": {
+      "tier_name": "Tier 1 (5 Users)",
+      "concurrent_users": 5,
+      "total_queries": 20,
+      "successful_queries": 20,
+      "failed_queries": 0,
+      "error_rate_pct": 0.0,
+      "duration_sec": 57.68,
+      "throughput_qps": 0.35,
+      "ttft_ms": {
+        "min": 5099.87,
+        "mean": 11603.21,
+        "p50": 10402.13,
+        "p90": 18970.5,
+        "p95": 20000.79,
+        "p99": 20423.08,
+        "max": 20423.08
+      },
+      "latency_ms": {
+        "min": 5129.55,
+        "mean": 11648.76,
+        "p50": 10442.61,
+        "p90": 19031.47,
+        "p95": 20057.26,
+        "p99": 20485.94,
+        "max": 20485.94
+      }
+    },
+    "tier_10": {
+      "tier_name": "Tier 2 (10 Users)",
+      "concurrent_users": 10,
+      "total_queries": 30,
+      "successful_queries": 30,
+      "failed_queries": 0,
+      "error_rate_pct": 0.0,
+      "duration_sec": 45.21,
+      "throughput_qps": 0.66,
+      "ttft_ms": {
+        "min": 4570.22,
+        "mean": 11110.52,
+        "p50": 10120.59,
+        "p90": 18332.18,
+        "p95": 20412.06,
+        "p99": 22240.95,
+        "max": 22240.95
+      },
+      "latency_ms": {
+        "min": 4610.02,
+        "mean": 11157.09,
+        "p50": 10160.68,
+        "p90": 18360.07,
+        "p95": 20479.06,
+        "p99": 22291.36,
+        "max": 22291.36
+      }
+    },
+    "tier_20": {
+      "tier_name": "Tier 3 (20 Users)",
+      "concurrent_users": 20,
+      "total_queries": 40,
+      "successful_queries": 40,
+      "failed_queries": 0,
+      "error_rate_pct": 0.0,
+      "duration_sec": 36.54,
+      "throughput_qps": 1.09,
+      "ttft_ms": {
+        "min": 4735.17,
+        "mean": 11853.99,
+        "p50": 11213.11,
+        "p90": 19479.13,
+        "p95": 21166.54,
+        "p99": 24932.96,
+        "max": 24932.96
+      },
+      "latency_ms": {
+        "min": 4766.19,
+        "mean": 11913.09,
+        "p50": 11288.62,
+        "p90": 19540.88,
+        "p95": 21235.61,
+        "p99": 24991.74,
+        "max": 24991.74
+      }
+    }
+  }
+}

@@ -97,6 +97,13 @@ def clean_database():
     if test_engine is None:
         yield
         return
+    # Strictly protect development and production databases from test truncation
+    url_str = str(TEST_DB_URL).lower()
+    is_safe_test_db = url_str.endswith("_test") or "/unotusk_test" in url_str
+    allow_explicit = os.getenv("ALLOW_DATABASE_TRUNCATE", "").lower() == "true"
+    if not (is_safe_test_db or allow_explicit):
+        yield
+        return
     try:
         async def _truncate():
             async with test_engine.begin() as conn:
