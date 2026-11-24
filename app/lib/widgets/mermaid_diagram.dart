@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -30,6 +31,54 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
   _DiagramViewMode _viewMode = _DiagramViewMode.diagram;
   bool _imageError = false;
   bool _isDownloading = false;
+
+  final TransformationController _minimizedTransController = TransformationController();
+  bool _hasInteracted = false;
+  bool _isDragging = false;
+
+  @override
+  void dispose() {
+    _minimizedTransController.dispose();
+    super.dispose();
+  }
+
+  void _minimizedZoomIn() {
+    final matrix = _minimizedTransController.value.clone();
+    matrix.scaleByDouble(1.25, 1.25, 1.0, 1.0);
+    _minimizedTransController.value = matrix;
+    if (!_hasInteracted) setState(() => _hasInteracted = true);
+  }
+
+  void _minimizedZoomOut() {
+    final matrix = _minimizedTransController.value.clone();
+    matrix.scaleByDouble(0.8, 0.8, 1.0, 1.0);
+    _minimizedTransController.value = matrix;
+    if (!_hasInteracted) setState(() => _hasInteracted = true);
+  }
+
+  void _minimizedReset() {
+    _minimizedTransController.value = Matrix4.identity();
+    if (_hasInteracted) setState(() => _hasInteracted = false);
+  }
+
+  Widget _buildMiniActionButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+    required UnoPalette p,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Icon(icon, size: 12, color: p.textSec),
+        ),
+      ),
+    );
+  }
 
   /// Cleans the raw Mermaid code to fix common syntax issues:
   ///  - Strips leading/trailing whitespace and fences
@@ -766,61 +815,99 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
           width: double.infinity,
           height: boxHeight,
           color: canvasBg,
+          clipBehavior: Clip.antiAlias,
           child: Stack(
             clipBehavior: Clip.antiAlias,
             children: [
-              // Bounded interactive diagram viewer - fits diagram completely across all laptop displays
+              // Bounded Diagram Viewport:
+              // Normal mouse wheel / trackpad scrolling passes directly to the chat page!
+              // Diagram panning occurs ONLY when dragging with mouse key (mouse button pressed)!
+              // Zooming occurs via Ctrl/Cmd + scroll or the floating zoom toolbar.
               Positioned.fill(
-                child: GestureDetector(
-                  onDoubleTap: _openFullscreen,
-                  child: InteractiveViewer(
-                    minScale: 0.2,
-                    maxScale: 6.0,
-                    boundaryMargin: const EdgeInsets.all(300),
-                    clipBehavior: Clip.antiAlias,
-                    child: SizedBox(
-                      width: availableWidth,
-                      height: boxHeight,
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          child: Image.network(
-                            _getMermaidImageUrl(format: 'png', isDark: p.isDark),
-                            fit: BoxFit.contain,
-                            alignment: Alignment.center,
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return Container(
-                                height: boxHeight,
+                child: Listener(
+                  onPointerSignal: (pointerSignal) {
+                    if (pointerSignal is PointerScrollEvent) {
+                      // Only intercept scroll if holding Ctrl or Cmd key
+                      if (HardwareKeyboard.instance.isControlPressed ||
+                          HardwareKeyboard.instance.isMetaPressed) {
+                        final double zoomFactor = pointerSignal.scrollDelta.dy < 0 ? 1.15 : 0.85;
+                        final matrix = _minimizedTransController.value.clone();
+                        matrix.scaleByDouble(zoomFactor, zoomFactor, 1.0, 1.0);
+                        _minimizedTransController.value = matrix;
+                        if (!_hasInteracted) setState(() => _hasInteracted = true);
+                      }
+                      // When Ctrl/Cmd is not held, event bubbles to the parent Scrollable
+                      // so the chat page scrolls without any scroll trapping or displacement!
+                    }
+                  },
+                  child: MouseRegion(
+                    cursor: _isDragging ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
+                    child: GestureDetector(
+                      onDoubleTap: _openFullscreen,
+                      onPanStart: (_) => setState(() => _isDragging = true),
+                      onPanEnd: (_) => setState(() => _isDragging = false),
+                      onPanCancel: () => setState(() => _isDragging = false),
+                      onPanUpdate: (details) {
+                        // Dragging with mouse button (mouse key) pressed pans the diagram
+                        final matrix = _minimizedTransController.value.clone();
+                        matrix.translateByDouble(details.delta.dx, details.delta.dy, 0.0, 1.0);
+                        _minimizedTransController.value = matrix;
+                        if (!_hasInteracted) setState(() => _hasInteracted = true);
+                      },
+                      child: SizedBox(
+                        width: availableWidth,
+                        height: boxHeight,
+                        child: AnimatedBuilder(
+                          animation: _minimizedTransController,
+                          builder: (context, child) {
+                            return Transform(
+                              transform: _minimizedTransController.value,
+                              alignment: Alignment.center,
+                              child: child,
+                            );
+                          },
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              child: Image.network(
+                                _getMermaidImageUrl(format: 'png', isDark: p.isDark),
+                                fit: BoxFit.contain,
                                 alignment: Alignment.center,
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: p.accent,
-                                      ),
+                                loadingBuilder: (context, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return Container(
+                                    height: boxHeight,
+                                    alignment: Alignment.center,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: p.accent,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        Text(
+                                          'Rendering Mermaid diagram...',
+                                          style: UnoTypography.mono(color: p.textSec, fontSize: 11),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      'Rendering Mermaid diagram...',
-                                      style: UnoTypography.mono(color: p.textSec, fontSize: 11),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                            errorBuilder: (context, error, stackTrace) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (mounted && !_imageError) {
-                                  setState(() => _imageError = true);
-                                }
-                              });
-                              return const SizedBox.shrink();
-                            },
+                                  );
+                                },
+                                errorBuilder: (context, error, stackTrace) {
+                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                    if (mounted && !_imageError) {
+                                      setState(() => _imageError = true);
+                                    }
+                                  });
+                                  return const SizedBox.shrink();
+                                },
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -829,39 +916,102 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
                 ),
               ),
 
-              // Quick shortcut pill to maximize into full screen (or double-click)
+              // Bottom floating toolbar with Zoom controls, Reset button, and Fullscreen button
               Positioned(
                 bottom: 8,
                 right: 8,
-                child: Tooltip(
-                  message: 'Expand to Fullscreen (or double-click diagram)',
-                  child: InkWell(
-                    onTap: _openFullscreen,
-                    borderRadius: BorderRadius.circular(4),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: (p.isDark ? const Color(0xFF1D1B18) : Colors.white).withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: p.div, width: 0.6),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 4,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: (p.isDark ? const Color(0xFF1D1B18) : Colors.white).withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: p.div, width: 0.7),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.10),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(LucideIcons.maximize2, size: 10, color: p.textSec),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Fullscreen',
-                            style: UnoTypography.mono(color: p.textSec, fontSize: 9.5),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Zoom In
+                      _buildMiniActionButton(
+                        icon: LucideIcons.zoomIn,
+                        tooltip: 'Zoom in (or Ctrl + scroll)',
+                        onTap: _minimizedZoomIn,
+                        p: p,
+                      ),
+                      const SizedBox(width: 2),
+                      // Zoom Out
+                      _buildMiniActionButton(
+                        icon: LucideIcons.zoomOut,
+                        tooltip: 'Zoom out (or Ctrl + scroll)',
+                        onTap: _minimizedZoomOut,
+                        p: p,
+                      ),
+                      // Reset to Default Fit
+                      if (_hasInteracted) ...[
+                        const SizedBox(width: 2),
+                        _buildMiniActionButton(
+                          icon: LucideIcons.rotateCcw,
+                          tooltip: 'Reset view',
+                          onTap: _minimizedReset,
+                          p: p,
+                        ),
+                      ],
+                      Container(
+                        height: 12,
+                        width: 1,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        color: p.div,
+                      ),
+                      // Fullscreen
+                      Tooltip(
+                        message: 'Expand to Fullscreen (double-click diagram)',
+                        child: InkWell(
+                          onTap: _openFullscreen,
+                          borderRadius: BorderRadius.circular(4),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(LucideIcons.maximize2, size: 11, color: p.textSec),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Fullscreen',
+                                  style: UnoTypography.mono(color: p.textSec, fontSize: 10),
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Bottom-left subtle interaction hint
+              Positioned(
+                bottom: 8,
+                left: 10,
+                child: IgnorePointer(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                    decoration: BoxDecoration(
+                      color: (p.isDark ? const Color(0xFF131311) : Colors.white).withValues(alpha: 0.8),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: p.div.withValues(alpha: 0.5), width: 0.5),
+                    ),
+                    child: Text(
+                      'Hold mouse button to pan • Double-click for full view',
+                      style: UnoTypography.mono(
+                        color: p.textSec.withValues(alpha: 0.75),
+                        fontSize: 9.0,
                       ),
                     ),
                   ),
