@@ -44,6 +44,20 @@ class GraphEdge(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class CircularHotspot(BaseModel):
+    component_id: str
+    size: int
+    severity_score: float
+    severity_level: str  # "LOW", "MEDIUM", "HIGH", "CRITICAL"
+    cycle_path: list[str] = Field(default_factory=list)
+    cycle_labels: list[str] = Field(default_factory=list)
+    participating_files: list[str] = Field(default_factory=list)
+    node_ids: list[str] = Field(default_factory=list)
+    edge_ids: list[str] = Field(default_factory=list)
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class GraphResponse(BaseModel):
     nodes: list[GraphNode] = Field(default_factory=list)
     edges: list[GraphEdge] = Field(default_factory=list)
@@ -51,6 +65,7 @@ class GraphResponse(BaseModel):
     total_nodes: int = 0
     total_edges: int = 0
     circular_dependencies: list[list[str]] = Field(default_factory=list)
+    circular_hotspots: list[CircularHotspot] = Field(default_factory=list)
     hotspots: list[dict[str, Any]] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)

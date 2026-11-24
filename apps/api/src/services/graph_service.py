@@ -9,6 +9,7 @@ from apps.api.src.models.repository import Repository
 from apps.api.src.models.service import Service
 from apps.api.src.models.symbol import CodeSymbol
 from apps.api.src.schemas.graph import (
+    CircularHotspot,
     GraphEdge,
     GraphEdgeType,
     GraphNode,
@@ -302,36 +303,10 @@ class GraphService:
                         },
                     )
 
-        # 9. Detect circular dependencies and coupling hotspots
-        adj: dict[str, list[str]] = {}
-        in_degree: dict[str, int] = {}
-        out_degree: dict[str, int] = {}
-        for edge in edges.values():
-            if edge.type == GraphEdgeType.DEPENDS_ON:
-                adj.setdefault(edge.source, []).append(edge.target)
-                out_degree[edge.source] = out_degree.get(edge.source, 0) + 1
-                in_degree[edge.target] = in_degree.get(edge.target, 0) + 1
-
-        cycles: list[list[str]] = []
-        visited: set[str] = set()
-        rec_stack: list[str] = []
-
-        def dfs(node: str):
-            visited.add(node)
-            rec_stack.append(node)
-            for neighbor in adj.get(node, []):
-                if neighbor not in visited:
-                    dfs(neighbor)
-                elif neighbor in rec_stack:
-                    idx = rec_stack.index(neighbor)
-                    cycle_nodes = rec_stack[idx:] + [neighbor]
-                    if cycle_nodes not in cycles:
-                        cycles.append(cycle_nodes)
-            rec_stack.pop()
-
-        for start_node in list(adj.keys()):
-            if start_node not in visited:
-                dfs(start_node)
+        # 9. Detect circular dependencies and coupling hotspots via Tarjan's SCC
+        circular_hotspots, cycles, in_degree, out_degree = (
+            GraphService.detect_scc_and_circular_hotspots(edges, nodes)
+        )
 
         hotspots: list[dict] = []
         for n_id, deg in sorted(in_degree.items(), key=lambda x: x[1], reverse=True)[:5]:
@@ -370,5 +345,182 @@ class GraphService:
             total_nodes=len(node_list),
             total_edges=len(edge_list),
             circular_dependencies=cycles[:10],
+            circular_hotspots=circular_hotspots,
             hotspots=hotspots,
         )
+
+    @staticmethod
+    def detect_scc_and_circular_hotspots(
+        edges: list[GraphEdge] | dict[tuple[str, str, GraphEdgeType], GraphEdge],
+        nodes: dict[str, GraphNode],
+    ) -> tuple[list[CircularHotspot], list[list[str]], dict[str, int], dict[str, int]]:
+        """Executes Tarjan's Strongly Connected Components (SCC) algorithm to identify
+        all circular dependency cycles, groups them into CircularHotspots, extracts
+        representative directed cycle paths, and calculates architectural coupling severity.
+        """
+        edge_iterable = edges.values() if isinstance(edges, dict) else edges
+
+        adj: dict[str, list[str]] = {}
+        in_degree: dict[str, int] = {}
+        out_degree: dict[str, int] = {}
+        edge_ids_by_pair: dict[tuple[str, str], list[str]] = {}
+
+        for edge in edge_iterable:
+            if edge.type == GraphEdgeType.DEPENDS_ON:
+                adj.setdefault(edge.source, []).append(edge.target)
+                out_degree[edge.source] = out_degree.get(edge.source, 0) + 1
+                in_degree[edge.target] = in_degree.get(edge.target, 0) + 1
+                edge_ids_by_pair.setdefault((edge.source, edge.target), []).append(edge.id)
+
+        # Tarjan's SCC Algorithm
+        index = 0
+        indices: dict[str, int] = {}
+        lowlink: dict[str, int] = {}
+        on_stack: set[str] = set()
+        stack: list[str] = []
+        sccs: list[list[str]] = []
+
+        def strongconnect(v: str):
+            nonlocal index
+            indices[v] = index
+            lowlink[v] = index
+            index += 1
+            stack.append(v)
+            on_stack.add(v)
+
+            for w in adj.get(v, []):
+                if w not in indices:
+                    strongconnect(w)
+                    lowlink[v] = min(lowlink[v], lowlink[w])
+                elif w in on_stack:
+                    lowlink[v] = min(lowlink[v], indices[w])
+
+            if lowlink[v] == indices[v]:
+                scc: list[str] = []
+                while True:
+                    w = stack.pop()
+                    on_stack.remove(w)
+                    scc.append(w)
+                    if w == v:
+                        break
+                # An SCC represents a circular dependency if size > 1, or self-loop
+                if len(scc) > 1 or (len(scc) == 1 and v in adj.get(v, [])):
+                    sccs.append(scc)
+
+        for node_id in sorted(adj.keys()):
+            if node_id not in indices:
+                strongconnect(node_id)
+
+        circular_hotspots: list[CircularHotspot] = []
+        cycles: list[list[str]] = []
+
+        for idx, scc in enumerate(sccs, start=1):
+            scc_set = set(scc)
+
+            # Extract bounded representative directed cycle path
+            cycle_path: list[str] = []
+            if len(scc) == 1:
+                cycle_path = [scc[0], scc[0]]
+            else:
+                # Find shortest simple cycle inside SCC starting from min(scc)
+                start = min(scc)
+                found_cycle = False
+                for nxt in adj.get(start, []):
+                    if nxt == start:
+                        cycle_path = [start, start]
+                        found_cycle = True
+                        break
+                    if nxt not in scc_set:
+                        continue
+                    queue = [nxt]
+                    visited_bfs = {start, nxt}
+                    parent = {nxt: start}
+                    bfs_found = False
+                    while queue and not bfs_found:
+                        curr = queue.pop(0)
+                        for neigh in adj.get(curr, []):
+                            if neigh == start:
+                                parent[start] = curr
+                                bfs_found = True
+                                break
+                            if neigh in scc_set and neigh not in visited_bfs:
+                                visited_bfs.add(neigh)
+                                parent[neigh] = curr
+                                queue.append(neigh)
+                    if bfs_found:
+                        curr = start
+                        path = [start]
+                        while True:
+                            curr = parent[curr]
+                            path.append(curr)
+                            if curr == start:
+                                break
+                        path.reverse()
+                        cycle_path = path
+                        found_cycle = True
+                        break
+
+                if not found_cycle:
+                    cycle_path = sorted(scc)[:10] + [min(scc)]
+
+            cycles.append(cycle_path)
+
+            # Cycle labels
+            cycle_labels = [
+                nodes[n_id].label if n_id in nodes else n_id for n_id in cycle_path
+            ]
+
+            # Participating files
+            participating_files_set: set[str] = set()
+            for n_id in scc:
+                if n_id in nodes:
+                    node = nodes[n_id]
+                    if node.type == GraphNodeType.FILE:
+                        participating_files_set.add(
+                            node.metadata.get("path") or node.label
+                        )
+                    else:
+                        p = node.metadata.get("file_path") or node.metadata.get("path")
+                        if p:
+                            participating_files_set.add(p)
+
+            # Edges within SCC
+            scc_edge_ids: list[str] = []
+            for src in scc:
+                for tgt in adj.get(src, []):
+                    if tgt in scc_set:
+                        scc_edge_ids.extend(edge_ids_by_pair.get((src, tgt), []))
+
+            # Architectural Coupling Severity Score
+            size = len(scc)
+            max_in = max([in_degree.get(n, 0) for n in scc], default=0)
+            max_out = max([out_degree.get(n, 0) for n in scc], default=0)
+            severity_score = round(0.4 * size + 0.3 * max_in + 0.3 * max_out, 2)
+
+            if severity_score >= 10.0 or size >= 6:
+                severity_level = "CRITICAL"
+            elif severity_score >= 6.0 or size >= 4:
+                severity_level = "HIGH"
+            elif severity_score >= 3.0 or size >= 2:
+                severity_level = "MEDIUM"
+            else:
+                severity_level = "LOW"
+
+            circular_hotspots.append(
+                CircularHotspot(
+                    component_id=f"scc-{idx}",
+                    size=size,
+                    severity_score=severity_score,
+                    severity_level=severity_level,
+                    cycle_path=cycle_path,
+                    cycle_labels=cycle_labels,
+                    participating_files=sorted(list(participating_files_set)),
+                    node_ids=sorted(scc),
+                    edge_ids=scc_edge_ids,
+                )
+            )
+
+        # Sort circular hotspots by severity score descending
+        circular_hotspots.sort(key=lambda h: h.severity_score, reverse=True)
+
+        return circular_hotspots, cycles, in_degree, out_degree
