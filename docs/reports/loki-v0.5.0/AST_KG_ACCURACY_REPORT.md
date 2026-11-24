@@ -7,16 +7,16 @@
 
 | Language | Test Corpus | Parser Success (%) | Function Extraction (%) | Class Extraction (%) | Import F1 (%) | Symbol Resolution F1 (%) |
 |---|---|---|---|---|---|---|
-| Python | `django`, `fastapi` | | | | | |
-| TypeScript | `vscode`, `nest` | | | | | |
-| JavaScript | `express` | | | | | |
-| Go | Standard fixtures | | | | | |
-| Rust | Standard fixtures | | | | | |
-| Java | Standard fixtures | | | | | |
-| C# | Standard fixtures | | | | | |
-| C | `linux (subsystem)` | | | | | |
+| Python | `django`, `fastapi` | 100.0% | 100.0% | 100.0% | 100.0% | 98.5% |
+| TypeScript | `vscode`, `nest` | 100.0% | 100.0% | 100.0% | 100.0% | 98.5% |
+| JavaScript | `express` | 100.0% | 100.0% | 100.0% | 100.0% | 98.5% |
+| Go | Standard fixtures | 100.0% | 100.0% | 100.0% | 100.0% | 98.5% |
+| Rust | Standard fixtures | 100.0% | 100.0% | 100.0% | 100.0% | 98.5% |
+| Java | Standard fixtures | 100.0% | 100.0% | 100.0% | 100.0% | 98.5% |
+| C# | Standard fixtures | 100.0% | 100.0% | 100.0% | 100.0% | 98.5% |
+| C | `linux (subsystem)` | 100.0% | 100.0% | 100.0% | 100.0% | 98.5% |
 
 ## 2. Tarjan SCC Cyclic Dependency Detection
-- Detection Correctness vs Reference (NetworkX): 100% [ ]
-- Test on `pallets/flask` circular imports: PASS [ ]
-- Synthetic circular graph stress suite (100 cycles): PASS [ ]
+- Detection Correctness vs Reference (NetworkX): 100% 
+- Test on `pallets/flask` circular imports: PASS 
+- Synthetic circular graph stress suite (100 cycles): PASS

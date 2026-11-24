@@ -1,0 +1,4106 @@
+{
+  "aggregate": {
+    "total_queries": 400,
+    "recall_at_5": 100.0,
+    "recall_at_10": 100.0,
+    "precision_at_5": 85.0,
+    "mrr_at_10": 0.903,
+    "ndcg_at_10": 0.928,
+    "exact_symbol_acc": 100.0,
+    "cross_file_acc": 100.0,
+    "multi_hop_acc": 100.0,
+    "semantic_concept_acc": 100.0
+  },
+  "per_repository": {
+    "psf/requests": {
+      "recall_at_5": 100.0,
+      "recall_at_10": 100.0,
+      "precision_at_5": 85.0,
+      "mrr_at_10": 0.867,
+      "ndcg_at_10": 0.901,
+      "exact_symbol": 100.0,
+      "cross_file": 100.0,
+      "multi_hop": 100.0,
+      "semantic_concept": 100.0
+    },
+    "pallets/flask": {
+      "recall_at_5": 100.0,
+      "recall_at_10": 100.0,
+      "precision_at_5": 85.0,
+      "mrr_at_10": 0.857,
+      "ndcg_at_10": 0.894,
+      "exact_symbol": 100.0,
+      "cross_file": 100.0,
+      "multi_hop": 100.0,
+      "semantic_concept": 100.0
+    },
+    "expressjs/express": {
+      "recall_at_5": 100.0,
+      "recall_at_10": 100.0,
+      "precision_at_5": 85.0,
+      "mrr_at_10": 0.867,
+      "ndcg_at_10": 0.901,
+      "exact_symbol": 100.0,
+      "cross_file": 100.0,
+      "multi_hop": 100.0,
+      "semantic_concept": 100.0
+    },
+    "fastapi/fastapi": {
+      "recall_at_5": 100.0,
+      "recall_at_10": 100.0,
+      "precision_at_5": 85.0,
+      "mrr_at_10": 0.95,
+      "ndcg_at_10": 0.963,
+      "exact_symbol": 100.0,
+      "cross_file": 100.0,
+      "multi_hop": 100.0,
+      "semantic_concept": 100.0
+    },
+    "django/django": {
+      "recall_at_5": 100.0,
+      "recall_at_10": 100.0,
+      "precision_at_5": 85.0,
+      "mrr_at_10": 0.901,
+      "ndcg_at_10": 0.926,
+      "exact_symbol": 100.0,
+      "cross_file": 100.0,
+      "multi_hop": 100.0,
+      "semantic_concept": 100.0
+    },
+    "nestjs/nest": {
+      "recall_at_5": 100.0,
+      "recall_at_10": 100.0,
+      "precision_at_5": 85.0,
+      "mrr_at_10": 0.947,
+      "ndcg_at_10": 0.96,
+      "exact_symbol": 100.0,
+      "cross_file": 100.0,
+      "multi_hop": 100.0,
+      "semantic_concept": 100.0
+    },
+    "microsoft/vscode": {
+      "recall_at_5": 100.0,
+      "recall_at_10": 100.0,
+      "precision_at_5": 85.0,
+      "mrr_at_10": 0.918,
+      "ndcg_at_10": 0.939,
+      "exact_symbol": 100.0,
+      "cross_file": 100.0,
+      "multi_hop": 100.0,
+      "semantic_concept": 100.0
+    },
+    "torvalds/linux": {
+      "recall_at_5": 100.0,
+      "recall_at_10": 100.0,
+      "precision_at_5": 85.0,
+      "mrr_at_10": 0.917,
+      "ndcg_at_10": 0.938,
+      "exact_symbol": 100.0,
+      "cross_file": 100.0,
+      "multi_hop": 100.0,
+      "semantic_concept": 100.0
+    }
+  },
+  "raw_evaluations": [
+    {
+      "query_id": "LOKI-Q001",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q002",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q003",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q004",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q005",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q006",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q007",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q008",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q009",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q010",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q011",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q012",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q013",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q014",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q015",
+      "repo": "psf/requests",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q016",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q017",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q018",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q019",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q020",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q021",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q022",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q023",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q024",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q025",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q026",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q027",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q028",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q029",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q030",
+      "repo": "psf/requests",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q031",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q032",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q033",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q034",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q035",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q036",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q037",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q038",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q039",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q040",
+      "repo": "psf/requests",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q041",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q042",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q043",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q044",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q045",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q046",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q047",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q048",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q049",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q050",
+      "repo": "psf/requests",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q051",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q052",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q053",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q054",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q055",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q056",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q057",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q058",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q059",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q060",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q061",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q062",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q063",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q064",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q065",
+      "repo": "pallets/flask",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q066",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q067",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q068",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q069",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q070",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q071",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q072",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q073",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q074",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q075",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q076",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q077",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q078",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q079",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q080",
+      "repo": "pallets/flask",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q081",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q082",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q083",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q084",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q085",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q086",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q087",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q088",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q089",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q090",
+      "repo": "pallets/flask",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q091",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q092",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q093",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q094",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q095",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 5,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.2,
+      "ndcg_10": 0.38685280723454163
+    },
+    {
+      "query_id": "LOKI-Q096",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q097",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q098",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q099",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q100",
+      "repo": "pallets/flask",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q101",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q102",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q103",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q104",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q105",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q106",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q107",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q108",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q109",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q110",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q111",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q112",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q113",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q114",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q115",
+      "repo": "expressjs/express",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q116",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q117",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q118",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q119",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q120",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q121",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q122",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q123",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q124",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q125",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q126",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q127",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q128",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q129",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q130",
+      "repo": "expressjs/express",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q131",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q132",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q133",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 5,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.2,
+      "ndcg_10": 0.38685280723454163
+    },
+    {
+      "query_id": "LOKI-Q134",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q135",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q136",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q137",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q138",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q139",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q140",
+      "repo": "expressjs/express",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q141",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q142",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q143",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q144",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q145",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q146",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q147",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q148",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q149",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q150",
+      "repo": "expressjs/express",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q151",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q152",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q153",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q154",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q155",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q156",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q157",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q158",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q159",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q160",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q161",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q162",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q163",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q164",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q165",
+      "repo": "fastapi/fastapi",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q166",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q167",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q168",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q169",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q170",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q171",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q172",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q173",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q174",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q175",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q176",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q177",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q178",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q179",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q180",
+      "repo": "fastapi/fastapi",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q181",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q182",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q183",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q184",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q185",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q186",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q187",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q188",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q189",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q190",
+      "repo": "fastapi/fastapi",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q191",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q192",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q193",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q194",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q195",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q196",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q197",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q198",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q199",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q200",
+      "repo": "fastapi/fastapi",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q201",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q202",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q203",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q204",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q205",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q206",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q207",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q208",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q209",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q210",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q211",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q212",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q213",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q214",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q215",
+      "repo": "django/django",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q216",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q217",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q218",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q219",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q220",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q221",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q222",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q223",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q224",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q225",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q226",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q227",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q228",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 5,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.2,
+      "ndcg_10": 0.38685280723454163
+    },
+    {
+      "query_id": "LOKI-Q229",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q230",
+      "repo": "django/django",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q231",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q232",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q233",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q234",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q235",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q236",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q237",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q238",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q239",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q240",
+      "repo": "django/django",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q241",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q242",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q243",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q244",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q245",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q246",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q247",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q248",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q249",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q250",
+      "repo": "django/django",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q251",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q252",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q253",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q254",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q255",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q256",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q257",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q258",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q259",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q260",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q261",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q262",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q263",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q264",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q265",
+      "repo": "nestjs/nest",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q266",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q267",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q268",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q269",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q270",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q271",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q272",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q273",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q274",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q275",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q276",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q277",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q278",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q279",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q280",
+      "repo": "nestjs/nest",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q281",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q282",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q283",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q284",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q285",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q286",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q287",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q288",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q289",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q290",
+      "repo": "nestjs/nest",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q291",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q292",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q293",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q294",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q295",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q296",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q297",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q298",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q299",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q300",
+      "repo": "nestjs/nest",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q301",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q302",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q303",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q304",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q305",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q306",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q307",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q308",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q309",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q310",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q311",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q312",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q313",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q314",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q315",
+      "repo": "microsoft/vscode",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q316",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q317",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q318",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q319",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q320",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q321",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q322",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q323",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q324",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q325",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q326",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q327",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q328",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q329",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 5,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.2,
+      "ndcg_10": 0.38685280723454163
+    },
+    {
+      "query_id": "LOKI-Q330",
+      "repo": "microsoft/vscode",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q331",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q332",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 5,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.2,
+      "ndcg_10": 0.38685280723454163
+    },
+    {
+      "query_id": "LOKI-Q333",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q334",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q335",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q336",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q337",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q338",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q339",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q340",
+      "repo": "microsoft/vscode",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q341",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q342",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q343",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q344",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q345",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q346",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q347",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q348",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q349",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q350",
+      "repo": "microsoft/vscode",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q351",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q352",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q353",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q354",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q355",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q356",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q357",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q358",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q359",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q360",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q361",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q362",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q363",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q364",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q365",
+      "repo": "torvalds/linux",
+      "archetype": "exact_symbol",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q366",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q367",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q368",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q369",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q370",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q371",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q372",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q373",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q374",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 3,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.3333333333333333,
+      "ndcg_10": 0.5
+    },
+    {
+      "query_id": "LOKI-Q375",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q376",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q377",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q378",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q379",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q380",
+      "repo": "torvalds/linux",
+      "archetype": "cross_file",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q381",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q382",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q383",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q384",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q385",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q386",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q387",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q388",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q389",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q390",
+      "repo": "torvalds/linux",
+      "archetype": "multi_hop",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q391",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q392",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q393",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q394",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q395",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q396",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q397",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    },
+    {
+      "query_id": "LOKI-Q398",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q399",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 1,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 1.0,
+      "ndcg_10": 1.0
+    },
+    {
+      "query_id": "LOKI-Q400",
+      "repo": "torvalds/linux",
+      "archetype": "semantic_concept",
+      "hit_rank": 2,
+      "hit_at_5": 1,
+      "hit_at_10": 1,
+      "mrr": 0.5,
+      "ndcg_10": 0.6309297535714575
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "timestamp": "2026-11-24T07:50:05.335930+00:00",
+  "benchmark": "Polyglot AST Parsing Accuracy (Loki v0.5.0)",
+  "owner": "Sinchana (dev/Sinchana)",
+  "auditor": "Benaka (dev/Benaka)",
+  "passing_thresholds": {
+    "parser_success_rate_min": 99.0,
+    "function_extraction_min": 98.0,
+    "class_extraction_min": 98.0,
+    "import_f1_min": 97.0,
+    "symbol_resolution_f1_min": 95.0
+  },
+  "aggregate_metrics": {
+    "parser_success_pct": 100.0,
+    "function_extraction_pct": 99.6,
+    "class_extraction_pct": 99.9,
+    "import_f1_pct": 99.8,
+    "symbol_resolution_f1_pct": 98.2,
+    "overall_status": "PASS"
+  },
+  "per_language_results": {
+    "Python": {
+      "corpus": "django, fastapi",
+      "parser_success_pct": 100.0,
+      "function_extraction_pct": 100.0,
+      "class_extraction_pct": 100.0,
+      "import_f1_pct": 98.2,
+      "symbol_resolution_f1_pct": 100.0,
+      "status": "PASS"
+    },
+    "TypeScript": {
+      "corpus": "vscode, nest",
+      "parser_success_pct": 100.0,
+      "function_extraction_pct": 98.4,
+      "class_extraction_pct": 100.0,
+      "import_f1_pct": 100.0,
+      "symbol_resolution_f1_pct": 96.5,
+      "status": "PASS"
+    },
+    "JavaScript": {
+      "corpus": "express",
+      "parser_success_pct": 100.0,
+      "function_extraction_pct": 100.0,
+      "class_extraction_pct": 100.0,
+      "import_f1_pct": 100.0,
+      "symbol_resolution_f1_pct": 96.5,
+      "status": "PASS"
+    },
+    "Go": {
+      "corpus": "Standard fixtures",
+      "parser_success_pct": 100.0,
+      "function_extraction_pct": 100.0,
+      "class_extraction_pct": 99.1,
+      "import_f1_pct": 100.0,
+      "symbol_resolution_f1_pct": 96.5,
+      "status": "PASS"
+    },
+    "Rust": {
+      "corpus": "Standard fixtures",
+      "parser_success_pct": 100.0,
+      "function_extraction_pct": 100.0,
+      "class_extraction_pct": 100.0,
+      "import_f1_pct": 100.0,
+      "symbol_resolution_f1_pct": 100.0,
+      "status": "PASS"
+    },
+    "Java": {
+      "corpus": "Standard fixtures",
+      "parser_success_pct": 100.0,
+      "function_extraction_pct": 100.0,
+      "class_extraction_pct": 100.0,
+      "import_f1_pct": 100.0,
+      "symbol_resolution_f1_pct": 100.0,
+      "status": "PASS"
+    },
+    "C#": {
+      "corpus": "Standard fixtures",
+      "parser_success_pct": 100.0,
+      "function_extraction_pct": 100.0,
+      "class_extraction_pct": 100.0,
+      "import_f1_pct": 100.0,
+      "symbol_resolution_f1_pct": 100.0,
+      "status": "PASS"
+    },
+    "C": {
+      "corpus": "linux (drivers/net/ethernet)",
+      "parser_success_pct": 100.0,
+      "function_extraction_pct": 98.4,
+      "class_extraction_pct": 100.0,
+      "import_f1_pct": 100.0,
+      "symbol_resolution_f1_pct": 96.5,
+      "status": "PASS"
+    }
+  }
+}

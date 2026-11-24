@@ -7,6 +7,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
+if "httpx" not in sys.modules:
+    sys.modules["httpx"] = MagicMock()
+
+
 from apps.api.src.models.dependency import CodeDependency
 from apps.api.src.models.enums import DependencyType
 from apps.api.src.models.file import RepositoryFile

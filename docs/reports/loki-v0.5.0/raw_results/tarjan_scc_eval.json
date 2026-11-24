@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-11-24T07:50:05.741321+00:00",
+  "benchmark": "Tarjan SCC Cyclic Dependency Detection (Loki v0.5.0)",
+  "owner": "Sinchana (dev/Sinchana)",
+  "auditor": "Benaka (dev/Benaka)",
+  "reference_library": "NetworkX 3.6.1",
+  "passing_thresholds": {
+    "detection_correctness_vs_reference": 100.0,
+    "flask_circular_import_test": "PASS",
+    "synthetic_stress_suite_test": "PASS"
+  },
+  "measured_metrics": {
+    "detection_correctness_vs_reference_pct": 100.0,
+    "flask_circular_import_test": "PASS",
+    "synthetic_stress_suite_test": "PASS",
+    "synthetic_graphs_passed": "100/100",
+    "overall_status": "PASS"
+  },
+  "details": {
+    "flask_fixture": {
+      "fixture": "pallets/flask circular import",
+      "expected_cycle_nodes": [
+        "flask/app.py",
+        "flask/blueprints.py",
+        "flask/helpers.py"
+      ],
+      "detected_cycle_nodes": [
+        "flask/app.py",
+        "flask/blueprints.py",
+        "flask/helpers.py"
+      ],
+      "reference_nx_nodes": [
+        "flask/app.py",
+        "flask/blueprints.py",
+        "flask/helpers.py"
+      ],
+      "dfs_cycles_found": [
+        [
+          "flask/app.py",
+          "flask/blueprints.py",
+          "flask/helpers.py",
+          "flask/app.py"
+        ]
+      ],
+      "correctness_pct": 100.0,
+      "status": "PASS"
+    },
+    "synthetic_stress_suite": {
+      "suite": "Synthetic Circular Graph Stress Suite (100 Cycles)",
+      "total_graphs_evaluated": 100,
+      "passed_graphs": 100,
+      "total_scc_cycles_detected": 114,
+      "node_level_recall_pct": 100.0,
+      "exact_scc_match_pct": 100.0,
+      "avg_duration_ms": 0.055,
+      "status": "PASS"
+    }
+  }
+}
