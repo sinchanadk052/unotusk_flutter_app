@@ -351,9 +351,39 @@ class _UnoCodeBlock extends StatefulWidget {
 
 class _UnoCodeBlockState extends State<_UnoCodeBlock> {
   bool _copied = false;
+  bool _copyHovered = false;
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  /// Normalizes and cleans the code string:
+  /// - Expands tabs (\t) to 4 spaces for bulletproof indentation
+  /// - Normalizes line breaks (\r\n -> \n)
+  /// - Trims leading and trailing empty blank lines
+  String get _formattedCode {
+    var raw = widget.node.code;
+    raw = raw.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    raw = raw.replaceAll('\t', '    ');
+    final lines = raw.split('\n');
+    int start = 0;
+    while (start < lines.length && lines[start].trim().isEmpty) {
+      start++;
+    }
+    int end = lines.length;
+    while (end > start && lines[end - 1].trim().isEmpty) {
+      end--;
+    }
+    if (start >= end) return '';
+    return lines.sublist(start, end).join('\n');
+  }
 
   void _copyCode() {
-    Clipboard.setData(ClipboardData(text: widget.node.code));
+    final codeToCopy = _formattedCode.isNotEmpty ? _formattedCode : widget.node.code;
+    Clipboard.setData(ClipboardData(text: codeToCopy));
     setState(() => _copied = true);
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _copied = false);
@@ -363,43 +393,66 @@ class _UnoCodeBlockState extends State<_UnoCodeBlock> {
   @override
   Widget build(BuildContext context) {
     final p = widget.palette;
-    final displayLang = widget.node.language.toUpperCase();
-    final hasFilename = widget.node.filename != null && widget.node.filename!.isNotEmpty;
+    final isDark = p.isDark;
+    final rawLang = widget.node.language.trim();
+    final displayLang = rawLang.isNotEmpty ? rawLang.toUpperCase() : 'CODE';
+    final hasFilename = widget.node.filename != null && widget.node.filename!.trim().isNotEmpty;
+    final code = _formattedCode.isNotEmpty ? _formattedCode : widget.node.code;
+    final lines = code.split('\n');
+    final lineCount = lines.length;
+    final showLineNumbers = lineCount > 1;
 
-    final codeBg = const Color(0xFF0E1526);
-    final codeHeaderBg = const Color(0xFF151E33);
-    final codeBorder = const Color(0xFF242D42);
+    // Harmonious palette adaptation for dark and light modes
+    final codeBg = isDark ? const Color(0xFF141412) : const Color(0xFFF9F7F2);
+    final headerBg = isDark ? const Color(0xFF1E1E1B) : const Color(0xFFEDE8DE);
+    final borderCol = isDark ? const Color(0xFF2C2B27) : const Color(0xFFDCD6C8);
+    final gutterDivider = isDark ? const Color(0xFF252420) : const Color(0xFFE5DFD2);
+    final gutterText = isDark ? const Color(0xFF6B6961) : const Color(0xFFA09B8F);
+    final copyBtnHover = isDark ? const Color(0xFF2B2A26) : const Color(0xFFDFD9CD);
+    final copyBtnText = isDark ? const Color(0xFFB5B2A7) : const Color(0xFF5A5852);
+    final badgeBg = isDark ? const Color(0xFF262521) : const Color(0xFFE2DCD0);
+    final badgeText = isDark ? const Color(0xFFC7C3B7) : const Color(0xFF4C4A44);
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
+      margin: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
         color: codeBg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: codeBorder, width: 1),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: borderCol, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── Header Top Bar ──
+          // ── Header Top Bar (ChatGPT / Claude Aesthetic) ──
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
-              color: codeHeaderBg,
-              border: Border(bottom: BorderSide(color: codeBorder, width: 0.8)),
+              color: headerBg,
+              border: Border(bottom: BorderSide(color: borderCol, width: 0.8)),
             ),
             child: Row(
               children: [
                 if (hasFilename) ...[
-                  const Icon(LucideIcons.fileCode,
-                      size: 14, color: Color(0xFFE9DFD0)),
+                  Icon(
+                    LucideIcons.fileCode,
+                    size: 14,
+                    color: isDark ? const Color(0xFFE2DED6) : const Color(0xFF4A4843),
+                  ),
                   const SizedBox(width: 8),
                   InkWell(
                     onTap: () => widget.onFileTap?.call(widget.node.filename!),
                     child: Text(
                       widget.node.filename!,
                       style: UnoTypography.mono(
-                        color: const Color(0xFFF4F1EC),
+                        color: isDark ? const Color(0xFFFAF8F5) : const Color(0xFF1E1E1C),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -407,51 +460,69 @@ class _UnoCodeBlockState extends State<_UnoCodeBlock> {
                   ),
                   const SizedBox(width: 10),
                 ],
-                if (displayLang.isNotEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1D263A),
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: codeBorder, width: 0.6),
-                    ),
-                    child: Text(
-                      displayLang,
-                      style: UnoTypography.mono(
-                        color: const Color(0xFFC8BCA9),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.5,
-                      ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: borderCol, width: 0.6),
+                  ),
+                  child: Text(
+                    displayLang,
+                    style: UnoTypography.mono(
+                      color: badgeText,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
                     ),
                   ),
+                ),
                 const Spacer(),
-                InkWell(
-                  onTap: _copyCode,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _copied ? LucideIcons.check : LucideIcons.copy,
-                          size: 13,
-                          color: _copied
-                              ? const Color(0xFFE9DFD0)
-                              : const Color(0xFFA5A5AE),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          _copied ? 'Copied!' : 'Copy code',
-                          style: UnoTypography.mono(
+                // ── Top-Right Copy Button with Instant Visual Feedback ──
+                MouseRegion(
+                  onEnter: (_) => setState(() => _copyHovered = true),
+                  onExit: (_) => setState(() => _copyHovered = false),
+                  child: InkWell(
+                    onTap: _copyCode,
+                    borderRadius: BorderRadius.circular(5),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _copied
+                            ? (isDark ? const Color(0xFF1C3125) : const Color(0xFFE2F0E7))
+                            : (_copyHovered ? copyBtnHover : Colors.transparent),
+                        borderRadius: BorderRadius.circular(5),
+                        border: _copied
+                            ? Border.all(
+                                color: const Color(0xFF4EAA7A).withValues(alpha: 0.4),
+                                width: 0.8,
+                              )
+                            : null,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _copied ? LucideIcons.check : LucideIcons.copy,
+                            size: 13,
                             color: _copied
-                                ? const Color(0xFFE9DFD0)
-                                : const Color(0xFFA5A5AE),
-                            fontSize: 11,
+                                ? const Color(0xFF4EAA7A)
+                                : copyBtnText,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 5),
+                          Text(
+                            _copied ? 'Copied!' : 'Copy code',
+                            style: UnoTypography.mono(
+                              color: _copied
+                                  ? const Color(0xFF4EAA7A)
+                                  : copyBtnText,
+                              fontSize: 11,
+                              fontWeight: _copied ? FontWeight.w600 : FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -459,15 +530,50 @@ class _UnoCodeBlockState extends State<_UnoCodeBlock> {
             ),
           ),
 
-          // ── Code Viewport ──
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.all(14),
-            child: _SyntaxHighlightedCode(
-              code: widget.node.code,
-              language: widget.node.language,
-              palette: p,
-            ),
+          // ── Code Viewport with Gutter & Horizontal Scrollbar ──
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Line Numbers Gutter (Unselectable, excluded from copy)
+              if (showLineNumbers) ...[
+                Container(
+                  width: (lineCount.toString().length * 8.0 + 20.0).clamp(36.0, 56.0),
+                  padding: const EdgeInsets.fromLTRB(6, 12, 10, 12),
+                  decoration: BoxDecoration(
+                    color: codeBg,
+                    border: Border(right: BorderSide(color: gutterDivider, width: 0.8)),
+                  ),
+                  child: Text(
+                    List.generate(lineCount, (i) => '${i + 1}').join('\n'),
+                    textAlign: TextAlign.right,
+                    style: UnoTypography.mono(
+                      fontSize: 12.5,
+                      height: 1.55,
+                      color: gutterText,
+                    ),
+                  ),
+                ),
+              ],
+
+              // Horizontal Scrollable Code Body (Zero Overflow)
+              Expanded(
+                child: Scrollbar(
+                  controller: _scrollController,
+                  thumbVisibility: false,
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    scrollDirection: Axis.horizontal,
+                    physics: const ClampingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: _SyntaxHighlightedCode(
+                      code: code,
+                      language: widget.node.language,
+                      palette: p,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -586,13 +692,15 @@ class _UnoArtifactCardState extends State<_UnoArtifactCard> {
 
           // Content body
           if (_expanded)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(14),
-              child: _SyntaxHighlightedCode(
-                code: widget.node.content,
-                language: widget.node.language,
-                palette: p,
+            Scrollbar(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: _SyntaxHighlightedCode(
+                  code: widget.node.content.replaceAll('\r\n', '\n').replaceAll('\t', '    ').trim(),
+                  language: widget.node.language,
+                  palette: p,
+                ),
               ),
             ),
         ],
@@ -997,12 +1105,13 @@ class _SyntaxHighlightedCode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spans = _tokenizeCode(code, language.toLowerCase(), palette);
+    final baseColor = palette.isDark ? const Color(0xFFFAF8F5) : const Color(0xFF1E1E1C);
 
     return SelectableText.rich(
       TextSpan(
         style: UnoTypography.mono(
-          color: const Color(0xFFDCD8D0),
-          fontSize: 13,
+          color: baseColor,
+          fontSize: 12.5,
         ).copyWith(height: 1.55),
         children: spans,
       ),
@@ -1013,22 +1122,29 @@ class _SyntaxHighlightedCode extends StatelessWidget {
     final spans = <TextSpan>[];
     final lines = source.split('\n');
 
-    const kwColor = Color(0xFFC678DD); // Vibrant purple
-    const strColor = Color(0xFF98C379); // Vibrant green
-    const numColor = Color(0xFFD19A66); // Amber gold
-    const commentColor = Color(0xFF8B949E); // Muted gray
-    const typeColor = Color(0xFF56B6C2); // Cyan
+    final isDark = p.isDark;
+    final kwColor = isDark ? const Color(0xFFC678DD) : const Color(0xFFA626A4);
+    final strColor = isDark ? const Color(0xFF98C379) : const Color(0xFF50A14F);
+    final numColor = isDark ? const Color(0xFFD19A66) : const Color(0xFFB76B01);
+    final commentColor = isDark ? const Color(0xFF7F848E) : const Color(0xFFA0A1A7);
+    final typeColor = isDark ? const Color(0xFF56B6C2) : const Color(0xFF0184BC);
+    final fnColor = isDark ? const Color(0xFF61AFEF) : const Color(0xFF4078F2);
+    final baseColor = isDark ? const Color(0xFFFAF8F5) : const Color(0xFF1E1E1C);
 
     final keywords = {
+      // General & Multi-Language keywords
       'import', 'export', 'from', 'as', 'def', 'class', 'struct', 'interface',
       'func', 'function', 'return', 'yield', 'async', 'await', 'const', 'let',
       'var', 'final', 'val', 'type', 'switch', 'case', 'default', 'break',
       'continue', 'if', 'else', 'elif', 'for', 'while', 'do', 'try', 'catch',
       'except', 'finally', 'throw', 'raise', 'new', 'this', 'self', 'super',
-      'true', 'false', 'null', 'nil', 'None', 'void', 'bool', 'int', 'string',
-      'package', 'pub', 'use', 'impl', 'fn', 'mut', 'select', 'where',
-      'join', 'group', 'by', 'order', 'insert', 'update', 'delete', 'create',
-      'table', 'drop', 'alter'
+      'true', 'false', 'null', 'nil', 'none', 'void', 'bool', 'int', 'string',
+      'float', 'double', 'package', 'pub', 'use', 'impl', 'fn', 'mut', 'select',
+      'where', 'join', 'group', 'by', 'order', 'insert', 'update', 'delete',
+      'create', 'table', 'drop', 'alter', 'extends', 'implements', 'with',
+      'override', 'required', 'is', 'in', 'not', 'and', 'or', 'lambda', 'pass',
+      'defer', 'go', 'chan', 'enum', 'trait', 'mod', 'crate', 'sizeof', 'typeof',
+      'instanceof', 'public', 'private', 'protected', 'static', 'virtual'
     };
 
     for (int i = 0; i < lines.length; i++) {
@@ -1040,23 +1156,29 @@ class _SyntaxHighlightedCode extends StatelessWidget {
         spans.add(TextSpan(text: line, style: TextStyle(color: commentColor, fontStyle: FontStyle.italic)));
       } else {
         // Tokenize line by regex matching tokens
-        final tokenRegex = RegExp(r'''(//.*|#.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|[^\sA-Za-z0-9_]+|\s+)''');
+        final tokenRegex = RegExp(
+          r'''(//.*|#.*|--.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`|@[A-Za-z_][A-Za-z0-9_]*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b|[^\sA-Za-z0-9_]+|\s+)''',
+        );
         for (final m in tokenRegex.allMatches(line)) {
           final token = m.group(0)!;
-          if (token.startsWith('//') || token.startsWith('#')) {
+          if (token.startsWith('//') || token.startsWith('#') || token.startsWith('--')) {
             spans.add(TextSpan(text: token, style: TextStyle(color: commentColor, fontStyle: FontStyle.italic)));
           } else if ((token.startsWith('"') && token.endsWith('"')) ||
               (token.startsWith("'") && token.endsWith("'")) ||
               (token.startsWith('`') && token.endsWith('`'))) {
-            spans.add(TextSpan(text: token, style: const TextStyle(color: strColor)));
+            spans.add(TextSpan(text: token, style: TextStyle(color: strColor)));
+          } else if (token.startsWith('@')) {
+            spans.add(TextSpan(text: token, style: TextStyle(color: kwColor, fontWeight: FontWeight.w600)));
           } else if (RegExp(r'^\d+(\.\d+)?$').hasMatch(token)) {
-            spans.add(TextSpan(text: token, style: const TextStyle(color: numColor)));
+            spans.add(TextSpan(text: token, style: TextStyle(color: numColor)));
           } else if (keywords.contains(token.toLowerCase())) {
             spans.add(TextSpan(text: token, style: TextStyle(color: kwColor, fontWeight: FontWeight.w600)));
           } else if (RegExp(r'^[A-Z][a-zA-Z0-9_]*$').hasMatch(token)) {
-            spans.add(TextSpan(text: token, style: const TextStyle(color: typeColor)));
+            spans.add(TextSpan(text: token, style: TextStyle(color: typeColor, fontWeight: FontWeight.w500)));
+          } else if (line.substring(m.end).trimLeft().startsWith('(')) {
+            spans.add(TextSpan(text: token, style: TextStyle(color: fnColor)));
           } else {
-            spans.add(TextSpan(text: token));
+            spans.add(TextSpan(text: token, style: TextStyle(color: baseColor)));
           }
         }
       }

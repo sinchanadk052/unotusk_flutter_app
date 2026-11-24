@@ -258,23 +258,55 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
   }
 
   Widget _buildCodeView(UnoPalette p) {
-    final codeBg = p.isDark ? const Color(0xFF131311) : const Color(0xFFF9F7F2);
-    final codeTextColor = p.isDark ? const Color(0xFFE2E0D9) : const Color(0xFF141824);
+    final isDark = p.isDark;
+    final codeBg = isDark ? const Color(0xFF141412) : const Color(0xFFF9F7F2);
+    final codeTextColor = isDark ? const Color(0xFFFAF8F5) : const Color(0xFF1E1E1C);
+    final gutterDivider = isDark ? const Color(0xFF252420) : const Color(0xFFE5DFD2);
+    final gutterText = isDark ? const Color(0xFF6B6961) : const Color(0xFFA09B8F);
+
+    final rawCode = widget.code.trim().replaceAll('\r\n', '\n').replaceAll('\t', '    ');
+    final lines = rawCode.split('\n');
+    final lineCount = lines.length;
+    final showLineNumbers = lineCount > 1;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
       color: codeBg,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: SelectableText(
-          widget.code.trim(),
-          style: UnoTypography.mono(
-            color: codeTextColor,
-            fontSize: 12,
-            height: 1.5,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (showLineNumbers)
+            Container(
+              width: (lineCount.toString().length * 8.0 + 20.0).clamp(36.0, 56.0),
+              padding: const EdgeInsets.fromLTRB(6, 14, 10, 14),
+              decoration: BoxDecoration(
+                border: Border(right: BorderSide(color: gutterDivider, width: 0.8)),
+              ),
+              child: Text(
+                List.generate(lineCount, (i) => '${i + 1}').join('\n'),
+                textAlign: TextAlign.right,
+                style: UnoTypography.mono(
+                  fontSize: 12.0,
+                  height: 1.55,
+                  color: gutterText,
+                ),
+              ),
+            ),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              child: SelectableText(
+                rawCode,
+                style: UnoTypography.mono(
+                  color: codeTextColor,
+                  fontSize: 12.0,
+                  height: 1.55,
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
