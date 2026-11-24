@@ -94,16 +94,16 @@
 
     <!-- Top Navigation Bar (Clean & Professional) -->
     <header class="w-full hairline-b bg-canvas/95 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-[1240px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
+        <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 shrink-0">
                 <a href="/" class="flex items-center gap-2.5">
                     <img src="assets/unotusk-mark.svg" alt="Unotusk" class="w-6 h-6 object-contain" />
                     <span class="font-serif text-xl tracking-tight text-textPrimary">Unotusk</span>
                 </a>
             </div>
 
-            <!-- Middle Navigation Links (Non-Techy, Executive & Team Friendly) -->
-            <nav class="hidden md:flex items-center gap-8 text-sm font-sans text-textSecondary">
+            <!-- Middle Navigation Links (Non-Techy, Executive & Team Friendly - Visible on Large Screens) -->
+            <nav class="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-sans text-textSecondary shrink-0">
                 <a href="#desktop-app" class="hover:text-textPrimary transition-colors">
                     Desktop App
                 </a>
@@ -121,21 +121,39 @@
                 </a>
             </nav>
 
-            <!-- Right CTA -->
-            <div class="flex items-center gap-3.5">
+            <!-- Right CTAs & Mobile Hamburger Toggle -->
+            <div class="flex items-center gap-3 shrink-0">
                 <a href="#team-server" class="hidden sm:inline-block px-4 py-1.5 text-xs font-sans text-textSecondary hover:text-textPrimary hairline-border rounded-full hover:bg-surface transition-colors">
                     For Teams
                 </a>
                 <a href="#desktop-app" class="claude-primary-pill text-xs px-4 py-1.5 rounded-full shadow-sm">
                     Get Unotusk
                 </a>
+                <!-- Mobile Menu Button (Visible on < lg) -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" class="lg:hidden p-1.5 text-textSecondary hover:text-textPrimary hairline-border rounded-full hover:bg-surface transition-colors flex items-center justify-center">
+                    <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Slide-Down Drawer (< lg) -->
+        <div id="mobile-menu" class="hidden lg:hidden hairline-t bg-canvas/98 px-6 py-4 space-y-3 font-sans text-sm border-b border-borderSubtle">
+            <a href="#desktop-app" onclick="toggleMobileMenu()" class="block text-textSecondary hover:text-textPrimary py-2 border-b border-borderSubtle">Desktop App</a>
+            <a href="#team-server" onclick="toggleMobileMenu()" class="block text-textSecondary hover:text-textPrimary py-2 border-b border-borderSubtle">Team Server</a>
+            <a href="#languages" onclick="toggleMobileMenu()" class="block text-textSecondary hover:text-textPrimary py-2 border-b border-borderSubtle">Supported Languages</a>
+            <a href="#security" onclick="toggleMobileMenu()" class="block text-textSecondary hover:text-textPrimary py-2 border-b border-borderSubtle">Privacy &amp; Security</a>
+            <a href="https://docs.unotusk.com" target="_blank" rel="noopener noreferrer" class="block text-textSecondary hover:text-textPrimary py-2 border-b border-borderSubtle">Documentation &nearr;</a>
+            <div class="pt-2 flex items-center gap-3 sm:hidden">
+                <a href="#team-server" onclick="toggleMobileMenu()" class="px-4 py-2 text-xs font-sans text-textSecondary hover:text-textPrimary hairline-border rounded-full text-center flex-1">For Teams</a>
+                <a href="#desktop-app" onclick="toggleMobileMenu()" class="claude-primary-pill text-xs px-4 py-2 rounded-full text-center flex-1">Get Unotusk</a>
             </div>
         </div>
     </header>
 
     <!-- Sub-bar (Breadcrumb) -->
-    <div class="w-full hairline-b py-2.5 px-6 lg:px-10 text-xs font-sans text-textMuted bg-canvas">
-        <div class="max-w-[1240px] mx-auto flex items-center justify-between">
+    <div class="w-full hairline-b py-2.5 px-4 sm:px-6 lg:px-10 text-xs font-sans text-textMuted bg-canvas">
+        <div class="max-w-[1240px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5">
             <div class="flex items-center gap-2">
                 <span class="text-textSecondary">Download</span>
                 <span>/</span>
@@ -149,23 +167,23 @@
     </div>
 
     <!-- Main Content Area -->
-    <main class="flex-grow max-w-[1240px] mx-auto w-full px-6 lg:px-10 py-16 lg:py-24">
+    <main class="flex-grow max-w-[1240px] mx-auto w-full px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-24">
         
         <!-- SECTION 1: HERO (Professional, Clear, Non-Techy) -->
-        <section class="text-center max-w-3xl mx-auto mb-24 lg:mb-32">
-            <h1 class="font-serif text-5xl sm:text-6xl lg:text-[4.25rem] text-textPrimary tracking-tight leading-[1.08] mb-5 font-normal">
+        <section class="text-center max-w-3xl mx-auto mb-16 sm:mb-24 lg:mb-32">
+            <h1 class="font-serif text-3xl sm:text-5xl lg:text-[4.25rem] text-textPrimary tracking-tight leading-[1.12] mb-4 sm:mb-5 font-normal px-2">
                 Download Unotusk
             </h1>
-            <p class="text-lg sm:text-xl text-textSecondary font-sans leading-relaxed mb-9 max-w-xl mx-auto">
+            <p class="text-base sm:text-lg lg:text-xl text-textSecondary font-sans leading-relaxed mb-8 sm:mb-9 max-w-xl mx-auto px-4">
                 Search, understand, and build across your company's code — powered by intelligence that stays completely on your network.
             </p>
 
             <!-- Primary Auto-Detected Action Button (Clean, Simple, Professional) -->
-            <div class="inline-flex flex-col items-center gap-2.5">
-                <a href="#desktop-app" id="hero-detected-btn" class="claude-primary-pill px-8 py-3.5 rounded-full text-sm font-medium shadow-md flex items-center gap-2">
+            <div class="inline-flex flex-col items-center gap-2.5 w-full sm:w-auto px-4 sm:px-0">
+                <a href="#desktop-app" id="hero-detected-btn" class="claude-primary-pill w-full sm:w-auto px-8 py-3.5 rounded-full text-sm font-medium shadow-md flex items-center justify-center gap-2">
                     <span id="hero-detected-label">Download for Linux</span>
                 </a>
-                <span class="text-xs text-textMuted" id="hero-detected-meta">
+                <span class="text-xs text-textMuted text-center" id="hero-detected-meta">
                     Available for macOS, Windows, and Linux
                 </span>
             </div>
@@ -191,7 +209,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         
                         <!-- Desktop App Card -->
-                        <div class="bg-surface hairline-border rounded-2xl p-7 flex flex-col justify-between">
+                        <div class="bg-surface hairline-border rounded-2xl p-5 sm:p-7 flex flex-col justify-between">
                             <div>
                                 <h3 class="font-sans font-semibold text-xl text-textPrimary mb-2">
                                     Desktop App
@@ -203,34 +221,34 @@
                                 <!-- Platforms List -->
                                 <div class="space-y-3 font-sans">
                                     <!-- macOS -->
-                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle">
-                                        <div>
+                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle gap-3">
+                                        <div class="min-w-0 pr-2">
                                             <span class="text-sm text-textPrimary block font-medium">macOS</span>
-                                            <span class="text-xs text-textMuted">Apple Silicon &amp; Intel</span>
+                                            <span class="text-xs text-textMuted block">Apple Silicon &amp; Intel</span>
                                         </div>
-                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-employee-macos.dmg" data-download="employeeMacos" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full">
+                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-employee-macos.dmg" data-download="employeeMacos" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full shrink-0">
                                             Download
                                         </a>
                                     </div>
 
                                     <!-- Windows -->
-                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle">
-                                        <div>
+                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle gap-3">
+                                        <div class="min-w-0 pr-2">
                                             <span class="text-sm text-textPrimary block font-medium">Windows</span>
-                                            <span class="text-xs text-textMuted">Windows 10 &amp; 11</span>
+                                            <span class="text-xs text-textMuted block">Windows 10 &amp; 11</span>
                                         </div>
-                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-employee-windows-x64.msi" data-download="employeeWindows" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full">
+                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-employee-windows-x64.msi" data-download="employeeWindows" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full shrink-0">
                                             Download
                                         </a>
                                     </div>
 
                                     <!-- Linux -->
-                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle">
-                                        <div>
+                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle gap-3">
+                                        <div class="min-w-0 pr-2">
                                             <span class="text-sm text-textPrimary block font-medium">Linux</span>
-                                            <span class="text-xs text-textMuted">Ubuntu, Debian, Fedora &amp; more</span>
+                                            <span class="text-xs text-textMuted block">Ubuntu, Debian, Fedora &amp; more</span>
                                         </div>
-                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-employee-linux-x64.tar.gz" data-download="employeeLinux" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full">
+                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-employee-linux-x64.tar.gz" data-download="employeeLinux" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full shrink-0">
                                             Download
                                         </a>
                                     </div>
@@ -238,7 +256,7 @@
                             </div>
 
                             <!-- Enterprise Deployment Footer -->
-                            <div class="pt-5 mt-4 text-xs text-textMuted flex items-center justify-between border-t border-borderSubtle">
+                            <div class="pt-5 mt-4 text-xs text-textMuted flex flex-wrap items-center justify-between gap-2 border-t border-borderSubtle">
                                 <span>Enterprise managed install</span>
                                 <div class="flex items-center gap-3">
                                     <a href="https://docs.unotusk.com" class="hover:text-textPrimary underline">macOS</a>
@@ -249,7 +267,7 @@
                         </div>
 
                         <!-- Team Server Card -->
-                        <div id="team-server" class="bg-surface hairline-border rounded-2xl p-7 flex flex-col justify-between scroll-mt-20">
+                        <div id="team-server" class="bg-surface hairline-border rounded-2xl p-5 sm:p-7 flex flex-col justify-between scroll-mt-20">
                             <div>
                                 <h3 class="font-sans font-semibold text-xl text-textPrimary mb-2">
                                     Team Server
@@ -260,34 +278,34 @@
 
                                 <div class="space-y-3 font-sans">
                                     <!-- Windows Server Host -->
-                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle">
-                                        <div>
+                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle gap-3">
+                                        <div class="min-w-0 pr-2">
                                             <span class="text-sm text-textPrimary block font-medium">Windows Server Setup</span>
-                                            <span class="text-xs text-textMuted">Graphical setup wizard</span>
+                                            <span class="text-xs text-textMuted block">Graphical setup wizard</span>
                                         </div>
-                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-server-windows-x64.msi" data-download="serverWindows" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full">
+                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-server-windows-x64.msi" data-download="serverWindows" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full shrink-0">
                                             Download
                                         </a>
                                     </div>
 
                                     <!-- Linux Host Package -->
-                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle">
-                                        <div>
+                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle gap-3">
+                                        <div class="min-w-0 pr-2">
                                             <span class="text-sm text-textPrimary block font-medium">Linux Server Setup</span>
-                                            <span class="text-xs text-textMuted">Standalone installer package</span>
+                                            <span class="text-xs text-textMuted block">Standalone installer package</span>
                                         </div>
-                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-server-linux-x64.tar.gz" data-download="serverLinux" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full">
+                                        <a href="https://github.com/Techteam-zephvion/install-unotusk/releases/download/v1.0.1-rudra/unotusk-server-linux-x64.tar.gz" data-download="serverLinux" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full shrink-0">
                                             Download
                                         </a>
                                     </div>
 
                                     <!-- Docker Deployment -->
-                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle">
-                                        <div>
+                                    <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle gap-3">
+                                        <div class="min-w-0 pr-2">
                                             <span class="text-sm text-textPrimary block font-medium">Docker Deployment</span>
-                                            <span class="text-xs text-textMuted">1-command setup for DevOps</span>
+                                            <span class="text-xs text-textMuted block">1-command setup for DevOps</span>
                                         </div>
-                                        <button onclick="copyDockerSnippet()" id="docker-btn" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full">
+                                        <button onclick="copyDockerSnippet()" id="docker-btn" class="claude-pill-btn text-xs px-4 py-1.5 rounded-full shrink-0">
                                             Copy Setup
                                         </button>
                                     </div>
@@ -303,7 +321,7 @@
                     </div>
 
                     <!-- Full-Width Showcase Banner (Professional & Clear) -->
-                    <div class="bg-surface hairline-border rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div class="bg-surface hairline-border rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                         <div>
                             <div class="flex items-center gap-2 mb-1.5">
                                 <span class="font-sans font-semibold text-lg text-textPrimary">Private Engineering Intelligence</span>
@@ -313,7 +331,7 @@
                                 Unotusk builds a living map of your software architecture so engineers make informed decisions without waiting for senior reviews.
                             </p>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0 font-sans">
+                        <div class="flex flex-wrap items-center gap-3 shrink-0 font-sans">
                             <a href="#security" class="claude-pill-btn text-xs px-4 py-2 rounded-full">
                                 Security Overview &darr;
                             </a>
@@ -481,8 +499,8 @@
         </div>
     </footer>
 
-    <!-- Latest Update Notification Toast -->
-    <div id="notification-toast" class="fixed bottom-6 right-6 max-w-sm bg-surface hairline-border rounded-2xl p-4 shadow-2xl z-50 flex items-start gap-3.5">
+    <!-- Latest Update Notification Toast (Desktop / Tablet only to prevent mobile overlap) -->
+    <div id="notification-toast" class="hidden md:flex fixed bottom-6 right-6 max-w-sm bg-surface hairline-border rounded-2xl p-4 shadow-2xl z-50 items-start gap-3.5">
         <div class="w-10 h-10 rounded-xl bg-surfaceElevated hairline-border flex items-center justify-center shrink-0">
             <img src="assets/unotusk-mark.svg" class="w-5 h-5" alt="Unotusk">
         </div>
@@ -505,6 +523,22 @@
 
     <!-- Client Scripts -->
     <script>
+        // Mobile Menu Drawer Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const openIcon = document.getElementById('menu-icon-open');
+            const closeIcon = document.getElementById('menu-icon-close');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                openIcon.classList.add('hidden');
+                closeIcon.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+                openIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+            }
+        }
+
         // Automatic workstation detection
         (function detectClientOS() {
             const userAgent = window.navigator.userAgent.toLowerCase();
