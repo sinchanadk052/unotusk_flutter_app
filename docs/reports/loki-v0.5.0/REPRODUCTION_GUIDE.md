@@ -99,8 +99,8 @@ apps\api\.venv\Scripts\python.exe scripts/benchmarks/run_security_audit.py `
 
 ---
 
-### 3.5 Task D-9: Adversarial AST Citation Verifier Cross-Audit
-Verify that 100% of synthetically tampered citations are excised or stripped by Benaka's citation gate:
+### 3.5 Task D-9: Adversarial AST Citation Verifier Audit
+Verify that 100% of synthetically tampered citations are excised or stripped by the AST citation gate:
 ```powershell
 apps\api\.venv\Scripts\python.exe scripts/benchmarks/run_adversarial_citation_audit.py `
   --output docs/reports/loki-v0.5.0/raw_results/citation_adversarial_audit.json

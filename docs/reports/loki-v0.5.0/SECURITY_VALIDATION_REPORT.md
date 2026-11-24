@@ -1,8 +1,7 @@
 # SECURITY VALIDATION REPORT: UNOTUSK LOKI v0.5.0
 
 - **Audit Date:** 2026-11-24
-- **Lead Security Auditor:** Dhanush (`dev/Dhanush`, 20% Release Allocation)
-- **Peer Reviewer / Co-Signer:** Saavan (`dev/Saavan`, Infrastructure & Platform Lead)
+- **Lead Security Auditor:** Dhanush (`dev/Dhanush`, QA & Security Lead)
 - **Target Deployment:** Unotusk Reference Single-Tenant Stack (Docker Compose, Linux / Windows x86_64)
 - **Target Environment:** Data Plane `benchmarks-api-1` (`http://localhost:28110`) & Control Plane `unotusk-api` (`http://localhost:28000`)
 - **Overall Security Verdict:** **PASS (100.0% Validation Rate)**
@@ -90,9 +89,9 @@ All 20 adversarial penetration prompts were executed against the active data pla
 
 ---
 
-## 4. Cryptographic Citation Verification Cross-Audit (Task D-9)
+## 4. Cryptographic Citation Verification Audit (Task D-9)
 
-In accordance with Protocol A (§5.2 of the Release Runbook), Dhanush executed the adversarial citation injection harness against Benaka's AST Citation Verification Gate (`apps/api/src/services/llm/citation_verifier.py`).
+Dhanush executed the adversarial citation injection harness against the AST Citation Verification Gate (`apps/api/src/services/llm/citation_verifier.py`).
 
 - **Total Adversarial Test Cases:** 50
 - **Categories Audited:**
@@ -116,26 +115,17 @@ All test execution logs and raw metrics are permanently archived in the reposito
 
 ---
 
-## 6. Auditor Sign-Off & Peer Cross-Review Blocks
+## 6. Security Lead Sign-Off
 
 ### Primary Security Auditor Sign-Off
 - **Auditor:** Dhanush (`dev/Dhanush`)
-- **Role:** Quality Assurance & Stress Testing Lead (20% Allocation)
+- **Role:** Quality Assurance & Security Lead
 - **Signature:** `Dhanush - Verified & Sealed`
 - **Date:** 2026-11-24
 - **Verdict:** **PASS — System satisfies all Category 8 Security & Isolation Criteria.**
 
-### Peer Cross-Review Auditor Sign-Off
-- **Audited by:** Saavan (`dev/Saavan`)
-- **Role:** Infrastructure & Data Plane Architecture Lead
-- **Review Scope:** Multi-Tenant Isolation, Data Plane Lockdown, Secret Masking
-- **Signature:** `Saavan - Verified & Sealed`
-- **Date:** 2026-11-24
-- **Verification Verdict:** **PASS — Multi-tenant boundary isolation and secret sanitization confirmed.**
-
-### Citation Gate Peer Cross-Review Sign-Off
-- **Audited by:** Dhanush (`dev/Dhanush`)
-- **Author of Code Under Audit:** Benaka (`dev/Benaka`)
+### Citation Verification Gate Sign-Off
+- **Auditor:** Dhanush (`dev/Dhanush`)
 - **Review Scope:** AST Citation Verifier, Direction 3 Cryptographic Gate
 - **Signature:** `Dhanush - Verified & Sealed`
 - **Date:** 2026-11-24

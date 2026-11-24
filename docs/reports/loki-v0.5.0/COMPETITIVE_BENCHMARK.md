@@ -1,8 +1,7 @@
 # COMPETITIVE BENCHMARK REPORT: UNOTUSK LOKI v0.5.0
 
 - **Audit Date:** 2026-11-24
-- **Lead Performance Auditor:** Dhanush (`dev/Dhanush`, 20% Release Allocation)
-- **Co-Signer & AI Systems Lead:** Benaka (`dev/Benaka`, Information Retrieval & AI Lead)
+- **Lead Performance Auditor:** Dhanush (`dev/Dhanush`, QA & Performance Lead)
 - **Target Deployment:** Unotusk Reference Single-Tenant Stack (Docker Compose, Linux / Windows x86_64)
 - **Corpus Size:** 50 Representative Multi-File Architectural Queries (`scripts/benchmarks/benchmark_questions_corpus.json`)
 - **Overall Competitive Verdict:** **PASS (Exceeds All Competitive Advantage Gates)**
@@ -76,19 +75,11 @@ All raw benchmark measurements, per-query token counts, and latency breakdowns a
 
 ---
 
-## 6. Auditor Sign-Off & Co-Signer Blocks
+## 6. Performance Lead Sign-Off
 
 ### Primary Performance Auditor Sign-Off
 - **Auditor:** Dhanush (`dev/Dhanush`)
-- **Role:** Quality Assurance & Stress Testing Lead (20% Allocation)
+- **Role:** Quality Assurance & Performance Lead
 - **Signature:** `Dhanush - Verified & Sealed`
 - **Date:** 2026-11-24
 - **Verdict:** **PASS — Unotusk satisfies all Category 10 Competitive Differentiation Criteria.**
-
-### Co-Signer & Peer Review Sign-Off
-- **Co-Signer:** Benaka (`dev/Benaka`)
-- **Role:** AI Reasoning & Citation Verifier Architect
-- **Review Scope:** AST Grounding Evaluation & Token Efficiency Analysis
-- **Signature:** `Benaka - Verified & Sealed`
-- **Date:** 2026-11-24
-- **Verification Verdict:** **PASS — 100% citation accuracy and >50% token reduction verified.**

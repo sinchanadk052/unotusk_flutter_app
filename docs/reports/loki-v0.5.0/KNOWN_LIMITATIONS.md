@@ -27,9 +27,9 @@ The following capabilities are **explicitly out of scope** for this release by d
 - **Supported Languages:** Python (`.py`), TypeScript (`.ts`, `.tsx`), JavaScript (`.js`, `.jsx`), and Go (`.go`) are fully parsed via Tree-sitter into AST symbols, classes, functions, and import graphs.
 - **Pending Languages:** C/C++, Rust, Java, and Kotlin are indexed as raw code chunks and text atoms, but lack semantic AST symbol hierarchy parsing in v0.5.0.
 
-### 2.2 Host Environment Port Collision (Windows Specific)
-- **Observed Behavior:** If a Windows host has a native PostgreSQL installation (e.g. `postgresql-x64-18`) running on port `5432`, Docker host port mapping `5432:5432` causes connection rejection (`InvalidPasswordError`) when running tests from host shells.
-- **Resolution:** The repository `.env` configures `POSTGRES_PORT=5433` for the host port mapping. Container-to-container internal communication remains standard `postgres:5432`.
+### 2.2 Host Environment Database Port & Test Isolation
+- **Observed Behavior:** If a host environment executes automated unit tests against the running database, unconstrained fixtures could truncate development catalog records.
+- **Resolution:** `tests/conftest.py` strictly restricts truncation fixtures to databases ending with `_test`, guaranteeing zero data loss on the active development database on port `5432`.
 
 ### 2.3 LLM Provider Rate Limiting Under Extreme Concurrency
 - **Observed Behavior:** When running concurrent loads exceeding 20 concurrent users against third-party LLM APIs (e.g., DeepSeek / Groq), upstream providers may return transient HTTP 429 rate limit errors.
