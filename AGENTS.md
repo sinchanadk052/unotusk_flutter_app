@@ -94,3 +94,10 @@ cd app && PATH=/home/devils/flutter/bin:$PATH flutter analyze
 cd setup_app && PATH=/home/devils/flutter/bin:$PATH flutter test
 cd setup_app && PATH=/home/devils/flutter/bin:$PATH flutter analyze
 ```
+
+## 6. Multi-Developer Integration & Benchmark PR Protocol
+
+- **Report Merge Invariant:** When merging developer benchmark feature branches into `main`, if conflicts occur in `docs/reports/` against scaffolded placeholders, resolve by adopting the developer's populated empirical test data (`-X theirs`). Never overwrite live telemetry with blank templates.
+- **Reference Test Dependency Rule:** Any third-party library used as an oracle or verification benchmark in `tests/` (e.g., `networkx` for graph cycle comparisons) MUST be declared in `apps/api/requirements.txt`.
+- **Clean Branch Resync:** When synchronizing local developer tracking branches with remote `origin`, prefer `git branch -f <local-branch> origin/<remote-branch>` to avoid checking out or dirtying the active worktree.
+
