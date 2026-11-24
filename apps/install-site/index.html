@@ -526,25 +526,31 @@
 
             label.textContent = osLabel;
             btn.setAttribute('data-target-key', targetKey);
+            const staticFallback = document.querySelector(`[data-download="${targetKey}"]`);
+            if (staticFallback && staticFallback.href) {
+                btn.href = staticFallback.href;
+            }
         })();
 
         // Copy Helper
         function copyDockerSnippet() {
             const text = "git clone https://github.com/Techteam-zephvion/install-unotusk.git && cd install-unotusk && docker compose up -d";
-            navigator.clipboard.writeText(text).then(() => {
-                const btn = document.getElementById('docker-btn');
-                const orig = btn.innerText;
-                btn.innerText = 'Copied!';
-                setTimeout(() => { btn.innerText = orig; }, 2000);
-            });
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    const btn = document.getElementById('docker-btn');
+                    const orig = btn.innerText;
+                    btn.innerText = 'Copied!';
+                    setTimeout(() => { btn.innerText = orig; }, 2000);
+                }).catch(() => {});
+            }
         }
 
         function dismissToast() {
             document.getElementById('notification-toast').classList.add('dismissed');
         }
 
-        // Live Version Manifest Synchronization
-        fetch('/version.json?t=' + Date.now())
+        // Live Version Manifest Synchronization (Relative path for subpath deployment portability)
+        fetch('version.json?t=' + Date.now())
             .then(res => res.json())
             .then(data => {
                 if (!data || !data.downloads) return;
