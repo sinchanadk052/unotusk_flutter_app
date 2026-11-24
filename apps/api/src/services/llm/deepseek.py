@@ -20,7 +20,6 @@ from apps.api.src.services.llm.base import (
 from apps.api.src.services.llm.system_prompt import PROJECT_INTELLIGENCE_SYSTEM_PROMPT
 from apps.api.src.services.llm.thinking_policy import (
     ThinkingPolicy,
-    ThinkingTier,
     get_thinking_policy,
 )
 
