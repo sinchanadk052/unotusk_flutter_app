@@ -185,7 +185,7 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
       'code': cleanCode,
       'mermaid': themeConfig,
     });
-    final b64 = base64Url.encode(utf8.encode(payload));
+    final b64 = base64Url.encode(utf8.encode(payload)).replaceAll('=', '');
     return 'https://mermaid.ink/img/$b64?type=$format';
   }
 
@@ -723,90 +723,122 @@ class _MermaidDiagramState extends State<MermaidDiagram> {
 
     final canvasBg = p.isDark ? const Color(0xFF131311) : const Color(0xFFFFFFFF);
 
-    return Container(
-      constraints: const BoxConstraints(minHeight: 220, maxHeight: 420),
-      color: canvasBg,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: InteractiveViewer(
-              minScale: 0.5,
-              maxScale: 4.0,
-              clipBehavior: Clip.antiAlias,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Image.network(
-                    _getMermaidImageUrl(format: 'png', isDark: p.isDark),
-                    fit: BoxFit.contain,
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Container(
-                        height: 220,
-                        alignment: Alignment.center,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: p.accent,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Rendering Mermaid diagram...',
-                              style: UnoTypography.mono(color: p.textSec, fontSize: 11),
-                            ),
-                          ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth.isFinite && constraints.maxWidth > 0
+            ? constraints.maxWidth
+            : double.infinity;
+        const boxHeight = 280.0;
+
+        return Container(
+          width: double.infinity,
+          height: boxHeight,
+          color: canvasBg,
+          child: Stack(
+            clipBehavior: Clip.antiAlias,
+            children: [
+              // Bounded interactive diagram viewer - fits diagram completely across all laptop displays
+              Positioned.fill(
+                child: GestureDetector(
+                  onDoubleTap: _openFullscreen,
+                  child: InteractiveViewer(
+                    minScale: 0.2,
+                    maxScale: 6.0,
+                    boundaryMargin: const EdgeInsets.all(300),
+                    clipBehavior: Clip.antiAlias,
+                    child: SizedBox(
+                      width: availableWidth,
+                      height: boxHeight,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          child: Image.network(
+                            _getMermaidImageUrl(format: 'png', isDark: p.isDark),
+                            fit: BoxFit.contain,
+                            alignment: Alignment.center,
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return Container(
+                                height: boxHeight,
+                                alignment: Alignment.center,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: p.accent,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      'Rendering Mermaid diagram...',
+                                      style: UnoTypography.mono(color: p.textSec, fontSize: 11),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            errorBuilder: (context, error, stackTrace) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted && !_imageError) {
+                                  setState(() => _imageError = true);
+                                }
+                              });
+                              return const SizedBox.shrink();
+                            },
+                          ),
                         ),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted && !_imageError) {
-                          setState(() => _imageError = true);
-                        }
-                      });
-                      return const SizedBox.shrink();
-                    },
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-          // Quick shortcut pill to maximize into full screen
-          Positioned(
-            bottom: 8,
-            right: 8,
-            child: InkWell(
-              onTap: _openFullscreen,
-              borderRadius: BorderRadius.circular(4),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: (p.isDark ? const Color(0xFF1D1B18) : Colors.white).withValues(alpha: 0.88),
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: p.div, width: 0.6),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(LucideIcons.maximize2, size: 10, color: p.textSec),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Fullscreen',
-                      style: UnoTypography.mono(color: p.textSec, fontSize: 9.5),
+
+              // Quick shortcut pill to maximize into full screen (or double-click)
+              Positioned(
+                bottom: 8,
+                right: 8,
+                child: Tooltip(
+                  message: 'Expand to Fullscreen (or double-click diagram)',
+                  child: InkWell(
+                    onTap: _openFullscreen,
+                    borderRadius: BorderRadius.circular(4),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: (p.isDark ? const Color(0xFF1D1B18) : Colors.white).withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: p.div, width: 0.6),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(LucideIcons.maximize2, size: 10, color: p.textSec),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Fullscreen',
+                            style: UnoTypography.mono(color: p.textSec, fontSize: 9.5),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
