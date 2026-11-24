@@ -165,9 +165,10 @@ async def test_3_code_related_query_can_use_vector_similarity(mock_atom_chunk):
 
     session.execute.side_effect = execute_side_effect
 
+    dev_backend = DevelopmentCodeEmbeddingBackend()
     query_vec = generate_code_embedding(
         "validate jwt token authorization signature",
-        backend=DevelopmentCodeEmbeddingBackend(),
+        backend=dev_backend,
         input_type="query",
     )
     assert query_vec is not None
@@ -178,6 +179,7 @@ async def test_3_code_related_query_can_use_vector_similarity(mock_atom_chunk):
         snapshot_id=mock_atom_chunk.snapshot_id,
         analyzed_query=analyzed,
         query_embedding=query_vec,
+        query_provenance=dev_backend.provenance,
     )
 
     vec_cands = [c for c in candidates if "vector_similarity" in c.signals]

@@ -35,7 +35,9 @@ from apps.api.src.services.code_atom import (
     resolve_and_map_atomic_changes,
 )
 from apps.api.src.services.delta_indexing import (
+    DeltaChangeType,
     DeltaIndexingEngine,
+    FileDelta,
     IndexingConfigSignature,
 )
 from apps.api.src.services.github_client import GitHubClient
@@ -737,7 +739,53 @@ class IngestionService:
                         for pd in pd_res.scalars().all():
                             prev_deps_by_file_id.setdefault(pd.source_file_id, []).append(pd)
 
+                # Detect git renames between previous and current commit
+                git_renames: dict[str, str] = {}
+                if prev_snap and prev_snap.commit_sha and commit_sha and os.path.exists(source_dir):
+                    try:
+                        diff_res = subprocess.run(
+                            ["git", "diff", "-M", "--name-status", prev_snap.commit_sha, commit_sha],
+                            cwd=source_dir,
+                            capture_output=True,
+                            text=True,
+                            timeout=5,
+                        )
+                        if diff_res.returncode == 0:
+                            for line in diff_res.stdout.splitlines():
+                                parts = line.strip().split("\t")
+                                if len(parts) >= 3 and parts[0].startswith("R"):
+                                    old_p = parts[1].replace("\\", "/").strip()
+                                    new_p = parts[2].replace("\\", "/").strip()
+                                    git_renames[old_p] = new_p
+                    except Exception as git_err:
+                        logger.debug("Git rename detection skipped: %s", git_err)
+
+                # Categorize snapshot deltas
+                deltas: dict[str, FileDelta] = {}
+                if prev_snap and prev_files_by_path:
+                    deltas = DeltaIndexingEngine.classify_deltas(
+                        base_files=prev_files_by_path,
+                        current_discovered=discovered_files,
+                        git_renames=git_renames,
+                    )
+                    added_files_count = sum(1 for d in deltas.values() if d.change_type == DeltaChangeType.ADDED)
+                    modified_files_count = sum(1 for d in deltas.values() if d.change_type == DeltaChangeType.MODIFIED)
+                    deleted_files_count = sum(1 for d in deltas.values() if d.change_type == DeltaChangeType.DELETED)
+                    renamed_files_count = sum(1 for d in deltas.values() if d.change_type == DeltaChangeType.RENAMED)
+                    unchanged_files_count = sum(1 for d in deltas.values() if d.change_type == DeltaChangeType.UNCHANGED)
+                else:
+                    added_files_count = len(discovered_files)
+                    modified_files_count = 0
+                    deleted_files_count = 0
+                    renamed_files_count = 0
+                    unchanged_files_count = 0
+
                 indexing_config = IndexingConfigSignature()
+                files_parsed_count = 0
+                cached_results_reused_count = 0
+                voyage_requests_count = 0
+                embeddings_avoided_count = 0
+                dependencies_cloned_count = 0
 
                 # Second pass: Parse AST for symbols, chunks, and dependencies
                 processed_count = 0
@@ -745,8 +793,13 @@ class IngestionService:
                 for f_info in discovered_files:
                     repo_file = created_files_map[f_info["path"]]
 
-                    # Check incremental snapshot delta cache
-                    prev_f = prev_files_by_path.get(f_info["path"])
+                    # Check incremental snapshot delta cache (including renamed files)
+                    delta = deltas.get(f_info["path"])
+                    if delta and delta.change_type == DeltaChangeType.RENAMED and delta.old_file_id:
+                        prev_f = prev_files_by_id.get(delta.old_file_id)
+                    else:
+                        prev_f = prev_files_by_path.get(f_info["path"])
+
                     old_chunks = prev_chunks_by_file_id.get(prev_f.id, []) if prev_f else []
                     prev_chunk_prov = None
                     if old_chunks and old_chunks[0].embedding is not None:
@@ -802,6 +855,8 @@ class IngestionService:
                                 end_line=old_chunk.end_line,
                                 commit_sha=snapshot.commit_sha or commit_sha,
                                 commit_message=latest_commit_msg,
+                                fingerprint=old_chunk.fingerprint,
+                                provenance=old_chunk.provenance,
                                 embedding=old_chunk.embedding,
                             )
                             session.add(new_chunk)
@@ -823,9 +878,14 @@ class IngestionService:
                                 line_number=old_dep.line_number,
                             )
                             session.add(new_dep)
+                            dependencies_cloned_count += 1
 
+                        cached_results_reused_count += 1
+                        embeddings_avoided_count += len(old_chunks)
                         processed_count += 1
                         continue
+
+                    files_parsed_count += 1
                     content = b""
                     if not f_info["is_binary"] and os.path.exists(f_info["full_path"]):
                         try:
@@ -872,6 +932,7 @@ class IngestionService:
                                     file_path=_clean_null(repo_file.path) or "",
                                     symbol_name=clean_sym_name or None,
                                 )
+                                voyage_requests_count += 1
                                 sym_chunk = CodeChunk(
                                     id=uuid.uuid4(),
                                     snapshot_id=snapshot.id,
@@ -920,6 +981,7 @@ class IngestionService:
                                         file_path=_clean_null(repo_file.path) or "",
                                         symbol_name=clean_child_name or None,
                                     )
+                                    voyage_requests_count += 1
                                     child_chunk = CodeChunk(
                                         id=uuid.uuid4(),
                                         snapshot_id=snapshot.id,
@@ -992,6 +1054,7 @@ class IngestionService:
                                     file_path=_clean_null(repo_file.path) or "",
                                     symbol_name=None,
                                 )
+                                voyage_requests_count += 1
                                 file_chunk = CodeChunk(
                                     id=uuid.uuid4(),
                                     snapshot_id=snapshot.id,
@@ -1027,8 +1090,10 @@ class IngestionService:
                             extract_incremental_commit_artifacts,
                         )
 
+                        base_sha = prev_snap.commit_sha if prev_snap and prev_snap.commit_sha else None
                         historical_artifacts = extract_incremental_commit_artifacts(
                             repo_dir=source_dir,
+                            base_commit_sha=base_sha,
                             target_commit_sha="HEAD",
                             max_commits=100,
                         )
@@ -1043,7 +1108,7 @@ class IngestionService:
                     except Exception as e:
                         logger.debug("Incremental git history extraction bypassed: %s", e)
 
-                    if not commit_artifacts:
+                    if not commit_artifacts and not prev_snap:
                         single = extract_git_commit_artifact(source_dir, fallback_sha=commit_sha)
                         if single:
                             commit_artifacts = [single]
@@ -1068,7 +1133,34 @@ class IngestionService:
                         for art in commit_artifacts[-20:]
                     ]
 
+                # Build lookup of previous chunks by fingerprint to avoid re-embedding commit atom changes
+                existing_chunks_by_fingerprint: dict[str, CodeChunk] = {}
+                for ch_list in prev_chunks_by_file_id.values():
+                    for ch in ch_list:
+                        if ch.fingerprint:
+                            existing_chunks_by_fingerprint[ch.fingerprint] = ch
+
                 if repository:
+                    indexing_duration = (
+                        (utc_now() - snapshot.started_at).total_seconds()
+                        if snapshot.started_at
+                        else 0.0
+                    )
+                    latest_metrics = {
+                        "files_examined": len(discovered_files) + deleted_files_count,
+                        "added_files": added_files_count,
+                        "modified_files": modified_files_count,
+                        "deleted_files": deleted_files_count,
+                        "renamed_files": renamed_files_count,
+                        "unchanged_files": unchanged_files_count,
+                        "files_parsed": files_parsed_count,
+                        "cached_results_reused": cached_results_reused_count,
+                        "voyage_requests": voyage_requests_count,
+                        "embeddings_avoided": embeddings_avoided_count,
+                        "dependencies_cloned_or_updated": dependencies_cloned_count,
+                        "indexing_duration_seconds": round(indexing_duration, 3),
+                    }
+
                     repo_meta = dict(repository.repo_metadata or {})
                     repo_meta.update({
                         "latest_commit_sha": snapshot.commit_sha,
@@ -1076,6 +1168,7 @@ class IngestionService:
                         "latest_commit_author": commit_author or "Repository Contributor",
                         "latest_committed_at": commit_date,
                         "recent_commits": recent_commits,
+                        "latest_indexing_metrics": latest_metrics,
                     })
                     repository.repo_metadata = repo_meta
                     session.add(repository)
@@ -1113,6 +1206,8 @@ class IngestionService:
                             files_map=created_files_map,
                             symbols_map=symbols_map,
                             session=session,
+                            existing_chunks_by_fingerprint=existing_chunks_by_fingerprint,
+                            prev_files_map=prev_files_by_path,
                         )
                         for atom_chunk in atom_chunks:
                             session.add(atom_chunk)

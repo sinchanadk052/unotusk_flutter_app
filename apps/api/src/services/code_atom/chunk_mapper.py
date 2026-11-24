@@ -134,6 +134,7 @@ def resolve_and_map_atomic_changes(
     session: "AsyncSession | None" = None,
     compute_embedding: bool = True,
     existing_chunks_by_fingerprint: dict[str, CodeChunk] | None = None,
+    prev_files_map: dict[str, RepositoryFile] | None = None,
 ) -> list[CodeChunk]:
     """
     Resolves entity links (Snapshot, RepositoryFile, CodeSymbol) and maps AtomicCodeChange units
@@ -153,6 +154,11 @@ def resolve_and_map_atomic_changes(
     norm_files: dict[str, RepositoryFile] = {}
     for p, rf in files_map.items():
         norm_files[p.replace("\\", "/").strip().lstrip("/")] = rf
+
+    norm_prev_files: dict[str, RepositoryFile] = {}
+    if prev_files_map:
+        for p, rf in prev_files_map.items():
+            norm_prev_files[p.replace("\\", "/").strip().lstrip("/")] = rf
 
     for change in changes:
         # Avoid re-embedding or creating duplicate chunks if already present
@@ -200,7 +206,14 @@ def resolve_and_map_atomic_changes(
                 repo_file.path = change.file_path
                 repo_file.filename = os.path.basename(change.file_path)
 
-        # If still not found (e.g. deleted file), create a single RepositoryFile representation and register it
+        # For deleted or moved files, check prior snapshot files to preserve foreign key link without creating phantom files in current snapshot
+        if repo_file is None and norm_prev_files:
+            repo_file = norm_prev_files.get(clean_path)
+            if repo_file is None and change.old_file_path:
+                clean_old = change.old_file_path.replace("\\", "/").strip().lstrip("/")
+                repo_file = norm_prev_files.get(clean_old)
+
+        # If still not found, create a single RepositoryFile representation and register it
         if repo_file is None:
             repo_file = RepositoryFile(
                 id=uuid.uuid4(),

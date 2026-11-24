@@ -523,7 +523,9 @@ class MultiSignalRetriever:
                         from apps.api.src.services.hnsw_tuning_service import (
                             HNSWVectorTuningService,
                         )
-                        await HNSWVectorTuningService.set_search_parameters(session, ef_search=40)
+                        await HNSWVectorTuningService.set_search_parameters(
+                            session, ef_search=HNSWVectorTuningService.get_active_ef_search()
+                        )
 
                         distance_expr = CodeChunk.embedding.cosine_distance(effective_query_embedding)
                         pg_conditions = [

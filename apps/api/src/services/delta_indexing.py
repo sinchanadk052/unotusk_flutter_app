@@ -193,3 +193,16 @@ class DeltaIndexingEngine:
                 )
 
         return deltas
+
+    # Alias for API/service callers
+    categorize_snapshot_deltas = classify_deltas
+
+
+# Module-level convenience function
+def categorize_snapshot_deltas(
+    base_files: dict[str, RepositoryFile],
+    current_discovered: list[dict[str, Any]],
+    git_renames: dict[str, str] | None = None,
+) -> dict[str, FileDelta]:
+    """Convenience alias for DeltaIndexingEngine.classify_deltas."""
+    return DeltaIndexingEngine.classify_deltas(base_files, current_discovered, git_renames)
