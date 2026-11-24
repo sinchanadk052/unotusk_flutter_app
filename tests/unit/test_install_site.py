@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-import pytest
+
 from bs4 import BeautifulSoup
 
 INSTALL_SITE_DIR = Path(__file__).resolve().parent.parent.parent / "apps" / "install-site"
@@ -14,20 +14,22 @@ def test_install_site_files_exist():
 
 
 def test_install_site_html_structure():
-    with open(INDEX_HTML, "r", encoding="utf-8") as f:
+    with open(INDEX_HTML, encoding="utf-8") as f:
         soup = BeautifulSoup(f.read(), "html.parser")
 
     assert soup.title is not None and len(soup.title.text.strip()) > 0
     charset = soup.find("meta", attrs={"charset": True})
     assert charset is not None, "Missing charset meta tag"
     viewport = soup.find("meta", attrs={"name": "viewport"})
-    assert viewport is not None and "width=device-width" in viewport.get("content", ""), "Missing valid viewport meta tag"
+    assert viewport is not None and "width=device-width" in viewport.get("content", ""), (
+        "Missing valid viewport meta tag"
+    )
 
 
 def test_version_json_contract_coverage():
-    with open(VERSION_JSON, "r", encoding="utf-8") as f:
+    with open(VERSION_JSON, encoding="utf-8") as f:
         manifest = json.load(f)
-    with open(INDEX_HTML, "r", encoding="utf-8") as f:
+    with open(INDEX_HTML, encoding="utf-8") as f:
         soup = BeautifulSoup(f.read(), "html.parser")
 
     downloads = manifest.get("downloads", {})
@@ -42,24 +44,28 @@ def test_version_json_contract_coverage():
 def test_anti_ai_slop_cleanliness():
     content = INDEX_HTML.read_text(encoding="utf-8")
 
-    # Anti-slop bans
-    slop_markers = [
+    # Anti-slop and air-gap bans
+    banned_markers = [
         "animate-bounce-y",
         "animate-bounce-x",
         "pulse-rudra",
         "data-aos",
         "from-[#ff4b1f]",
         "hover:shadow-[#ff4b1f]",
+        "google-analytics",
+        "googletagmanager",
     ]
-    for marker in slop_markers:
-        assert marker not in content, f"Found banned AI-slop marker in index.html: {marker}"
+    for marker in banned_markers:
+        assert marker not in content, f"Found banned marker in index.html: {marker}"
 
 
-def test_professional_non_techy_copy():
+def test_professional_copy_and_no_jargon():
     content = INDEX_HTML.read_text(encoding="utf-8")
 
     # Positive professional markers
     assert "Download Unotusk" in content
+    assert "Get started" in content
+    assert "Desktop App" in content
     assert "Private by Design" in content
     assert "Supported languages" in content
     assert "Team Server" in content
@@ -68,7 +74,3 @@ def test_professional_non_techy_copy():
     assert "PostgreSQL 16 + pgvector" not in content
     assert "glibc 2.31+" not in content
     assert "HTTP REST :28000" not in content
-
-
-# Alias for interface compatibility with specification
-test_professional_copy_and_no_jargon = test_professional_non_techy_copy
