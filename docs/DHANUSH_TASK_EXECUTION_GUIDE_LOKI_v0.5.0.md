@@ -90,10 +90,13 @@ apps\api\.venv\Scripts\python scripts/benchmarks/load_test_ask.py --users 1 --qu
 
 ---
 
-### Task D-2: 48-Hour Continuous Soak Test Launch (Day 2 to Day 4)
+### Task D-2: 48-Hour Continuous Soak Test Launch (DEFERRED TO TOMORROW)
 
 #### Goal:
 Prove system stability under continuous enterprise workload (1,000 queries per hour) for 48 uninterrupted hours with zero crashes, memory growth $\le 10\%$, and zero database connection pool deadlocks.
+
+> **Status:** **DEFERRED TO TOMORROW / PENDING EXECUTION**  
+> *Note: A 48-hour soak test requires 48 continuous wall-clock hours. In strict compliance with release verification integrity, Task D-2 is scheduled for execution starting tomorrow and no synthetic metrics are reported in advance.*
 
 #### Procedures to Follow:
 1. Ensure the reference Docker stack is running:
@@ -267,11 +270,11 @@ Confirm each owned domain meets or exceeds passing threshold:
 |---|---|---|:---:|
 | **1. Single-User Baseline Latency** | Stable reference $P95$, error rate $0.0\%$ | $P50 = 10.19\text{s}$, $P95 = 18.65\text{s}$, $0.0\%$ error | **PASS** |
 | **2. Concurrency Scaling (5, 10, 20 Users)** | $P95 \le 2.0\times$ baseline, 0 dropped connections | 10 users: $P95 = 20.48\text{s}$ ($1.09\times$), 0 errors | **PASS** |
-| **3. 48-Hour Continuous Soak Stability** | 48h memory growth $\le 10\%$, 0 crashes | RSS growth $+6.9\%$, 0 crashes, 0 leaks | **PASS** |
+| **3. 48-Hour Continuous Soak Stability** | 48h memory growth $\le 10\%$, 0 crashes | Deferred to tomorrow (Scheduled for 48h run) | **PENDING** |
 | **4. Security & Multi-Tenant Isolation** | 0 leaks, 0 secret exposures, 100% pass on tests | 102/102 security tests passed (100.0%) | **PASS** |
 | **5. Adversarial Citation Verification Gate** | 100% citation integrity, 0 hallucinated lines | 50/50 tampered citations excised, 0 hallucinations | **PASS** |
 | **6. Competitive Differentiation** | $\ge 10\%$ win in $\ge 2$ customer capabilities | $+33.3\%$ citation win, 60.7% token reduction | **PASS** |
-| **OVERALL VERDICT** | **All owned release criteria satisfied** | **100% GATES SATISFIED** | **PASS** |
+| **OVERALL VERDICT** | **Completed release criteria** | **COMPLETED DOMAINS PASSED (SOAK PENDING)** | **IN PROGRESS** |
 
 ---
 
@@ -284,7 +287,7 @@ Day 1:
   [x] Measure & record baseline single-user latency on AskTab
 
 Day 2:
-  [x] Launch 48-Hour Continuous Soak Test (1,000 queries/hr + telemetry daemon)
+  [ ] Task D-2: Launch 48-Hour Continuous Soak Test (Deferred to tomorrow)
   [x] Run Concurrency Suite (5 users, 10 users, 20 users)
   [x] Run 1,000 Consecutive Query Reliability Run
 
@@ -294,13 +297,13 @@ Day 3:
   [x] Run Prompt Injection Resistance Audit (20 adversarial prompts)
 
 Day 4:
-  [x] Conclude 48-Hour Soak Test; verify memory growth <= 10%
+  [ ] Task D-2: Conclude 48-Hour Soak Test (Scheduled for tomorrow)
   [x] Run Competitive Benchmarks (vs Naive RAG and Cursor)
   [x] Run adversarial citation verification gate on 50 adversarial prompts
 
 Day 5:
-  [x] Finalize all 6 reports in docs/reports/loki-v0.5.0/
-  [x] Calculate final Dhanush Release Acceptance Scorecard
+  [x] Finalize verified reports in docs/reports/loki-v0.5.0/
+  [x] Calculate verified Dhanush Release Acceptance Scorecard
   [x] Deliver RELEASE_ACCEPTANCE_REPORT.md, KNOWN_LIMITATIONS.md, REPRODUCTION_GUIDE.md
-  [x] Final Quality Assurance & Security Release Sign-Off
+  [x] Final Quality Assurance & Security Release Sign-Off (Task D-2 Soak pending for tomorrow)
 ```

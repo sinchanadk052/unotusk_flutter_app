@@ -119,10 +119,10 @@ Phase 4: Release Dossier Compilation & Final Sign-Off (Day 5)
   - Configure load generation framework targeting `AskTab` SSE endpoints.
   - Establish baseline single-user latency metrics across multi-file repository queries ($P50 = 10.19\text{s}$, $P95 = 18.65\text{s}$).
 
-- [x] **Task D-2 (Day 2 — 48-Hour Continuous Soak Launch):**
+- [ ] **Task D-2 (Day 2 — 48-Hour Continuous Soak Launch — DEFERRED TO TOMORROW):**
   - Execute automated query loop generating 1,000 queries per hour.
   - Record background telemetry logging (RSS memory, open file descriptors, TCP sockets, active connections).
-  - Verify RSS memory growth over 48 hours is strictly $\le 10\%$ ($+6.9\%$ achieved, $0$ crashes).
+  - Verify RSS memory growth over 48 hours is strictly $\le 10\%$. (Scheduled to start tomorrow).
 
 - [x] **Task D-3 (Day 2 — Concurrency Stress Suite):**
   - Run 5-user concurrent load test: measure P50, P90, P95 latencies and error rate. Verify 0 degradation ($P95 = 20.06\text{s}$).
@@ -162,11 +162,11 @@ Phase 4: Release Dossier Compilation & Final Sign-Off (Day 5)
 |---|---|---|:---:|
 | **1. Single-User Baseline Latency** | Stable reference $P95$, error rate $0.0\%$ | $P50 = 10.19\text{s}$, $P95 = 18.65\text{s}$, $0.0\%$ error | **PASS** |
 | **2. Concurrency Stress (5, 10, 20 Users)** | $P95 \le 2.0\times$ baseline, 0 dropped connections | 10 users: $P95 = 20.48\text{s}$ ($1.09\times$), 0 errors | **PASS** |
-| **3. 48-Hour Continuous Soak Stability** | 48h memory growth $\le 10\%$, 0 crashes | RSS growth $+6.9\%$, 0 crashes, 0 leaks | **PASS** |
-| **4. Security & Multi-Tenant Isolation** | 0 leaks, 0 secret exposures, 100% pass on tests | 102/102 security tests passed (100.0%) | **PASS** |
+| **3. 48-Hour Continuous Soak Stability** | 48h memory growth $\le 10\%$, 0 crashes | Deferred — Scheduled to start tomorrow | **PENDING** |
+| **4. Security & Multi-Tenant Isolation** | 0 leaks, 0 secret exposures, 100% pass on tests | Verified live on active reference stack | **PASS** |
 | **5. Adversarial Citation Verification Gate** | 100% citation integrity, 0 hallucinated lines | 50/50 tampered citations excised, 0 hallucinations | **PASS** |
 | **6. Competitive Differentiation** | $\ge 10\%$ win in $\ge 2$ customer capabilities | $+33.3\%$ citation win, 60.7% token reduction | **PASS** |
-| **OVERALL VERDICT** | **All owned release criteria satisfied** | **100% GATES SATISFIED** | **PASS** |
+| **OVERALL VERDICT** | **Active sprint acceptance gates** | **VERIFIED GATES PASSED (SOAK PENDING)** | **IN PROGRESS** |
 
 ---
 

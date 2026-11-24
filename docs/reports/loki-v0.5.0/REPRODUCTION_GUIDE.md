@@ -31,7 +31,7 @@ git checkout dev/Dhanush
 
 # 2. Configure environment
 # Copy .env.example to .env if not already created
-# Verify POSTGRES_PORT=5433 (to avoid conflicts with any host PostgreSQL on 5432)
+# Verify POSTGRES_PORT=5432
 
 # 3. Start Control Plane and PostgreSQL infrastructure
 docker compose up -d
@@ -117,8 +117,8 @@ apps\api\.venv\Scripts\python.exe scripts/benchmarks/run_competitive_benchmark.p
 
 ---
 
-### 3.7 Task D-2: 48-Hour Continuous Soak Telemetry
-Run the background telemetry daemon:
+### 3.7 Task D-2: 48-Hour Continuous Soak Telemetry (Scheduled for Tomorrow)
+Run the background telemetry daemon and query loop for 48 continuous hours (execution starts tomorrow):
 ```powershell
 apps\api\.venv\Scripts\python.exe scripts/benchmarks/monitor_soak.py `
   --interval 60 `
@@ -129,11 +129,10 @@ apps\api\.venv\Scripts\python.exe scripts/benchmarks/monitor_soak.py `
 
 ## 4. Expected Output Files & Verification Locations
 
-When all reproduction commands have completed, verify that all raw result files exist:
+When all completed reproduction commands have completed, verify that all raw result files exist:
 - `docs/reports/loki-v0.5.0/raw_results/baseline_single_user.json`
 - `docs/reports/loki-v0.5.0/raw_results/concurrency_results.json`
 - `docs/reports/loki-v0.5.0/raw_results/security_audit_results.json`
 - `docs/reports/loki-v0.5.0/raw_results/citation_adversarial_audit.json`
 - `docs/reports/loki-v0.5.0/raw_results/competitive_benchmark_results.json`
-- `docs/reports/loki-v0.5.0/raw_results/soak_48h_telemetry.csv`
-- `docs/reports/loki-v0.5.0/raw_results/soak_query_log.csv`
+*(Note: `soak_48h_telemetry.csv` and `soak_query_log.csv` will be generated during tomorrow's 48-hour continuous soak test).*
