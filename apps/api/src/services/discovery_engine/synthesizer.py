@@ -5,6 +5,7 @@ from apps.api.src.config.settings import settings
 from apps.api.src.services.discovery_engine.base import CandidateFinding
 from apps.api.src.services.llm.base import LLMProvider
 from apps.api.src.services.llm.claude import ClaudeProvider
+from apps.api.src.services.llm.deepseek import DeepSeekProvider
 from apps.api.src.services.llm.factory import get_llm_provider
 from apps.api.src.services.llm.groq import GroqProvider
 
@@ -24,14 +25,16 @@ class FindingSynthesizer:
         self._client = None
         self._groq_client = None
 
-        if isinstance(self.llm_provider, GroqProvider):
+        if isinstance(self.llm_provider, DeepSeekProvider):
+            self.model = self.llm_provider.model
+        elif isinstance(self.llm_provider, GroqProvider):
             self.model = self.llm_provider.model
             self._groq_client = self.llm_provider._client
         elif isinstance(self.llm_provider, ClaudeProvider):
             self.model = self.llm_provider.model
             self._client = self.llm_provider._client
         else:
-            self.model = settings.GROQ_MODEL if self.provider == "groq" else settings.ANTHROPIC_MODEL
+            self.model = settings.DEEPSEEK_MODEL if self.provider == "deepseek" else settings.ANTHROPIC_MODEL
 
     async def enhance_recommendations(
         self,
@@ -73,7 +76,11 @@ class FindingSynthesizer:
                         f" (Project Knowledge: Team states '{top_k.content}')."
                     )
 
-        has_client = self._client is not None or self._groq_client is not None
+        has_client = (
+            (isinstance(self.llm_provider, DeepSeekProvider) and bool(self.llm_provider.api_key))
+            or self._client is not None
+            or self._groq_client is not None
+        )
         if not has_client or not findings:
             return findings
 
@@ -99,7 +106,14 @@ class FindingSynthesizer:
                 )
 
                 text = ""
-                if self.provider == "groq":
+                if isinstance(self.llm_provider, DeepSeekProvider) and self.llm_provider.api_key:
+                    res_json = await self.llm_provider.generate_json(
+                        system_prompt="You are Unotusk Discovery Synthesizer. Return a JSON object with 'why' and 'rec' fields.",
+                        user_prompt=prompt,
+                    )
+                    if res_json and "why" in res_json and "rec" in res_json:
+                        text = f"WHY: {res_json['why']}\nREC: {res_json['rec']}"
+                elif self.provider == "groq":
                     client = self._groq_client or self._client
                     if client:
                         response = await client.chat.completions.create(

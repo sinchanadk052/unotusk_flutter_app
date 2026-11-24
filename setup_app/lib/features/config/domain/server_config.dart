@@ -3,17 +3,14 @@ import '../../../core/security/cluster_authority.dart';
 import '../../../core/security/secret_generator.dart';
 
 enum LlmProviderType {
-  groq,
-  openrouter,
+  deepseek,
   claude,
   offline;
 
   String get label {
     switch (this) {
-      case LlmProviderType.groq:
-        return 'Groq (openai/gpt-oss-120b)';
-      case LlmProviderType.openrouter:
-        return 'OpenRouter (meta-llama/llama-3.3-70b-instruct:free)';
+      case LlmProviderType.deepseek:
+        return 'DeepSeek (deepseek-chat)';
       case LlmProviderType.claude:
         return 'Anthropic (Claude 3.5 Sonnet)';
       case LlmProviderType.offline:
@@ -23,10 +20,8 @@ enum LlmProviderType {
 
   String get defaultModel {
     switch (this) {
-      case LlmProviderType.groq:
-        return AppConstants.defaultGroqModel;
-      case LlmProviderType.openrouter:
-        return AppConstants.defaultOpenRouterModel;
+      case LlmProviderType.deepseek:
+        return AppConstants.defaultDeepSeekModel;
       case LlmProviderType.claude:
         return AppConstants.defaultClaudeModel;
       case LlmProviderType.offline:
@@ -36,12 +31,10 @@ enum LlmProviderType {
 
   String get apiKeyHint {
     switch (this) {
-      case LlmProviderType.groq:
-        return 'gsk_...';
-      case LlmProviderType.openrouter:
-        return 'sk-or-v1-...';
+      case LlmProviderType.deepseek:
+        return 'sk-...';
       case LlmProviderType.claude:
-        return 'sk-ant-...';
+        return 'sk-ant-... (Optional)';
       case LlmProviderType.offline:
         return 'No key required (Deterministic offline)';
     }
@@ -54,10 +47,7 @@ class ServerConfig {
   final String repoUrl;
   final LlmProviderType llmProvider;
   final String llmApiKey;
-  // Multi-key failover configuration
-  final bool enableBackupLlm;
-  final LlmProviderType backupLlmProvider;
-  final String backupLlmApiKey;
+  final String claudeApiKey;
   final String authSecret;
   final String postgresPassword;
   final String postgresUser;
@@ -70,11 +60,9 @@ class ServerConfig {
     this.serverName = AppConstants.defaultServerName,
     this.serverPort = AppConstants.defaultPort,
     this.repoUrl = '',
-    this.llmProvider = LlmProviderType.groq,
+    this.llmProvider = LlmProviderType.deepseek,
     this.llmApiKey = '',
-    this.enableBackupLlm = true,
-    this.backupLlmProvider = LlmProviderType.openrouter,
-    this.backupLlmApiKey = '',
+    this.claudeApiKey = '',
     String? authSecret,
     String? postgresPassword,
     this.postgresUser = AppConstants.defaultDbUser,
@@ -118,15 +106,11 @@ class ServerConfig {
     buffer.writeln('CLUSTER_FEDERATION_SECRET=$dataPlaneSecret');
     if (repoUrl.isNotEmpty) buffer.writeln('TARGET_REPO_URL=$repoUrl');
 
-    // Primary Provider Setting
-    if (llmProvider == LlmProviderType.groq) {
-      buffer.writeln('LLM_PROVIDER=groq');
-      buffer.writeln('GROQ_API_KEY=$llmApiKey');
-      buffer.writeln('GROQ_MODEL=${llmProvider.defaultModel}');
-    } else if (llmProvider == LlmProviderType.openrouter) {
-      buffer.writeln('LLM_PROVIDER=openrouter');
-      buffer.writeln('OPENROUTER_API_KEY=$llmApiKey');
-      buffer.writeln('OPENROUTER_MODEL=${llmProvider.defaultModel}');
+    // Primary Provider Setting (DeepSeek default / only key)
+    if (llmProvider == LlmProviderType.deepseek) {
+      buffer.writeln('LLM_PROVIDER=deepseek');
+      buffer.writeln('DEEPSEEK_API_KEY=$llmApiKey');
+      buffer.writeln('DEEPSEEK_MODEL=${llmProvider.defaultModel}');
     } else if (llmProvider == LlmProviderType.claude) {
       buffer.writeln('LLM_PROVIDER=claude');
       buffer.writeln('ANTHROPIC_API_KEY=$llmApiKey');
@@ -135,21 +119,12 @@ class ServerConfig {
       buffer.writeln('LLM_PROVIDER=offline');
     }
 
-    // Backup Provider Settings (Allows seamless failover when primary hits rate limits)
-    if (enableBackupLlm && backupLlmApiKey.isNotEmpty) {
-      if (backupLlmProvider == LlmProviderType.openrouter) {
-        buffer.writeln('BACKUP_LLM_PROVIDER=openrouter');
-        buffer.writeln('OPENROUTER_API_KEY=$backupLlmApiKey');
-        buffer.writeln('OPENROUTER_MODEL=${backupLlmProvider.defaultModel}');
-      } else if (backupLlmProvider == LlmProviderType.groq) {
-        buffer.writeln('BACKUP_LLM_PROVIDER=groq');
-        buffer.writeln('GROQ_API_KEY=$backupLlmApiKey');
-        buffer.writeln('GROQ_MODEL=${backupLlmProvider.defaultModel}');
-      } else if (backupLlmProvider == LlmProviderType.claude) {
-        buffer.writeln('BACKUP_LLM_PROVIDER=claude');
-        buffer.writeln('ANTHROPIC_API_KEY=$backupLlmApiKey');
-        buffer.writeln('ANTHROPIC_MODEL=${backupLlmProvider.defaultModel}');
-      }
+    // Secondary Claude slot (optional, empty for now)
+    if (claudeApiKey.isNotEmpty) {
+      buffer.writeln('ANTHROPIC_API_KEY=$claudeApiKey');
+      buffer.writeln('ANTHROPIC_MODEL=${AppConstants.defaultClaudeModel}');
+    } else if (llmProvider != LlmProviderType.claude) {
+      buffer.writeln('ANTHROPIC_API_KEY=');
     }
 
     return buffer.toString();
@@ -161,9 +136,7 @@ class ServerConfig {
     String? repoUrl,
     LlmProviderType? llmProvider,
     String? llmApiKey,
-    bool? enableBackupLlm,
-    LlmProviderType? backupLlmProvider,
-    String? backupLlmApiKey,
+    String? claudeApiKey,
     String? authSecret,
     String? postgresPassword,
     String? postgresUser,
@@ -178,9 +151,7 @@ class ServerConfig {
       repoUrl: repoUrl ?? this.repoUrl,
       llmProvider: llmProvider ?? this.llmProvider,
       llmApiKey: llmApiKey ?? this.llmApiKey,
-      enableBackupLlm: enableBackupLlm ?? this.enableBackupLlm,
-      backupLlmProvider: backupLlmProvider ?? this.backupLlmProvider,
-      backupLlmApiKey: backupLlmApiKey ?? this.backupLlmApiKey,
+      claudeApiKey: claudeApiKey ?? this.claudeApiKey,
       authSecret: authSecret ?? this.authSecret,
       postgresPassword: postgresPassword ?? this.postgresPassword,
       postgresUser: postgresUser ?? this.postgresUser,

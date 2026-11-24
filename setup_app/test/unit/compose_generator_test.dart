@@ -8,14 +8,14 @@ void main() {
       final config = ServerConfig(
         serverName: 'Demo Unotusk',
         serverPort: 8085,
-        llmProvider: LlmProviderType.groq,
-        llmApiKey: 'gsk_mock_123',
+        llmProvider: LlmProviderType.deepseek,
+        llmApiKey: 'sk_mock_123',
       );
 
       final compose = ComposeGenerator.generateProductionCompose(config, imageVersion: '1.0.0');
       // Secrets must NOT be inlined in plaintext in the compose file
-      expect(compose, isNot(contains('gsk_mock_123')));
-      expect(compose, contains(r'GROQ_API_KEY=${GROQ_API_KEY}'));
+      expect(compose, isNot(contains('sk_mock_123')));
+      expect(compose, contains(r'DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}'));
       expect(compose, contains(r'AUTH_SECRET=${AUTH_SECRET}'));
       expect(compose, contains(r'POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}'));
       expect(compose, contains(r'DATABASE_URL=${DATABASE_URL}'));
@@ -35,14 +35,14 @@ void main() {
       final config = ServerConfig(
         serverName: 'Demo Unotusk',
         serverPort: 8085,
-        llmProvider: LlmProviderType.groq,
-        llmApiKey: 'gsk_mock_123',
+        llmProvider: LlmProviderType.deepseek,
+        llmApiKey: 'sk_mock_123',
       );
 
       final compose = ComposeGenerator.generateProductionCompose(config, imageVersion: '1.0.0');
       expect(compose, contains('image: ghcr.io/techteam-zephvion/unotusk-api:1.0.0'));
       expect(compose, contains('"8085:8085"'));
-      expect(compose, isNot(contains('gsk_mock_123')));
+      expect(compose, isNot(contains('sk_mock_123')));
       expect(compose, contains(r'AUTH_SECRET=${AUTH_SECRET}'));
       expect(compose, isNot(contains(':5432"')));
       expect(compose, isNot(contains(':6379"')));

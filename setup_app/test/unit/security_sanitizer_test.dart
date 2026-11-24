@@ -39,7 +39,7 @@ void main() {
 
       final envContent = config.generateEnvFileContent();
 
-      expect(envContent, contains('GROQ_API_KEY=gsk_supersecretapikeyforgroq123456'));
+      expect(envContent, contains('DEEPSEEK_API_KEY=gsk_supersecretapikeyforgroq123456'));
       expect(envContent, contains('DATABASE_URL='));
       expect(envContent, contains('AUTH_SECRET='));
 

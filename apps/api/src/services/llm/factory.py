@@ -13,15 +13,18 @@ def get_llm_provider(provider: str | None = None) -> LLMProvider:
     """
     Returns configured LLM provider explicitly based on settings.LLM_PROVIDER
     or explicit provider parameter.
-    Supported: 'groq', 'claude' (or 'anthropic'), 'openrouter', 'offline'.
+    Supported: 'deepseek', 'claude' (or 'anthropic'), 'offline' (and legacy 'groq', 'openrouter').
     Raises ValueError for unsupported providers.
     """
-    provider_name = (provider or settings.LLM_PROVIDER or "offline").strip().lower()
+    provider_name = (provider or settings.LLM_PROVIDER or "deepseek").strip().lower()
 
-    if provider_name == "groq":
-        return GroqProvider()
+    if provider_name == "deepseek":
+        from apps.api.src.services.llm.deepseek import DeepSeekProvider
+        return DeepSeekProvider()
     elif provider_name in ("claude", "anthropic"):
         return ClaudeProvider()
+    elif provider_name == "groq":
+        return GroqProvider()
     elif provider_name == "openrouter":
         return OpenRouterProvider()
     elif provider_name == "offline":
@@ -30,7 +33,7 @@ def get_llm_provider(provider: str | None = None) -> LLMProvider:
         logger.error(f"Unsupported LLM provider: '{provider_name}'")
         raise ValueError(
             f"Unsupported LLM provider: '{provider_name}'. "
-            f"Supported providers are: 'groq', 'claude' (or 'anthropic'), 'openrouter', 'offline'."
+            f"Supported providers are: 'deepseek', 'claude' (or 'anthropic'), 'offline'."
         )
 
 

@@ -49,18 +49,21 @@ class Settings(BaseSettings):
         "http://127.0.0.1:3005",
     ]
 
-    # LLM Settings (Explicit Provider: 'claude', 'groq', 'openrouter', 'offline')
-    LLM_PROVIDER: str = Field(default="groq")
+    # LLM Settings (Explicit Provider: 'deepseek', 'claude', 'offline')
+    LLM_PROVIDER: str = Field(default="deepseek")
 
-    # Anthropic / Claude LLM Settings
+    # DeepSeek LLM Settings (Primary)
+    DEEPSEEK_API_KEY: str | None = Field(default=None)
+    DEEPSEEK_MODEL: str = Field(default="deepseek-chat")
+    DEEPSEEK_BASE_URL: str = Field(default="https://api.deepseek.com")
+
+    # Anthropic / Claude LLM Settings (Secondary / Optional)
     ANTHROPIC_API_KEY: str | None = Field(default=None)
     ANTHROPIC_MODEL: str = Field(default="claude-3-5-sonnet-20241022")
 
-    # Groq LLM Settings
+    # Legacy / Compatibility LLM Settings
     GROQ_API_KEY: str | None = Field(default=None)
     GROQ_MODEL: str = Field(default="openai/gpt-oss-120b")
-
-    # OpenRouter LLM Settings
     OPENROUTER_API_KEY: str | None = Field(default=None)
     OPENROUTER_MODEL: str = Field(default="openrouter/free")
 

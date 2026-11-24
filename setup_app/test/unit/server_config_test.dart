@@ -9,8 +9,8 @@ void main() {
         serverName: 'Production Unotusk',
         serverPort: 8080,
         repoUrl: 'https://github.com/org/repo',
-        llmProvider: LlmProviderType.groq,
-        llmApiKey: 'gsk_mock_api_key_123',
+        llmProvider: LlmProviderType.deepseek,
+        llmApiKey: 'sk_mock_api_key_123',
       );
 
       expect(config.authSecret.length, greaterThanOrEqualTo(32));
@@ -21,7 +21,7 @@ void main() {
       expect(env, contains('APP_NAME="Production Unotusk"'));
       expect(env, contains('PORT=8080'));
       expect(env, contains('TARGET_REPO_URL=https://github.com/org/repo'));
-      expect(env, contains('GROQ_API_KEY=gsk_mock_api_key_123'));
+      expect(env, contains('DEEPSEEK_API_KEY=sk_mock_api_key_123'));
       expect(env, contains('AUTH_SECRET=${config.authSecret}'));
       expect(env, contains('DATABASE_URL=postgresql+asyncpg://'));
     });

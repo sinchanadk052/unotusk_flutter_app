@@ -53,8 +53,8 @@ class OrchestratorService:
             "DATA_PLANE_ORG_ID": str(organization_id),
             "SERVER_PORT": str(port),
             "LLM_PROVIDER": settings.LLM_PROVIDER,
-            "GROQ_API_KEY": settings.GROQ_API_KEY or "",
-            "GROQ_MODEL": settings.GROQ_MODEL,
+            "DEEPSEEK_API_KEY": settings.DEEPSEEK_API_KEY or "",
+            "DEEPSEEK_MODEL": settings.DEEPSEEK_MODEL,
             "ANTHROPIC_API_KEY": settings.ANTHROPIC_API_KEY or "",
             "ANTHROPIC_MODEL": settings.ANTHROPIC_MODEL,
         }

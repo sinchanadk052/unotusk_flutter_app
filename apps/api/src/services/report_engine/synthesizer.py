@@ -7,7 +7,7 @@ from apps.api.src.schemas.report import ReportDocument
 logger = logging.getLogger("unotusk-report")
 
 
-SUPPORTED_REPORT_PROVIDERS = {"groq", "claude", "anthropic", "openrouter", "offline"}
+SUPPORTED_REPORT_PROVIDERS = {"deepseek", "groq", "claude", "anthropic", "openrouter", "offline"}
 
 
 class ReportSynthesizer:
@@ -24,11 +24,14 @@ class ReportSynthesizer:
             logger.error(f"Unsupported LLM provider configured for report synthesis: '{raw_provider}'")
             raise ValueError(
                 f"Unsupported LLM provider: '{raw_provider}'. "
-                f"Supported providers are: 'groq', 'claude' (or 'anthropic'), 'offline'."
+                f"Supported providers are: 'deepseek', 'groq', 'claude' (or 'anthropic'), 'offline'."
             )
 
         self.provider = raw_provider
 
+        self.deepseek_api_key = api_key if self.provider == "deepseek" else settings.DEEPSEEK_API_KEY
+        self.deepseek_model = model if self.provider == "deepseek" else settings.DEEPSEEK_MODEL
+        self.deepseek_base_url = settings.DEEPSEEK_BASE_URL or "https://api.deepseek.com"
         self.groq_api_key = api_key if self.provider == "groq" else settings.GROQ_API_KEY
         self.groq_model = model if self.provider == "groq" else settings.GROQ_MODEL
         self.anthropic_api_key = (
@@ -68,10 +71,12 @@ class ReportSynthesizer:
 
     async def synthesize(self, doc: ReportDocument) -> ReportDocument:
         """
-        Enhances executive summary narrative and descriptions using configured LLM (Groq, OpenRouter, or Claude/Anthropic).
+        Enhances executive summary narrative and descriptions using configured LLM (DeepSeek, Groq, OpenRouter, or Claude/Anthropic).
         Guarantees deterministic fallback if LLM fails, times out, or returns invalid JSON.
         """
-        if self.provider == "groq" and (
+        if self.provider == "deepseek" and self.deepseek_api_key:
+            return await self._synthesize_with_deepseek(doc)
+        elif self.provider == "groq" and (
             self._groq_client or (self._client and hasattr(self._client, "chat"))
         ):
             return await self._synthesize_with_groq(doc)
@@ -245,6 +250,57 @@ class ReportSynthesizer:
             )
         return doc
 
+    async def _synthesize_with_deepseek(self, doc: ReportDocument) -> ReportDocument:
+        import httpx
+
+        system_instruction = self._get_system_instruction()
+        facts_payload = self._build_facts_payload(doc)
+        user_prompt = (
+            f"Here are the deterministic codebase facts extracted from repository analysis:\n\n"
+            f"{json.dumps(facts_payload, indent=2)}\n\n"
+            f"Please synthesize the executive briefing narrative strictly adhering to the schema."
+        )
+
+        headers = {
+            "Authorization": f"Bearer {self.deepseek_api_key}",
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "model": self.deepseek_model,
+            "messages": [
+                {"role": "system", "content": system_instruction},
+                {"role": "user", "content": user_prompt},
+            ],
+            "response_format": {"type": "json_object"},
+            "temperature": 0.1,
+            "max_tokens": 1024,
+        }
+
+        try:
+            async with httpx.AsyncClient(timeout=45.0) as client:
+                res = await client.post(
+                    f"{self.deepseek_base_url}/chat/completions",
+                    headers=headers,
+                    json=payload,
+                )
+                if res.status_code == 200:
+                    data = res.json()
+                    content = data["choices"][0]["message"]["content"]
+                    cleaned = content.strip()
+                    if "```json" in cleaned:
+                        cleaned = cleaned.split("```json")[1].split("```")[0].strip()
+                    elif "```" in cleaned:
+                        cleaned = cleaned.split("```")[1].split("```")[0].strip()
+                    parsed = json.loads(cleaned)
+                    self._apply_parsed_synthesis(doc, parsed)
+                    logger.info("Successfully synthesized executive summary with DeepSeek.")
+        except Exception as exc:
+            logger.warning(
+                f"DeepSeek report synthesis failed ({exc}); falling back to deterministic report.",
+                exc_info=False,
+            )
+        return doc
+
     def _apply_parsed_synthesis(self, doc: ReportDocument, parsed: dict) -> None:
         if isinstance(parsed, dict) and (
             "executive_summary_text" in parsed or "project_summary" in parsed
@@ -258,6 +314,11 @@ class ReportSynthesizer:
                 doc.project_understanding.business_purpose_note = str(
                     parsed["business_purpose_note"]
                 ).strip()
+
+
+class DeepSeekReportSynthesizer(ReportSynthesizer):
+    def __init__(self, api_key: str | None = None, model: str | None = None) -> None:
+        super().__init__(provider="deepseek", api_key=api_key, model=model)
 
 
 class ClaudeReportSynthesizer(ReportSynthesizer):
@@ -288,11 +349,13 @@ def get_report_synthesizer(
     """
     Factory function returning the configured ReportSynthesizer dynamically based on
     settings.LLM_PROVIDER or explicit provider parameter.
-    Supported: 'groq', 'claude', 'anthropic', 'openrouter', 'offline'.
+    Supported: 'deepseek', 'groq', 'claude', 'anthropic', 'openrouter', 'offline'.
     Raises ValueError for unsupported providers.
     """
     selected_provider = (provider or settings.LLM_PROVIDER or "offline").strip().lower()
-    if selected_provider == "groq":
+    if selected_provider == "deepseek":
+        return DeepSeekReportSynthesizer(api_key=api_key, model=model)
+    elif selected_provider == "groq":
         return GroqReportSynthesizer(api_key=api_key, model=model)
     elif selected_provider == "claude":
         return ClaudeReportSynthesizer(api_key=api_key, model=model)
@@ -306,6 +369,6 @@ def get_report_synthesizer(
         logger.error(f"Unsupported LLM provider for report synthesis: '{selected_provider}'")
         raise ValueError(
             f"Unsupported LLM provider: '{selected_provider}'. "
-            f"Supported providers are: 'groq', 'claude' (or 'anthropic'), 'openrouter', 'offline'."
+            f"Supported providers are: 'deepseek', 'groq', 'claude' (or 'anthropic'), 'openrouter', 'offline'."
         )
 

@@ -141,7 +141,7 @@ void main() {
       final updatedEnv = File('${tempDir.path}/.env').readAsStringSync();
       expect(updatedEnv, contains('POSTGRES_PASSWORD=original_pg_pass_123'));
       expect(updatedEnv, contains('AUTH_SECRET=original_auth_secret_456'));
-      expect(updatedEnv, contains('GROQ_API_KEY=gsk_new_key'));
+      expect(updatedEnv, contains('DEEPSEEK_API_KEY=gsk_new_key'));
     });
   });
 }

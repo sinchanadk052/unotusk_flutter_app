@@ -21,10 +21,10 @@ class _ConfigScreenState extends ConsumerState<ConfigScreen> {
   late final TextEditingController _portController;
   late final TextEditingController _repoUrlController;
   late final TextEditingController _apiKeyController;
-  late final TextEditingController _backupApiKeyController;
+  late final TextEditingController _claudeApiKeyController;
 
   bool _obscurePrimary = true;
-  bool _obscureBackup = true;
+  bool _obscureClaude = true;
 
   @override
   void initState() {
@@ -34,7 +34,7 @@ class _ConfigScreenState extends ConsumerState<ConfigScreen> {
     _portController = TextEditingController(text: config.serverPort.toString());
     _repoUrlController = TextEditingController(text: config.repoUrl);
     _apiKeyController = TextEditingController(text: config.llmApiKey);
-    _backupApiKeyController = TextEditingController(text: config.backupLlmApiKey);
+    _claudeApiKeyController = TextEditingController(text: config.claudeApiKey);
   }
 
   @override
@@ -43,7 +43,7 @@ class _ConfigScreenState extends ConsumerState<ConfigScreen> {
     _portController.dispose();
     _repoUrlController.dispose();
     _apiKeyController.dispose();
-    _backupApiKeyController.dispose();
+    _claudeApiKeyController.dispose();
     super.dispose();
   }
 
@@ -169,7 +169,7 @@ class _ConfigScreenState extends ConsumerState<ConfigScreen> {
               ),
               const SizedBox(height: 16),
 
-              // SECTION 3: Multi-Key LLM Providers & Automatic Failover
+              // SECTION 3: DeepSeek Intelligence Provider & Optional Claude Key
               AppCard(
                 padding: const EdgeInsets.all(22),
                 child: Column(
@@ -180,32 +180,22 @@ class _ConfigScreenState extends ConsumerState<ConfigScreen> {
                         Icon(Icons.auto_awesome_rounded, size: 16, color: palette.accent),
                         const SizedBox(width: 8),
                         Text(
-                          'Primary Intelligence Provider',
+                          'Intelligence Provider & API Keys',
                           style: AppFonts.youngSerif(color: palette.text, fontSize: 16),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
 
-                    // Primary Provider Selector Chips
+                    // Provider Selector Chips
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         _buildProviderChip(
-                          label: 'Groq (openai/gpt-oss-120b)',
-                          isSelected: currentConfig.llmProvider == LlmProviderType.groq,
-                          onTap: () => configNotifier.updateLlmProvider(LlmProviderType.groq),
-                        ),
-                        _buildProviderChip(
-                          label: 'OpenRouter (Multi-model)',
-                          isSelected: currentConfig.llmProvider == LlmProviderType.openrouter,
-                          onTap: () => configNotifier.updateLlmProvider(LlmProviderType.openrouter),
-                        ),
-                        _buildProviderChip(
-                          label: 'Claude 3.5 Sonnet',
-                          isSelected: currentConfig.llmProvider == LlmProviderType.claude,
-                          onTap: () => configNotifier.updateLlmProvider(LlmProviderType.claude),
+                          label: 'DeepSeek (deepseek-chat)',
+                          isSelected: currentConfig.llmProvider == LlmProviderType.deepseek,
+                          onTap: () => configNotifier.updateLlmProvider(LlmProviderType.deepseek),
                         ),
                         _buildProviderChip(
                           label: 'Offline Synth',
@@ -218,7 +208,7 @@ class _ConfigScreenState extends ConsumerState<ConfigScreen> {
 
                     if (currentConfig.llmProvider != LlmProviderType.offline) ...[
                       AppTextField(
-                        label: 'Primary API Key',
+                        label: 'DeepSeek API Key (Primary)',
                         hintText: currentConfig.llmProvider.apiKeyHint,
                         obscureText: _obscurePrimary,
                         controller: _apiKeyController,
@@ -234,78 +224,27 @@ class _ConfigScreenState extends ConsumerState<ConfigScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                    ],
 
-                    Divider(color: palette.div),
-                    const SizedBox(height: 16),
-
-                    // BACKUP FAILOVER SECTION (Multi-Key Support)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.alt_route_rounded, size: 16, color: palette.accent),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Automatic Backup Failover',
-                              style: AppFonts.youngSerif(color: palette.text, fontSize: 15),
-                            ),
-                          ],
-                        ),
-                        Switch.adaptive(
-                          value: currentConfig.enableBackupLlm,
-                          activeThumbColor: palette.accent,
-                          activeTrackColor: palette.accent.withValues(alpha: 0.3),
-                          onChanged: configNotifier.toggleBackupLlm,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'If the primary provider encounters rate limits (HTTP 429) or timeouts, Unotusk automatically fails over to this secondary key.',
-                      style: AppFonts.body(color: palette.textSec, fontSize: 12),
-                    ),
-
-                    if (currentConfig.enableBackupLlm) ...[
-                      const SizedBox(height: 14),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          _buildProviderChip(
-                            label: 'OpenRouter (Backup)',
-                            isSelected: currentConfig.backupLlmProvider == LlmProviderType.openrouter,
-                            onTap: () => configNotifier.updateBackupLlmProvider(LlmProviderType.openrouter),
-                          ),
-                          _buildProviderChip(
-                            label: 'Groq (Backup)',
-                            isSelected: currentConfig.backupLlmProvider == LlmProviderType.groq,
-                            onTap: () => configNotifier.updateBackupLlmProvider(LlmProviderType.groq),
-                          ),
-                          _buildProviderChip(
-                            label: 'Claude (Backup)',
-                            isSelected: currentConfig.backupLlmProvider == LlmProviderType.claude,
-                            onTap: () => configNotifier.updateBackupLlmProvider(LlmProviderType.claude),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
+                      // Optional Claude API Key Slot (kept empty for now)
                       AppTextField(
-                        label: 'Backup API Key',
-                        hintText: currentConfig.backupLlmProvider.apiKeyHint,
-                        obscureText: _obscureBackup,
-                        controller: _backupApiKeyController,
-                        errorText: configState.backupApiKeyError,
-                        onChanged: configNotifier.updateBackupLlmApiKey,
+                        label: 'Claude 3.5 Sonnet API Key (Optional)',
+                        hintText: 'sk-ant-... (leave empty for now)',
+                        obscureText: _obscureClaude,
+                        controller: _claudeApiKeyController,
+                        onChanged: configNotifier.updateClaudeApiKey,
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscureBackup ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                            _obscureClaude ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                             size: 18,
                             color: palette.textSec,
                           ),
-                          onPressed: () => setState(() => _obscureBackup = !_obscureBackup),
+                          onPressed: () => setState(() => _obscureClaude = !_obscureClaude),
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'DeepSeek is configured as the main intelligence provider. Claude can optionally be configured alongside DeepSeek.',
+                        style: AppFonts.body(color: palette.textSec, fontSize: 11.5),
                       ),
                     ],
                   ],

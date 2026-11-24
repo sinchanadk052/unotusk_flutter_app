@@ -5,21 +5,18 @@ class ConfigState {
   final ServerConfig config;
   final String? repoUrlError;
   final String? apiKeyError;
-  final String? backupApiKeyError;
   final String? portError;
 
   const ConfigState({
     required this.config,
     this.repoUrlError,
     this.apiKeyError,
-    this.backupApiKeyError,
     this.portError,
   });
 
   bool get isValid =>
       repoUrlError == null &&
       apiKeyError == null &&
-      backupApiKeyError == null &&
       portError == null &&
       config.repoUrl.isNotEmpty &&
       (config.llmProvider == LlmProviderType.offline || config.llmApiKey.isNotEmpty);
@@ -28,7 +25,6 @@ class ConfigState {
     ServerConfig? config,
     Object? repoUrlError = _sentinel,
     Object? apiKeyError = _sentinel,
-    Object? backupApiKeyError = _sentinel,
     Object? portError = _sentinel,
   }) {
     return ConfigState(
@@ -39,9 +35,6 @@ class ConfigState {
       apiKeyError: identical(apiKeyError, _sentinel)
           ? this.apiKeyError
           : apiKeyError as String?,
-      backupApiKeyError: identical(backupApiKeyError, _sentinel)
-          ? this.backupApiKeyError
-          : backupApiKeyError as String?,
       portError: identical(portError, _sentinel)
           ? this.portError
           : portError as String?,
@@ -111,24 +104,10 @@ class ConfigController extends StateNotifier<ConfigState> {
     }
   }
 
-  void toggleBackupLlm(bool enable) {
-    state = state.copyWith(
-      config: state.config.copyWith(enableBackupLlm: enable),
-      backupApiKeyError: null,
-    );
-  }
-
-  void updateBackupLlmProvider(LlmProviderType provider) {
-    state = state.copyWith(
-      config: state.config.copyWith(backupLlmProvider: provider),
-    );
-  }
-
-  void updateBackupLlmApiKey(String key) {
+  void updateClaudeApiKey(String key) {
     final trimmed = key.trim();
     state = state.copyWith(
-      config: state.config.copyWith(backupLlmApiKey: trimmed),
-      backupApiKeyError: null,
+      config: state.config.copyWith(claudeApiKey: trimmed),
     );
   }
 
