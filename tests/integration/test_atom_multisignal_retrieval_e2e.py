@@ -85,6 +85,10 @@ def sample_atom_environment():
             "symbol_name": "TokenService",
             "author": "Alice",
             "change_type": "ADD",
+            "embedding_provider": "development",
+            "embedding_model": "deterministic-synthesizer-1536",
+            "embedding_dimension": 1536,
+            "is_synthetic": True,
         },
     )
 

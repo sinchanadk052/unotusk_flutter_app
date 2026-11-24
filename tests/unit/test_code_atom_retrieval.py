@@ -33,6 +33,10 @@ def mock_atom_chunk():
         "symbol_name": "validate_jwt_token",
         "author": "Dev",
         "change_type": "ADD",
+        "embedding_provider": "development",
+        "embedding_model": "deterministic-synthesizer-1536",
+        "embedding_dimension": 1536,
+        "is_synthetic": True,
     }
 
     content = (
