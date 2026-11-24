@@ -34,6 +34,10 @@ from apps.api.src.services.code_atom import (
     generate_atom_code_embedding,
     resolve_and_map_atomic_changes,
 )
+from apps.api.src.services.delta_indexing import (
+    DeltaIndexingEngine,
+    IndexingConfigSignature,
+)
 from apps.api.src.services.github_client import GitHubClient
 from apps.api.src.services.parser.dependency_extractor import (
     ExtractedDependency,
@@ -374,6 +378,31 @@ class IngestionService:
             if not github_token:
                 github_token = os.getenv("GITHUB_TOKEN")
 
+            # Concurrency protection: Check if an active snapshot is already running on this repository & branch
+            active_stmt = select(RepositorySnapshot).where(
+                RepositorySnapshot.repository_id == repository.id,
+                RepositorySnapshot.branch == snapshot.branch,
+                RepositorySnapshot.status.in_([
+                    SnapshotStatus.CLONING,
+                    SnapshotStatus.SCANNING,
+                    SnapshotStatus.PARSING,
+                    SnapshotStatus.INDEXING,
+                ]),
+                RepositorySnapshot.id != snapshot.id,
+            )
+            active_res = await session.execute(active_stmt)
+            if active_res.scalar_one_or_none():
+                logger.warning(
+                    "Concurrent snapshot indexing in progress for repo %s on branch %s. Failing snapshot %s safely.",
+                    repository.name,
+                    snapshot.branch,
+                    snapshot.id,
+                )
+                snapshot.status = SnapshotStatus.FAILED
+                snapshot.completed_at = utc_now()
+                await session.commit()
+                return
+
             # Update status to CLONING
             snapshot.status = SnapshotStatus.CLONING
             snapshot.started_at = utc_now()
@@ -663,11 +692,12 @@ class IngestionService:
 
                 await session.flush()
 
-                # Query previous completed snapshot for incremental delta caching
+                # Query previous completed snapshot for incremental delta caching with strict repository and branch isolation
                 prev_snap_query = (
                     select(RepositorySnapshot)
                     .where(
                         RepositorySnapshot.repository_id == snapshot.repository_id,
+                        RepositorySnapshot.branch == snapshot.branch,
                         RepositorySnapshot.status == SnapshotStatus.COMPLETED,
                         RepositorySnapshot.id != snapshot.id,
                     )
@@ -678,6 +708,7 @@ class IngestionService:
                 prev_snap = prev_snap_res.scalar_one_or_none()
 
                 prev_files_by_path: dict[str, RepositoryFile] = {}
+                prev_files_by_id: dict[uuid.UUID, RepositoryFile] = {}
                 prev_symbols_by_file_id: dict[uuid.UUID, list[CodeSymbol]] = {}
                 prev_chunks_by_file_id: dict[uuid.UUID, list[CodeChunk]] = {}
                 prev_deps_by_file_id: dict[uuid.UUID, list[CodeDependency]] = {}
@@ -687,6 +718,7 @@ class IngestionService:
                     pf_res = await session.execute(pf_query)
                     for pf in pf_res.scalars().all():
                         prev_files_by_path[pf.path] = pf
+                        prev_files_by_id[pf.id] = pf
 
                     if prev_files_by_path:
                         prev_f_ids = [f.id for f in prev_files_by_path.values()]
@@ -700,10 +732,12 @@ class IngestionService:
                         for pc in pc_res.scalars().all():
                             prev_chunks_by_file_id.setdefault(pc.file_id, []).append(pc)
 
-                        pd_query = select(CodeDependency).where(CodeDependency.file_id.in_(prev_f_ids))
+                        pd_query = select(CodeDependency).where(CodeDependency.source_file_id.in_(prev_f_ids))
                         pd_res = await session.execute(pd_query)
                         for pd in pd_res.scalars().all():
-                            prev_deps_by_file_id.setdefault(pd.file_id, []).append(pd)
+                            prev_deps_by_file_id.setdefault(pd.source_file_id, []).append(pd)
+
+                indexing_config = IndexingConfigSignature()
 
                 # Second pass: Parse AST for symbols, chunks, and dependencies
                 processed_count = 0
@@ -713,7 +747,30 @@ class IngestionService:
 
                     # Check incremental snapshot delta cache
                     prev_f = prev_files_by_path.get(f_info["path"])
-                    if prev_f and prev_f.content_hash == f_info["content_hash"] and f_info["content_hash"]:
+                    old_chunks = prev_chunks_by_file_id.get(prev_f.id, []) if prev_f else []
+                    prev_chunk_prov = None
+                    if old_chunks and old_chunks[0].embedding is not None:
+                        emb_len = (
+                            len(old_chunks[0].embedding)
+                            if hasattr(old_chunks[0].embedding, "__len__")
+                            else 1536
+                        )
+                        prev_chunk_prov = {
+                            "embedding_provider": "voyage",
+                            "embedding_model": "voyage-code-2",
+                            "embedding_dim": emb_len,
+                        }
+
+                    can_reuse = False
+                    if prev_f and f_info["content_hash"]:
+                        can_reuse, _ = DeltaIndexingEngine.is_file_cache_compatible(
+                            prev_file=prev_f,
+                            curr_content_hash=f_info["content_hash"],
+                            prev_chunk_provenance=prev_chunk_prov,
+                            config=indexing_config,
+                        )
+
+                    if can_reuse and prev_f:
                         sym_id_map: dict[uuid.UUID, uuid.UUID] = {}
                         for old_sym in prev_symbols_by_file_id.get(prev_f.id, []):
                             new_sym_id = uuid.uuid4()
@@ -731,7 +788,7 @@ class IngestionService:
                             session.add(new_sym)
                             created_symbols_list.append((f_info["path"], new_sym))
 
-                        for old_chunk in prev_chunks_by_file_id.get(prev_f.id, []):
+                        for old_chunk in old_chunks:
                             new_chunk = CodeChunk(
                                 id=uuid.uuid4(),
                                 snapshot_id=snapshot.id,
@@ -743,16 +800,25 @@ class IngestionService:
                                 content=old_chunk.content,
                                 start_line=old_chunk.start_line,
                                 end_line=old_chunk.end_line,
+                                commit_sha=snapshot.commit_sha or commit_sha,
+                                commit_message=latest_commit_msg,
                                 embedding=old_chunk.embedding,
                             )
                             session.add(new_chunk)
 
                         for old_dep in prev_deps_by_file_id.get(prev_f.id, []):
+                            new_target_id = None
+                            if old_dep.target_file_id and old_dep.target_file_id in prev_files_by_id:
+                                old_target_f = prev_files_by_id[old_dep.target_file_id]
+                                new_target_f = created_files_map.get(old_target_f.path)
+                                if new_target_f:
+                                    new_target_id = new_target_f.id
+
                             new_dep = CodeDependency(
                                 id=uuid.uuid4(),
                                 source_file_id=repo_file.id,
-                                target_file_id=old_dep.target_file_id,
-                                external_package=old_dep.external_package,
+                                target_file_id=new_target_id,
+                                external_package=old_dep.external_package if not new_target_id else None,
                                 dependency_type=old_dep.dependency_type,
                                 line_number=old_dep.line_number,
                             )
