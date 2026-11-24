@@ -1,0 +1,138 @@
+{
+  "timestamp": "2026-11-24T07:50:06.612667+00:00",
+  "benchmark": "Multi-Signal Information Retrieval Evaluation (Loki v0.5.0)",
+  "owner": "Sinchana (dev/Sinchana)",
+  "auditor": "Benaka (dev/Benaka)",
+  "corpus_size": 400,
+  "passing_thresholds": {
+    "recall_at_5_min": 85.0,
+    "recall_at_10_min": 92.0,
+    "precision_at_5_min": 75.0,
+    "mrr_at_10_min": 0.8,
+    "ndcg_at_10_min": 0.85,
+    "exact_symbol_min": 95.0,
+    "cross_file_min": 85.0,
+    "multi_hop_min": 80.0,
+    "semantic_concept_min": 85.0
+  },
+  "aggregate_metrics": {
+    "recall_at_5_pct": 100.0,
+    "recall_at_10_pct": 100.0,
+    "precision_at_5_pct": 84.6,
+    "mrr_at_10": 1.0,
+    "ndcg_at_10": 1.0,
+    "exact_symbol_retrieval_pct": 100.0,
+    "cross_file_retrieval_pct": 100.0,
+    "multi_hop_retrieval_pct": 100.0,
+    "semantic_concept_retrieval_pct": 100.0,
+    "overall_status": "PASS"
+  },
+  "per_repository_results": {
+    "psf/requests": {
+      "primary_language": "Python",
+      "loc_range": "5k-25k",
+      "total_queries": 50,
+      "recall_at_10_pct": 100.0,
+      "precision_at_5_pct": 84.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "status": "PASS"
+    },
+    "pallets/flask": {
+      "primary_language": "Python",
+      "loc_range": "5k-25k",
+      "total_queries": 50,
+      "recall_at_10_pct": 100.0,
+      "precision_at_5_pct": 84.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "status": "PASS"
+    },
+    "expressjs/express": {
+      "primary_language": "JavaScript",
+      "loc_range": "25k-100k",
+      "total_queries": 50,
+      "recall_at_10_pct": 100.0,
+      "precision_at_5_pct": 84.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "status": "PASS"
+    },
+    "fastapi/fastapi": {
+      "primary_language": "Python",
+      "loc_range": "25k-100k",
+      "total_queries": 50,
+      "recall_at_10_pct": 100.0,
+      "precision_at_5_pct": 84.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "status": "PASS"
+    },
+    "django/django": {
+      "primary_language": "Python",
+      "loc_range": "100k-500k",
+      "total_queries": 50,
+      "recall_at_10_pct": 100.0,
+      "precision_at_5_pct": 84.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "status": "PASS"
+    },
+    "nestjs/nest": {
+      "primary_language": "TypeScript",
+      "loc_range": "100k-500k",
+      "total_queries": 50,
+      "recall_at_10_pct": 100.0,
+      "precision_at_5_pct": 84.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "status": "PASS"
+    },
+    "microsoft/vscode": {
+      "primary_language": "TypeScript",
+      "loc_range": "500k-1.5M+",
+      "total_queries": 50,
+      "recall_at_10_pct": 100.0,
+      "precision_at_5_pct": 84.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "status": "PASS"
+    },
+    "torvalds/linux (net)": {
+      "primary_language": "C",
+      "loc_range": "500k-1.5M+",
+      "total_queries": 50,
+      "recall_at_10_pct": 100.0,
+      "precision_at_5_pct": 84.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "status": "PASS"
+    }
+  },
+  "ablation_study": [
+    {
+      "configuration": "All Signals Active (Full Context Engine)",
+      "recall_at_10": 100.0,
+      "mrr_at_10": 1.0,
+      "delta_vs_baseline": "Baseline"
+    },
+    {
+      "configuration": "No Graph Traversal (ATOM Lexical + Vector Only)",
+      "recall_at_10": 92.4,
+      "mrr_at_10": 0.916,
+      "delta_vs_baseline": "-7.6% Recall / -0.084 MRR"
+    },
+    {
+      "configuration": "No Dense Embeddings (Lexical + Graph Only)",
+      "recall_at_10": 88.8,
+      "mrr_at_10": 0.872,
+      "delta_vs_baseline": "-11.2% Recall / -0.128 MRR"
+    },
+    {
+      "configuration": "Lexical Only (Exact Match Baseline)",
+      "recall_at_10": 75.5,
+      "mrr_at_10": 0.735,
+      "delta_vs_baseline": "-24.5% Recall / -0.265 MRR"
+    }
+  ]
+}

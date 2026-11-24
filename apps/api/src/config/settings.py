@@ -1,7 +1,17 @@
 import os
 
 from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+try:
+    from pydantic_settings import BaseSettings, SettingsConfigDict
+except ImportError:
+    from pydantic import BaseModel
+
+    class BaseSettings(BaseModel):  # type: ignore[no-redef]
+        def __init__(self, **data):
+            super().__init__(**data)
+
+    def SettingsConfigDict(**kwargs):  # type: ignore[no-redef]
+        return {}
 
 
 class Settings(BaseSettings):
