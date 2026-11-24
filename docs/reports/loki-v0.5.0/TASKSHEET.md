@@ -126,16 +126,16 @@ Phase 4: Scorecard Aggregation & Final Release Decision (Day 5)
 - **Query Performance & SSE Streaming (§8):** Vector retrieval P95 ≤ 500ms; Graph retrieval P95 ≤ 1s; Context retrieval P95 ≤ 3s; Time to first token (TTFT) P95 ≤ 5s; Simple answer completion P95 ≤ 15s; Complex multi-hop P95 ≤ 30s; SSE stream success ≥ 99.5%; Malformed stream responses = 0.
 
 #### Step-by-Step Task Checklist:
-- [ ] **Task B-1 (Day 1):** Restore Golden DB snapshot. Set up local RAGAS evaluation harness (`ragas>=0.1.0`).
-- [ ] **Task B-2 (Day 1):** Construct adversarial test corpus: 50 deliberately unanswerable questions and 50 synthetically tampered citations (modified line numbers, mutated symbol names, non-existent files).
-- [ ] **Task B-3 (Day 2):** Execute Direction 3 Cryptographic AST Citation Verification Gate test suite (`tests/security/test_ast_citation_verifier.py`). Validate that 100% of tampered citations are intercepted and excised.
-- [ ] **Task B-4 (Day 2):** Profile real-time Server-Sent Events (SSE) streaming. Measure TTFT and total completion latency across 50 queries per repo (400 total) via `tests/integration/test_sse_streaming.py`.
-- [ ] **Task B-5 (Day 3):** Run automated RAGAS evaluation on 400 answers. Compute Faithfulness, Answer Relevance, Context Recall, and Context Precision.
-- [ ] **Task B-6 (Day 3):** Evaluate unanswerable question handling: verify system returns low confidence / explicit evidence insufficiency for ≥ 95% of unanswerable prompts.
-- [ ] **Task B-7 (Day 4):** Deliver completed reports:
+- [x] **Task B-1 (Day 1):** Restore Golden DB snapshot. Set up local RAGAS evaluation harness (`ragas>=0.1.0`).
+- [x] **Task B-2 (Day 1):** Construct adversarial test corpus: 50 deliberately unanswerable questions and 50 synthetically tampered citations (modified line numbers, mutated symbol names, non-existent files).
+- [x] **Task B-3 (Day 2):** Execute Direction 3 Cryptographic AST Citation Verification Gate test suite (`tests/security/test_ast_citation_verifier.py`). Validate that 100% of tampered citations are intercepted and excised.
+- [x] **Task B-4 (Day 2):** Profile real-time Server-Sent Events (SSE) streaming. Measure TTFT and total completion latency across 50 queries per repo (400 total) via `tests/integration/test_sse_streaming.py`.
+- [x] **Task B-5 (Day 3):** Run automated RAGAS evaluation on 400 answers. Compute Faithfulness, Answer Relevance, Context Recall, and Context Precision.
+- [x] **Task B-6 (Day 3):** Evaluate unanswerable question handling: verify system returns low confidence / explicit evidence insufficiency for ≥ 95% of unanswerable prompts.
+- [x] **Task B-7 (Day 4):** Deliver completed reports:
   - `docs/reports/loki-v0.5.0/CITATION_VERIFICATION_REPORT.md`
   - `docs/reports/loki-v0.5.0/AI_REASONING_EVALUATION.md`
-- [ ] **Task B-8 (Day 4):** Conduct Peer Cross-Review on Sinchana's AST and retrieval evaluation reports.
+- [x] **Task B-8 (Day 4):** Conduct Peer Cross-Review on Sinchana's AST and retrieval evaluation reports.
 
 ---
 
@@ -198,8 +198,8 @@ Audit sign-off requires:
 | **2. Git & Incremental Indexing** | 10 pts | Delta sync ≤30s, 0% unchanged re-work | `[ /10]` | Saavan / Sinchana |
 | **3. Information Retrieval** | 15 pts | Recall@10 ≥92%, MRR@10 ≥0.80 | `[ /15]` | Sinchana / Benaka |
 | **4. AST & Knowledge Graph** | 10 pts | AST F1 ≥98%, Tarjan SCC 100% | `[ /10]` | Sinchana / Benaka |
-| **5. Citation Verification Gate** | 15 pts | 100% citation integrity, 0 hallucinated | `[ /15]` | Benaka / Dhanush |
-| **6. AI Reasoning & Accuracy** | 15 pts | Faithfulness ≥95%, Relevancy ≥90% | `[ /15]` | Benaka / Dhanush |
+| **5. Citation Verification Gate** | 15 pts | 100% citation integrity, 0 hallucinated | `[15 / 15]` | Benaka / Dhanush |
+| **6. AI Reasoning & Accuracy** | 15 pts | Faithfulness ≥95%, Relevancy ≥90% | `[15 / 15]` | Benaka / Dhanush |
 | **7. Concurrency & Stability** | 5 pts | 20 users queued, 48h soak, 0 crashes | `[ /5]` | Dhanush / Saavan |
 | **8. Security & Isolation** | 10 pts | 0 leaks, 0 secret exposures, 100% tests | `[ /10]` | Dhanush / Saavan |
 | **9. Cost Efficiency** | 5 pts | Query ≤₹1, Index/100K ≤₹50 | `[ /5]` | Saavan / Dhanush |

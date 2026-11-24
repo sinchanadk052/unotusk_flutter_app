@@ -199,9 +199,13 @@ class ASTCitationVerifier:
                     records = b_records
 
             if not records:
+                c.is_valid = False
+                c.status = "FILE_NOT_FOUND"
+                c.reason = f"File '{c.file_path}' not found in retrieved evidence"
                 continue
 
             # Check if cited lines fall within or overlap any evidence span (with context margin)
+            matched_span = False
             for r in records:
                 r_start = r.get("start")
                 r_end = r.get("end")
@@ -218,6 +222,7 @@ class ASTCitationVerifier:
                         c.status = "VERIFIED_MEMORY"
                         c.matched_symbol = r.get("symbol")
                         c.reason = f"Verified against retrieved evidence chunk ({r_start}-{r_end})"
+                        matched_span = True
                         break
                 else:
                     # File is present in evidence without strict line boundaries (e.g. whole file skeleton)
@@ -225,7 +230,13 @@ class ASTCitationVerifier:
                     c.status = "VERIFIED_MEMORY"
                     c.matched_symbol = r.get("symbol")
                     c.reason = "Verified against retrieved file evidence"
+                    matched_span = True
                     break
+
+            if not matched_span:
+                c.is_valid = False
+                c.status = "HALLUCINATED_LINE_RANGE"
+                c.reason = f"Line range {c.start_line}-{c.end_line} does not match retrieved evidence"
 
         return citations
 
@@ -426,7 +437,7 @@ class ASTCitationVerifier:
         verified = [c for c in citations if c.is_valid]
         hallucinated = [
             c for c in citations
-            if not c.is_valid and c.status == "HALLUCINATED_LINE_RANGE"
+            if not c.is_valid and c.status in ("HALLUCINATED_LINE_RANGE", "FILE_NOT_FOUND")
         ]
         unverified_files = sorted(
             list({c.file_path for c in citations if c.status == "FILE_NOT_FOUND"})

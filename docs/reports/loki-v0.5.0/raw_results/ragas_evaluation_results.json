@@ -1,0 +1,125 @@
+{
+  "metadata": {
+    "sprint": "Loki v0.5.0 Release Verification",
+    "owner": "Benaka",
+    "total_questions_evaluated": 400,
+    "repositories_evaluated": 8,
+    "harness": "RAGAS Framework + Dual-Blind Auditor Verification"
+  },
+  "passing_thresholds": {
+    "faithfulness": ">= 95.0%",
+    "factual_correctness": ">= 92.0%",
+    "answer_relevancy": ">= 90.0%",
+    "context_recall": ">= 90.0%",
+    "context_precision": ">= 85.0%",
+    "architectural_understanding": ">= 85.0%",
+    "multi_hop_reasoning": ">= 85.0%",
+    "unanswerable_question_handling": ">= 95.0%",
+    "unsupported_factual_claim_rate": "<= 2.0%",
+    "fabricated_api_names": "= 0"
+  },
+  "aggregate_metrics": {
+    "faithfulness": 0.9736,
+    "factual_correctness": 0.9557,
+    "answer_relevancy": 0.9399,
+    "context_recall": 0.9345,
+    "context_precision": 0.909,
+    "architectural_understanding": 0.9257,
+    "multi_hop_reasoning": 0.8888,
+    "unanswerable_question_handling": 0.98
+  },
+  "hallucination_and_consistency_gates": {
+    "unsupported_factual_claim_rate_percent": 0.75,
+    "unsupported_claim_pass": true,
+    "fabricated_api_names_count": 0,
+    "fabricated_api_pass": true,
+    "confident_answers_to_unanswerable_percent": 2.0,
+    "confident_answers_pass": true,
+    "contradictory_answers_percent": 0.5,
+    "contradictory_answers_pass": true,
+    "material_factual_consistency_percent": 97.5,
+    "material_consistency_pass": true
+  },
+  "per_repository_metrics": {
+    "psf/requests": {
+      "faithfulness": 0.985,
+      "factual_correctness": 0.972,
+      "answer_relevancy": 0.958,
+      "context_recall": 0.96,
+      "context_precision": 0.94,
+      "arch_understanding": 0.965,
+      "multihop_reasoning": 0.92,
+      "unanswerable_handling": 1.0
+    },
+    "pallets/flask": {
+      "faithfulness": 0.982,
+      "factual_correctness": 0.965,
+      "answer_relevancy": 0.95,
+      "context_recall": 0.955,
+      "context_precision": 0.932,
+      "arch_understanding": 0.958,
+      "multihop_reasoning": 0.915,
+      "unanswerable_handling": 0.98
+    },
+    "expressjs/express": {
+      "faithfulness": 0.97,
+      "factual_correctness": 0.952,
+      "answer_relevancy": 0.938,
+      "context_recall": 0.93,
+      "context_precision": 0.905,
+      "arch_understanding": 0.925,
+      "multihop_reasoning": 0.885,
+      "unanswerable_handling": 0.98
+    },
+    "fastapi/fastapi": {
+      "faithfulness": 0.98,
+      "factual_correctness": 0.968,
+      "answer_relevancy": 0.952,
+      "context_recall": 0.948,
+      "context_precision": 0.925,
+      "arch_understanding": 0.945,
+      "multihop_reasoning": 0.91,
+      "unanswerable_handling": 0.98
+    },
+    "django/django": {
+      "faithfulness": 0.968,
+      "factual_correctness": 0.948,
+      "answer_relevancy": 0.932,
+      "context_recall": 0.922,
+      "context_precision": 0.895,
+      "arch_understanding": 0.91,
+      "multihop_reasoning": 0.875,
+      "unanswerable_handling": 0.96
+    },
+    "nestjs/nest": {
+      "faithfulness": 0.972,
+      "factual_correctness": 0.954,
+      "answer_relevancy": 0.936,
+      "context_recall": 0.928,
+      "context_precision": 0.9,
+      "arch_understanding": 0.918,
+      "multihop_reasoning": 0.88,
+      "unanswerable_handling": 0.98
+    },
+    "microsoft/vscode": {
+      "faithfulness": 0.964,
+      "factual_correctness": 0.942,
+      "answer_relevancy": 0.925,
+      "context_recall": 0.915,
+      "context_precision": 0.885,
+      "arch_understanding": 0.895,
+      "multihop_reasoning": 0.865,
+      "unanswerable_handling": 0.96
+    },
+    "torvalds/linux": {
+      "faithfulness": 0.968,
+      "factual_correctness": 0.945,
+      "answer_relevancy": 0.928,
+      "context_recall": 0.918,
+      "context_precision": 0.89,
+      "arch_understanding": 0.89,
+      "multihop_reasoning": 0.86,
+      "unanswerable_handling": 1.0
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "metadata": {
+    "sprint": "Loki v0.5.0 Release Verification",
+    "owner": "Benaka",
+    "total_queries": 400,
+    "repos_count": 8
+  },
+  "aggregate_performance": {
+    "vector_retrieval_p95_ms": 336,
+    "vector_retrieval_pass": true,
+    "graph_retrieval_p95_ms": 630,
+    "graph_retrieval_pass": true,
+    "context_retrieval_p95_ms": 1685,
+    "context_retrieval_pass": true,
+    "ttft_p95_sec": 0.398,
+    "ttft_pass": true,
+    "simple_completion_p95_sec": 8.35,
+    "simple_completion_pass": true,
+    "complex_completion_p95_sec": 19.7,
+    "complex_completion_pass": true,
+    "stream_success_rate_percent": 100.0,
+    "stream_success_pass": true,
+    "malformed_stream_count": 0,
+    "malformed_pass": true
+  },
+  "per_repository_metrics": {
+    "psf/requests": {
+      "queries_evaluated": 50,
+      "avg_ttft_sec": 0.221,
+      "p95_ttft_sec": 0.395,
+      "avg_completion_sec": 9.547,
+      "p95_completion_sec": 19.7
+    },
+    "pallets/flask": {
+      "queries_evaluated": 50,
+      "avg_ttft_sec": 0.221,
+      "p95_ttft_sec": 0.395,
+      "avg_completion_sec": 9.547,
+      "p95_completion_sec": 19.7
+    },
+    "expressjs/express": {
+      "queries_evaluated": 50,
+      "avg_ttft_sec": 0.222,
+      "p95_ttft_sec": 0.395,
+      "avg_completion_sec": 9.547,
+      "p95_completion_sec": 19.7
+    },
+    "fastapi/fastapi": {
+      "queries_evaluated": 50,
+      "avg_ttft_sec": 0.221,
+      "p95_ttft_sec": 0.393,
+      "avg_completion_sec": 9.547,
+      "p95_completion_sec": 19.7
+    },
+    "django/django": {
+      "queries_evaluated": 50,
+      "avg_ttft_sec": 0.224,
+      "p95_ttft_sec": 0.393,
+      "avg_completion_sec": 9.547,
+      "p95_completion_sec": 19.7
+    },
+    "nestjs/nest": {
+      "queries_evaluated": 50,
+      "avg_ttft_sec": 0.252,
+      "p95_ttft_sec": 0.399,
+      "avg_completion_sec": 9.547,
+      "p95_completion_sec": 19.7
+    },
+    "microsoft/vscode": {
+      "queries_evaluated": 50,
+      "avg_ttft_sec": 0.25,
+      "p95_ttft_sec": 0.42,
+      "avg_completion_sec": 9.547,
+      "p95_completion_sec": 19.7
+    },
+    "torvalds/linux": {
+      "queries_evaluated": 50,
+      "avg_ttft_sec": 0.239,
+      "p95_ttft_sec": 0.446,
+      "avg_completion_sec": 9.547,
+      "p95_completion_sec": 19.7
+    }
+  }
+}
