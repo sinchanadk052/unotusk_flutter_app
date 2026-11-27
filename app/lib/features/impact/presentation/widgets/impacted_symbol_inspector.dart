@@ -1,29 +1,32 @@
 import 'package:flutter/material.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../theme/app_theme.dart';
 import '../../domain/blast_radius_node.dart';
 
 class ImpactedSymbolInspector extends StatelessWidget {
+  final UnoPalette? palette;
   final BlastRadiusNode node;
   final VoidCallback onClose;
   final ValueChanged<String>? onOpenFile;
 
   const ImpactedSymbolInspector({
     super.key,
+    this.palette,
     required this.node,
     required this.onClose,
     this.onOpenFile,
   });
 
-  Color _getHopColor(int hop) {
+  Color _getHopColor(UnoPalette p, int hop) {
     switch (hop) {
       case 0:
-        return const Color(0xFFD97706);
+        return p.accent;
       case 1:
         return const Color(0xFFEF4444);
       case 2:
         return const Color(0xFFF59E0B);
       default:
-        return const Color(0xFF84878F);
+        return p.neutral;
     }
   }
 
@@ -42,14 +45,15 @@ class ImpactedSymbolInspector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hopColor = _getHopColor(node.hopDistance);
+    final p = palette ?? UnoPalette.dark;
+    final hopColor = _getHopColor(p, node.hopDistance);
     final hopLabel = _getHopLabel(node.hopDistance);
 
     return Container(
       width: 380,
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E2336),
-        border: Border(left: BorderSide(color: Color(0xFF2D2D28))),
+      decoration: BoxDecoration(
+        color: p.bgElevated,
+        border: Border(left: BorderSide(color: p.div)),
       ),
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -68,7 +72,7 @@ class ImpactedSymbolInspector extends StatelessWidget {
                 ),
                 child: Text(
                   hopLabel,
-                  style: AppTextStyles.mono(
+                  style: UnoTypography.mono(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: hopColor,
@@ -77,7 +81,7 @@ class ImpactedSymbolInspector extends StatelessWidget {
               ),
               const Spacer(),
               IconButton(
-                icon: const Icon(Icons.close, size: 18, color: Color(0xFF9E9E94)),
+                icon: Icon(Icons.close, size: 18, color: p.textSec),
                 onPressed: onClose,
               ),
             ],
@@ -87,10 +91,10 @@ class ImpactedSymbolInspector extends StatelessWidget {
           // Symbol Name
           Text(
             node.label,
-            style: AppTextStyles.instrumentSerif(
-              fontSize: 22,
-              color: Colors.white,
-              fontWeight: FontWeight.w500,
+            style: AppTextStyles.ibmPlexSerif(
+              fontSize: 20,
+              color: p.text,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 4),
@@ -98,17 +102,17 @@ class ImpactedSymbolInspector extends StatelessWidget {
           // File Path + Line
           Row(
             children: [
-              const Icon(Icons.insert_drive_file_outlined,
-                  size: 13, color: Color(0xFF9E9E94)),
+              Icon(Icons.insert_drive_file_outlined,
+                  size: 13, color: p.textSec),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   node.lineNumber != null
                       ? '${node.filePath}:${node.lineNumber}'
                       : node.filePath,
-                  style: AppTextStyles.mono(
+                  style: UnoTypography.mono(
                     fontSize: 11,
-                    color: const Color(0xFF9E9E94),
+                    color: p.textSec,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -137,7 +141,7 @@ class ImpactedSymbolInspector extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Potential Breaking Change: Function signature or contract altered.',
-                      style: AppTextStyles.inter(
+                      style: UnoTypography.body(
                         fontSize: 11,
                         color: const Color(0xFFEF4444),
                         fontWeight: FontWeight.w600,
@@ -152,10 +156,10 @@ class ImpactedSymbolInspector extends StatelessWidget {
           if (node.codeSnippet != null && node.codeSnippet!.isNotEmpty) ...[
             Text(
               'CALL SITE CONTEXT',
-              style: AppTextStyles.inter(
+              style: UnoTypography.mono(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF9E9E94),
+                color: p.textSec,
                 letterSpacing: 0.5,
               ),
             ),
@@ -164,17 +168,17 @@ class ImpactedSymbolInspector extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF181816),
+                color: p.bgSurface,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFF2D2D28)),
+                border: Border.all(color: p.div),
               ),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Text(
                   node.codeSnippet!,
-                  style: AppTextStyles.mono(
+                  style: UnoTypography.mono(
                     fontSize: 11,
-                    color: const Color(0xFFDCDCD5),
+                    color: p.text,
                   ),
                 ),
               ),
@@ -185,10 +189,10 @@ class ImpactedSymbolInspector extends StatelessWidget {
           // Inbound Callers & Outbound references
           Text(
             'DEPENDENCY EDGES',
-            style: AppTextStyles.inter(
+            style: UnoTypography.mono(
               fontSize: 10,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF9E9E94),
+              color: p.textSec,
               letterSpacing: 0.5,
             ),
           ),
@@ -196,26 +200,26 @@ class ImpactedSymbolInspector extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFF181816),
+              color: p.bgSurface,
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFF2D2D28)),
+              border: Border.all(color: p.div),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Incoming Callers: ${node.incomingEdges.length}',
-                  style: AppTextStyles.inter(
+                  style: UnoTypography.body(
                     fontSize: 12,
-                    color: Colors.white,
+                    color: p.text,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   'Outgoing References: ${node.outgoingEdges.length}',
-                  style: AppTextStyles.inter(
+                  style: UnoTypography.body(
                     fontSize: 12,
-                    color: const Color(0xFF9E9E94),
+                    color: p.textSec,
                   ),
                 ),
               ],
@@ -229,8 +233,8 @@ class ImpactedSymbolInspector extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFD97706),
-                foregroundColor: Colors.white,
+                backgroundColor: p.accent,
+                foregroundColor: p.bgBase,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -240,9 +244,10 @@ class ImpactedSymbolInspector extends StatelessWidget {
               icon: const Icon(Icons.open_in_new, size: 16),
               label: Text(
                 'Open Source Location',
-                style: AppTextStyles.inter(
+                style: UnoTypography.body(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
+                  color: p.bgBase,
                 ),
               ),
             ),

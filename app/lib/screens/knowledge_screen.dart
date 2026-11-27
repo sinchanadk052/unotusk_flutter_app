@@ -6,10 +6,8 @@ import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/markdown_text.dart';
 import '../features/knowledge/data/decision_repository.dart';
-import '../features/knowledge/domain/adr_model.dart';
 import '../features/knowledge/presentation/widgets/decision_management_view.dart';
 import '../features/ci_gate/application/ci_gate_notifier.dart';
-import '../features/ci_gate/domain/ci_validation_run.dart';
 import '../features/ci_gate/presentation/ci_validation_screen.dart';
 
 /// Knowledge Screen — Project knowledge base, ADRs, business rules, and technical debt notes.
@@ -302,10 +300,13 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: p.accent,
-                foregroundColor: Colors.white,
+                foregroundColor: p.bgBase,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              child: const Text('Save Knowledge'),
+              child: Text(
+                'Save Knowledge',
+                style: TextStyle(color: p.bgBase, fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),
@@ -379,9 +380,9 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildSubViewTab(0, 'Decisions & Constraints (T5)', LucideIcons.scale),
+                  _buildSubViewTab(0, 'Decisions & Constraints', LucideIcons.scale),
                   const SizedBox(width: 4),
-                  _buildSubViewTab(1, 'CI Pre-Merge Audit Gate (T5)', LucideIcons.shieldCheck),
+                  _buildSubViewTab(1, 'CI Pre-Merge Audit Gate', LucideIcons.shieldCheck),
                   const SizedBox(width: 4),
                   _buildSubViewTab(2, 'Legacy Knowledge Base', LucideIcons.bookOpen),
                 ],
@@ -393,6 +394,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
           Expanded(
             child: adrsAsync.when(
               data: (adrs) => DecisionManagementView(
+                palette: p,
                 initialAdrs: adrs,
                 onConstraintAdded: (adr, constraint) async {
                   await ref.read(decisionRepositoryProvider).attachConstraint(
@@ -406,8 +408,34 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               loading: () => const Center(
                 child: CircularProgressIndicator(),
               ),
-              error: (err, _) => DecisionManagementView(
-                initialAdrs: AdrRecord.sampleRecords(projectId: pid),
+              error: (err, _) => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_off, size: 40, color: Color(0xFFEF4444)),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Failed to load ADRs from backend',
+                      style: TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      err.toString(),
+                      style: TextStyle(color: p.textSec, fontSize: 12),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 14),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: p.accent,
+                        foregroundColor: p.bgBase,
+                      ),
+                      onPressed: () => ref.invalidate(projectAdrsProvider(pid)),
+                      icon: Icon(Icons.refresh, size: 14, color: p.bgBase),
+                      label: Text('Retry Connection', style: TextStyle(color: p.bgBase, fontWeight: FontWeight.w600)),
+                    ),
+                  ],
+                ),
               ),
             ),
           )
@@ -415,6 +443,7 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
           Expanded(
             child: ciGateState.runAsync.when(
               data: (run) => CiValidationScreen(
+                palette: p,
                 initialRun: run,
                 onReevaluate: () {
                   ref.read(ciGateNotifierProvider(pid).notifier).loadLatestRun();
@@ -423,8 +452,34 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
               loading: () => const Center(
                 child: CircularProgressIndicator(),
               ),
-              error: (err, _) => CiValidationScreen(
-                initialRun: CiValidationRun.sampleRun(projectId: pid),
+              error: (err, _) => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_off, size: 40, color: Color(0xFFEF4444)),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Failed to load CI validation runs from backend',
+                      style: TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      err.toString(),
+                      style: TextStyle(color: p.textSec, fontSize: 12),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 14),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: p.accent,
+                        foregroundColor: p.bgBase,
+                      ),
+                      onPressed: () => ref.read(ciGateNotifierProvider(pid).notifier).loadLatestRun(),
+                      icon: Icon(Icons.refresh, size: 14, color: p.bgBase),
+                      label: Text('Retry Connection', style: TextStyle(color: p.bgBase, fontWeight: FontWeight.w600)),
+                    ),
+                  ],
+                ),
               ),
             ),
           )
@@ -471,15 +526,15 @@ class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
                     onPressed: _showCreateDialog,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: p.accent,
-                      foregroundColor: Colors.white,
+                      foregroundColor: p.bgBase,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
-                    icon: const Icon(LucideIcons.plus, size: 15),
+                    icon: Icon(LucideIcons.plus, size: 15, color: p.bgBase),
                     label: Text(
                       'Record Knowledge',
-                      style: UnoTypography.body(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: UnoTypography.body(color: p.bgBase, fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],

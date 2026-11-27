@@ -535,7 +535,7 @@ class _AdminScreenState extends State<AdminScreen> {
                       CircleAvatar(
                         radius: 16,
                         backgroundColor: widget.palette.accent,
-                        child: const Text('A', style: TextStyle(color: Colors.white, fontSize: 12)),
+                        child: Text('A', style: TextStyle(color: widget.palette.bgBase, fontSize: 12, fontWeight: FontWeight.bold)),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -588,7 +588,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                           ? m.userName![0]
                                           : 'U')
                                   .toUpperCase(),
-                              style: const TextStyle(color: Colors.white, fontSize: 12),
+                              style: TextStyle(color: widget.palette.bgBase, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                           ),
                           const SizedBox(width: 12),

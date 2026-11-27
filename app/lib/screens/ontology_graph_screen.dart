@@ -7,7 +7,6 @@ import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/mermaid_diagram.dart';
 import '../features/impact/application/impact_notifier.dart';
-import '../features/impact/domain/blast_radius_node.dart';
 import '../features/impact/presentation/impact_graph_viewer.dart';
 
 class OntologyGraphScreen extends ConsumerStatefulWidget {
@@ -314,7 +313,7 @@ flowchart TD
                             const SizedBox(width: 4),
                             _buildViewModeButton('graph', '2D Topology Graph', LucideIcons.gitFork, p),
                             const SizedBox(width: 4),
-                            _buildViewModeButton('impact', 'Blast Radius (T6)', LucideIcons.radar, p),
+                            _buildViewModeButton('impact', 'Blast Radius', LucideIcons.radar, p),
                           ],
                         ),
                       ),
@@ -380,6 +379,7 @@ flowchart TD
                                 final impactState = ref.watch(impactNotifierProvider(pid));
                                 return impactState.graphAsync.when(
                                   data: (graph) => ImpactGraphViewer(
+                                    palette: p,
                                     graph: graph,
                                     onDepthChanged: (newDepth) {
                                       ref.read(impactNotifierProvider(pid).notifier).setDepth(newDepth);
@@ -389,9 +389,34 @@ flowchart TD
                                   loading: () => const Center(
                                     child: CircularProgressIndicator(),
                                   ),
-                                  error: (err, stack) => ImpactGraphViewer(
-                                    graph: BlastRadiusGraph.sample(),
-                                    onOpenFile: widget.onNavigateToFile,
+                                  error: (err, stack) => Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.cloud_off, size: 40, color: Color(0xFFEF4444)),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          'Failed to load structural impact analysis',
+                                          style: TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w600),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          err.toString(),
+                                          style: TextStyle(color: p.textSec, fontSize: 12),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 14),
+                                        ElevatedButton.icon(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: p.accent,
+                                            foregroundColor: p.bgBase,
+                                          ),
+                                          onPressed: () => ref.read(impactNotifierProvider(pid).notifier).loadBlastRadius(),
+                                          icon: Icon(Icons.refresh, size: 14, color: p.bgBase),
+                                          label: Text('Retry Connection', style: TextStyle(color: p.bgBase, fontWeight: FontWeight.w600)),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 );
                               },
@@ -455,11 +480,11 @@ flowchart TD
                                         const SizedBox(height: 16),
                                         ElevatedButton.icon(
                                           onPressed: () => _loadOntology(),
-                                          icon: const Icon(LucideIcons.refreshCw, size: 13),
-                                          label: const Text('Refresh Architecture'),
+                                          icon: Icon(LucideIcons.refreshCw, size: 13, color: p.bgBase),
+                                          label: Text('Refresh Architecture', style: TextStyle(color: p.bgBase, fontWeight: FontWeight.w600)),
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: p.accent,
-                                            foregroundColor: Colors.white,
+                                            foregroundColor: p.bgBase,
                                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                                           ),
                                         ),

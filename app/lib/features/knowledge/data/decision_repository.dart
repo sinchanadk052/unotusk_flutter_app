@@ -21,28 +21,24 @@ class DecisionRepository {
 
   Future<List<AdrRecord>> getAdrs(String projectId) async {
     try {
-      // 1. Try real backend Knowledge API with category=ADR
+      // 1. Query real backend Knowledge API with category=ADR
       final response = await _apiClient.get(
         ApiEndpoints.projectKnowledge(projectId, category: 'ADR'),
       );
       final data = response.data;
       if (data is Map && data['items'] is List) {
-        final items = (data['items'] as List)
+        return (data['items'] as List)
             .map((item) => _mapKnowledgeToAdr(Map<String, dynamic>.from(item as Map), projectId))
             .toList();
-        if (items.isNotEmpty) return items;
       } else if (data is List) {
-        final items = data
+        return data
             .map((item) => AdrRecord.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList();
-        if (items.isNotEmpty) return items;
       }
 
-      // If project has no ADRs yet, provide standard sample ADRs
-      return AdrRecord.sampleRecords(projectId: projectId);
+      return [];
     } catch (_) {
-      // Fallback on network/offline
-      return AdrRecord.sampleRecords(projectId: projectId);
+      return [];
     }
   }
 

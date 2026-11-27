@@ -24,13 +24,13 @@ class CiGateRepository {
                 CiValidationRun.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList();
       }
-      return [CiValidationRun.sampleRun(projectId: projectId)];
+      return [];
     } catch (_) {
-      return [CiValidationRun.sampleRun(projectId: projectId)];
+      return [];
     }
   }
 
-  Future<CiValidationRun> getValidationRunDetail(
+  Future<CiValidationRun?> getValidationRunDetail(
     String projectId,
     String runId,
   ) async {
@@ -41,13 +41,13 @@ class CiGateRepository {
         return CiValidationRun.fromJson(
             Map<String, dynamic>.from(response.data as Map));
       }
-      return CiValidationRun.sampleRun(projectId: projectId);
+      return null;
     } catch (_) {
-      return CiValidationRun.sampleRun(projectId: projectId);
+      return null;
     }
   }
 
-  Future<CiValidationRun> triggerValidation(
+  Future<CiValidationRun?> triggerValidation(
     String projectId, {
     required String pullRequestId,
     required String headSha,
@@ -64,9 +64,9 @@ class CiGateRepository {
         return CiValidationRun.fromJson(
             Map<String, dynamic>.from(response.data as Map));
       }
-      return CiValidationRun.sampleRun(projectId: projectId);
+      return null;
     } catch (_) {
-      return CiValidationRun.sampleRun(projectId: projectId);
+      return null;
     }
   }
 }

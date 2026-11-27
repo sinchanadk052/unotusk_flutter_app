@@ -1,32 +1,38 @@
 import 'package:flutter/material.dart';
-import '../../../../app/theme/app_text_styles.dart';
+import '../../../../theme/app_theme.dart';
 
 class BlastRadiusControls extends StatelessWidget {
+  final UnoPalette? palette;
   final int currentDepth;
   final ValueChanged<int> onDepthChanged;
   final bool showBreakingOnly;
   final ValueChanged<bool> onToggleBreakingOnly;
   final VoidCallback onResetZoom;
   final VoidCallback? onExport;
+  final VoidCallback? onFullscreen;
 
   const BlastRadiusControls({
     super.key,
+    this.palette,
     required this.currentDepth,
     required this.onDepthChanged,
     required this.showBreakingOnly,
     required this.onToggleBreakingOnly,
     required this.onResetZoom,
     this.onExport,
+    this.onFullscreen,
   });
 
   @override
   Widget build(BuildContext context) {
+    final p = palette ?? UnoPalette.dark;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF22221F),
+        color: p.bgSurface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF2D2D28)),
+        border: Border.all(color: p.div),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,10 +47,10 @@ class BlastRadiusControls extends StatelessWidget {
                 children: [
                   Text(
                     'BLAST RADIUS DEPTH',
-                    style: AppTextStyles.inter(
+                    style: UnoTypography.mono(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF9E9E94),
+                      color: p.textSec,
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -53,10 +59,10 @@ class BlastRadiusControls extends StatelessWidget {
                     children: [
                       Text(
                         '$currentDepth / 5 Hops',
-                        style: AppTextStyles.inter(
+                        style: UnoTypography.body(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFFD97706),
+                          color: p.accent,
                         ),
                       ),
                     ],
@@ -69,10 +75,10 @@ class BlastRadiusControls extends StatelessWidget {
               Expanded(
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: const Color(0xFFD97706),
-                    inactiveTrackColor: const Color(0xFF2D2D28),
-                    thumbColor: const Color(0xFFD97706),
-                    overlayColor: const Color(0xFFD97706).withValues(alpha: 0.16),
+                    activeTrackColor: p.accent,
+                    inactiveTrackColor: p.div,
+                    thumbColor: p.accent,
+                    overlayColor: p.accent.withValues(alpha: 0.16),
                     trackHeight: 3.5,
                   ),
                   child: Slider(
@@ -97,12 +103,12 @@ class BlastRadiusControls extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: showBreakingOnly
                         ? const Color(0xFFEF4444).withValues(alpha: 0.14)
-                        : const Color(0xFF181816),
+                        : p.bgElevated,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: showBreakingOnly
                           ? const Color(0xFFEF4444)
-                          : const Color(0xFF2D2D28),
+                          : p.div,
                     ),
                   ),
                   child: Row(
@@ -114,19 +120,19 @@ class BlastRadiusControls extends StatelessWidget {
                         size: 14,
                         color: showBreakingOnly
                             ? const Color(0xFFEF4444)
-                            : const Color(0xFF9E9E94),
+                            : p.textSec,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         'Breaking Only',
-                        style: AppTextStyles.inter(
+                        style: UnoTypography.body(
                           fontSize: 11,
                           fontWeight: showBreakingOnly
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: showBreakingOnly
                               ? const Color(0xFFEF4444)
-                              : const Color(0xFF9E9E94),
+                              : p.textSec,
                         ),
                       ),
                     ],
@@ -137,8 +143,8 @@ class BlastRadiusControls extends StatelessWidget {
 
               // Reset Zoom
               IconButton(
-                icon: const Icon(Icons.fit_screen_outlined,
-                    size: 18, color: Color(0xFF9E9E94)),
+                icon: Icon(Icons.fit_screen_outlined,
+                    size: 18, color: p.textSec),
                 tooltip: 'Recenter & Reset View',
                 onPressed: onResetZoom,
               ),
@@ -146,10 +152,20 @@ class BlastRadiusControls extends StatelessWidget {
               if (onExport != null) ...[
                 const SizedBox(width: 4),
                 IconButton(
-                  icon: const Icon(Icons.file_download_outlined,
-                      size: 18, color: Color(0xFF9E9E94)),
+                  icon: Icon(Icons.file_download_outlined,
+                      size: 18, color: p.textSec),
                   tooltip: 'Export Graph Snapshot',
                   onPressed: onExport,
+                ),
+              ],
+
+              if (onFullscreen != null) ...[
+                const SizedBox(width: 4),
+                IconButton(
+                  icon: Icon(Icons.fullscreen,
+                      size: 20, color: p.textSec),
+                  tooltip: 'Fullscreen (double-click canvas)',
+                  onPressed: onFullscreen,
                 ),
               ],
             ],
@@ -163,16 +179,16 @@ class BlastRadiusControls extends StatelessWidget {
             child: Row(
               children: [
                 _buildLegendItem(
-                    color: const Color(0xFFD97706), label: 'Root (0-Hop)'),
+                    p: p, color: p.accent, label: 'Root (0-Hop)'),
                 const SizedBox(width: 12),
                 _buildLegendItem(
-                    color: const Color(0xFFEF4444), label: 'Direct (1-Hop)'),
+                    p: p, color: const Color(0xFFEF4444), label: 'Direct (1-Hop)'),
                 const SizedBox(width: 12),
                 _buildLegendItem(
-                    color: const Color(0xFFF59E0B), label: 'Indirect (2-Hop)'),
+                    p: p, color: const Color(0xFFF59E0B), label: 'Indirect (2-Hop)'),
                 const SizedBox(width: 12),
                 _buildLegendItem(
-                    color: const Color(0xFF84878F), label: 'Cascade (3+ Hop)'),
+                    p: p, color: p.neutral, label: 'Cascade (3+ Hop)'),
               ],
             ),
           ),
@@ -181,7 +197,7 @@ class BlastRadiusControls extends StatelessWidget {
     );
   }
 
-  Widget _buildLegendItem({required Color color, required String label}) {
+  Widget _buildLegendItem({required UnoPalette p, required Color color, required String label}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -193,9 +209,9 @@ class BlastRadiusControls extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: AppTextStyles.inter(
+          style: UnoTypography.mono(
             fontSize: 11,
-            color: const Color(0xFF9E9E94),
+            color: p.textSec,
           ),
         ),
       ],

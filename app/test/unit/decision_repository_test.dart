@@ -87,6 +87,12 @@ void main() {
       expect(mockClient.lastPath, '/projects/proj-123/knowledge?category=ADR');
     });
 
+    test('getAdrs returns empty list without dummy fallback when project has no ADRs', () async {
+      mockClient.mockResponseData = {'items': []};
+      final results = await repo.getAdrs('proj-empty');
+      expect(results, isEmpty);
+    });
+
     test('attachConstraint sends constraint JSON payload to correct endpoint',
         () async {
       const constraint = AdrConstraint(

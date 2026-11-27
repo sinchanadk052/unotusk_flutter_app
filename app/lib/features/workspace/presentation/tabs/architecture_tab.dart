@@ -33,7 +33,7 @@ class _ArchitectureTabState extends ConsumerState<ArchitectureTab> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   ComponentNode? _selectedComponent;
-  int _activeSubViewIndex = 0; // 0: Component Architecture, 1: Blast Radius & Impact (T6)
+  int _activeSubViewIndex = 0; // 0: Component Architecture, 1: Blast Radius & Impact
 
   @override
   void dispose() {
@@ -127,7 +127,7 @@ class _ArchitectureTabState extends ConsumerState<ArchitectureTab> {
               children: [
                 _buildSubViewButton(0, 'Component Architecture', Icons.hub_outlined),
                 const SizedBox(width: 4),
-                _buildSubViewButton(1, 'Blast Radius & Impact (T6)', Icons.radar_outlined),
+                _buildSubViewButton(1, 'Blast Radius & Impact', Icons.radar_outlined),
               ],
             ),
           ),
@@ -139,7 +139,7 @@ class _ArchitectureTabState extends ConsumerState<ArchitectureTab> {
                 final impactState =
                     ref.watch(impactNotifierProvider(widget.projectId));
                 final graph =
-                    impactState.graphAsync.value ?? BlastRadiusGraph.sample();
+                    impactState.graphAsync.value ?? BlastRadiusGraph.empty();
                 return ImpactGraphViewer(
                   graph: graph,
                   onDepthChanged: (newDepth) {

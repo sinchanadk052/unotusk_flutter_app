@@ -4,7 +4,7 @@ import '../domain/ci_validation_run.dart';
 import '../domain/violation_detail.dart';
 
 class CiGateState {
-  final AsyncValue<CiValidationRun> runAsync;
+  final AsyncValue<CiValidationRun?> runAsync;
   final List<CiValidationRun> historyRuns;
   final String filterClassification; // 'ALL', 'NEW', 'DEBT'
   final String searchQuery;
@@ -17,7 +17,7 @@ class CiGateState {
   });
 
   CiGateState copyWith({
-    AsyncValue<CiValidationRun>? runAsync,
+    AsyncValue<CiValidationRun?>? runAsync,
     List<CiValidationRun>? historyRuns,
     String? filterClassification,
     String? searchQuery,
@@ -77,10 +77,9 @@ class CiGateNotifier extends StateNotifier<CiGateState> {
           historyRuns: runs,
         );
       } else {
-        final sample = CiValidationRun.sampleRun(projectId: _projectId);
         state = state.copyWith(
-          runAsync: AsyncValue.data(sample),
-          historyRuns: [sample],
+          runAsync: const AsyncValue.data(null),
+          historyRuns: const [],
         );
       }
     } catch (e, st) {
@@ -109,10 +108,16 @@ class CiGateNotifier extends StateNotifier<CiGateState> {
         pullRequestId: pullRequestId,
         headSha: headSha,
       );
-      state = state.copyWith(
-        runAsync: AsyncValue.data(run),
-        historyRuns: [run, ...state.historyRuns],
-      );
+      if (run != null) {
+        state = state.copyWith(
+          runAsync: AsyncValue.data(run),
+          historyRuns: [run, ...state.historyRuns],
+        );
+      } else {
+        state = state.copyWith(
+          runAsync: const AsyncValue.data(null),
+        );
+      }
     } catch (e, st) {
       state = state.copyWith(runAsync: AsyncValue.error(e, st));
     }

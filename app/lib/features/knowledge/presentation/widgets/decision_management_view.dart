@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../theme/app_theme.dart';
 import '../../domain/adr_model.dart';
 import 'adr_constraint_modal.dart';
 
 class DecisionManagementView extends StatefulWidget {
+  final UnoPalette? palette;
   final List<AdrRecord> initialAdrs;
   final ValueChanged<List<AdrRecord>>? onAdrsChanged;
   final void Function(AdrRecord adr, AdrConstraint constraint)?
@@ -11,6 +14,7 @@ class DecisionManagementView extends StatefulWidget {
 
   const DecisionManagementView({
     super.key,
+    this.palette,
     this.initialAdrs = const [],
     this.onAdrsChanged,
     this.onConstraintAdded,
@@ -21,6 +25,8 @@ class DecisionManagementView extends StatefulWidget {
 }
 
 class _DecisionManagementViewState extends State<DecisionManagementView> {
+  UnoPalette get p => widget.palette ?? UnoPalette.dark;
+
   late List<AdrRecord> _adrs;
   String _selectedFilter = 'ALL';
   String _searchQuery = '';
@@ -29,13 +35,13 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
   @override
   void initState() {
     super.initState();
-    _adrs = List.from(widget.initialAdrs.isEmpty ? _mockDefaultAdrs() : widget.initialAdrs);
+    _adrs = List.from(widget.initialAdrs);
   }
 
   @override
   void didUpdateWidget(covariant DecisionManagementView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialAdrs.isNotEmpty && widget.initialAdrs != oldWidget.initialAdrs) {
+    if (widget.initialAdrs != oldWidget.initialAdrs) {
       setState(() {
         _adrs = List.from(widget.initialAdrs);
       });
@@ -76,6 +82,7 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
   Future<void> _openConstraintModal(AdrRecord adr) async {
     final constraint = await AdrConstraintModal.show(
       context,
+      palette: p,
       adrTitle: adr.title,
     );
     if (constraint != null) {
@@ -98,14 +105,14 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
       builder: (ctx) {
         final controller = TextEditingController();
         return AlertDialog(
-          backgroundColor: const Color(0xFF181816),
+          backgroundColor: p.bgElevated,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: Color(0xFF2D2D28)),
+            side: BorderSide(color: p.div),
           ),
           title: Text(
             'Supersede Decision Record',
-            style: AppTextStyles.instrumentSerif(fontSize: 18, color: Colors.white),
+            style: AppTextStyles.ibmPlexSerif(fontSize: 18, color: p.text),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -113,18 +120,21 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
             children: [
               Text(
                 'Mark "${adr.title}" as superseded by an updated architectural decision.',
-                style: AppTextStyles.inter(fontSize: 12, color: const Color(0xFF9E9E94)),
+                style: UnoTypography.body(fontSize: 12, color: p.textSec),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: controller,
-                style: AppTextStyles.inter(fontSize: 13, color: Colors.white),
+                style: UnoTypography.body(fontSize: 13, color: p.text),
                 decoration: InputDecoration(
                   hintText: 'Superseding ADR ID (e.g. ADR-014)',
-                  hintStyle: AppTextStyles.inter(color: const Color(0xFF5A5A52)),
+                  hintStyle: UnoTypography.body(color: p.textSec, fontSize: 13),
                   filled: true,
-                  fillColor: const Color(0xFF22221F),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  fillColor: p.bgSurface,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.div)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.div)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.accent)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
               ),
             ],
@@ -132,10 +142,10 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel', style: AppTextStyles.inter(color: const Color(0xFF9E9E94))),
+              child: Text('Cancel', style: UnoTypography.body(color: p.textSec, fontSize: 13)),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD97706)),
+              style: ElevatedButton.styleFrom(backgroundColor: p.accent, foregroundColor: p.bgBase),
               onPressed: () {
                 final targetId = controller.text.trim();
                 if (targetId.isNotEmpty) {
@@ -152,7 +162,7 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
                   Navigator.of(ctx).pop();
                 }
               },
-              child: const Text('Confirm Supersede', style: TextStyle(color: Colors.white)),
+              child: const Text('Confirm Supersede', style: TextStyle(fontWeight: FontWeight.w600)),
             ),
           ],
         );
@@ -167,14 +177,14 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
         final pathController = TextEditingController();
         final rationaleController = TextEditingController();
         return AlertDialog(
-          backgroundColor: const Color(0xFF181816),
+          backgroundColor: p.bgElevated,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: Color(0xFF2D2D28)),
+            side: BorderSide(color: p.div),
           ),
           title: Text(
             'Add Time-Bounded Exception Waiver',
-            style: AppTextStyles.instrumentSerif(fontSize: 18, color: Colors.white),
+            style: AppTextStyles.ibmPlexSerif(fontSize: 18, color: p.text),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -182,31 +192,37 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
             children: [
               Text(
                 'Temporarily waive constraint checks for a specific file or module path.',
-                style: AppTextStyles.inter(fontSize: 12, color: const Color(0xFF9E9E94)),
+                style: UnoTypography.body(fontSize: 12, color: p.textSec),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: pathController,
-                style: AppTextStyles.inter(fontSize: 13, color: Colors.white),
+                style: UnoTypography.mono(fontSize: 12, color: p.text),
                 decoration: InputDecoration(
                   hintText: 'Waived Path (e.g. legacy/payments/old_gateway.py)',
-                  hintStyle: AppTextStyles.inter(color: const Color(0xFF5A5A52)),
+                  hintStyle: UnoTypography.mono(color: p.textSec, fontSize: 11),
                   filled: true,
-                  fillColor: const Color(0xFF22221F),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  fillColor: p.bgSurface,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.div)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.div)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.accent)),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: rationaleController,
                 maxLines: 2,
-                style: AppTextStyles.inter(fontSize: 13, color: Colors.white),
+                style: UnoTypography.body(fontSize: 12, color: p.text),
                 decoration: InputDecoration(
                   hintText: 'Waiver Rationale / Migration Target...',
-                  hintStyle: AppTextStyles.inter(color: const Color(0xFF5A5A52)),
+                  hintStyle: UnoTypography.body(color: p.textSec, fontSize: 12),
                   filled: true,
-                  fillColor: const Color(0xFF22221F),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  fillColor: p.bgSurface,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.div)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.div)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: p.accent)),
+                  contentPadding: const EdgeInsets.all(10),
                 ),
               ),
             ],
@@ -214,10 +230,10 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('Cancel', style: AppTextStyles.inter(color: const Color(0xFF9E9E94))),
+              child: Text('Cancel', style: UnoTypography.body(color: p.textSec, fontSize: 13)),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD97706)),
+              style: ElevatedButton.styleFrom(backgroundColor: p.accent, foregroundColor: p.bgBase),
               onPressed: () {
                 final path = pathController.text.trim();
                 if (path.isNotEmpty) {
@@ -226,7 +242,7 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
                     constraintId: adr.constraints.isNotEmpty ? adr.constraints.first.id : 'general',
                     waivedPath: path,
                     rationale: rationaleController.text.trim(),
-                    approvedBy: 'Sinchana (Architect)',
+                    approvedBy: 'Architect',
                     expiresAt: DateTime.now().add(const Duration(days: 30)),
                   );
                   setState(() {
@@ -240,7 +256,7 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
                   Navigator.of(ctx).pop();
                 }
               },
-              child: const Text('Grant Waiver', style: TextStyle(color: Colors.white)),
+              child: const Text('Grant Waiver', style: TextStyle(fontWeight: FontWeight.w600)),
             ),
           ],
         );
@@ -253,42 +269,42 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
     final adrs = _filteredAdrs;
 
     return Container(
-      color: const Color(0xFF181816),
+      color: p.bgBase,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Toolbar: Search + Filter Chips
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             child: Row(
               children: [
                 // Search Field
                 Expanded(
                   child: Container(
-                    height: 40,
+                    height: 36,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF22221F),
+                      color: p.bgElevated,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF2D2D28)),
+                      border: Border.all(color: p.div),
                     ),
                     child: TextField(
                       controller: _searchController,
-                      style: AppTextStyles.inter(fontSize: 13, color: Colors.white),
+                      style: UnoTypography.body(fontSize: 13, color: p.text),
                       onChanged: (v) => setState(() => _searchQuery = v),
                       decoration: InputDecoration(
                         hintText: 'Search architectural decisions, rules, patterns...',
-                        hintStyle: AppTextStyles.inter(
-                          fontSize: 13,
-                          color: const Color(0xFF5A5A52),
+                        hintStyle: UnoTypography.body(
+                          fontSize: 12,
+                          color: p.textSec,
                         ),
-                        prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF9E9E94)),
+                        prefixIcon: Icon(LucideIcons.search, size: 16, color: p.textSec),
                         border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 8),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
 
                 // Filter Chips
                 SingleChildScrollView(
@@ -309,7 +325,7 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
             ),
           ),
 
-          const Divider(color: Color(0xFF2D2D28), height: 1),
+          Divider(color: p.div, height: 1),
 
           // ADR List
           Expanded(
@@ -318,7 +334,7 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
                 : ListView.separated(
                     padding: const EdgeInsets.all(20),
                     itemCount: adrs.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 16),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, idx) => _buildAdrCard(adrs[idx]),
                   ),
           ),
@@ -333,20 +349,20 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
       onTap: () => setState(() => _selectedFilter = key),
       borderRadius: BorderRadius.circular(8),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFD97706).withValues(alpha: 0.16) : const Color(0xFF22221F),
+          color: isSelected ? p.accent.withValues(alpha: 0.16) : p.bgSurface,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? const Color(0xFFD97706) : const Color(0xFF2D2D28),
+            color: isSelected ? p.accent : p.div,
           ),
         ),
         child: Text(
           label,
-          style: AppTextStyles.inter(
+          style: UnoTypography.body(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? const Color(0xFFD97706) : const Color(0xFF9E9E94),
+            color: isSelected ? p.accent : p.textSec,
           ),
         ),
       ),
@@ -357,13 +373,13 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
     Color statusColor;
     switch (adr.status) {
       case AdrStatus.approved:
-        statusColor = const Color(0xFF10B981);
+        statusColor = p.live;
         break;
       case AdrStatus.draft:
         statusColor = const Color(0xFFF59E0B);
         break;
       case AdrStatus.superseded:
-        statusColor = const Color(0xFF84878F);
+        statusColor = p.neutral;
         break;
       case AdrStatus.rejected:
         statusColor = const Color(0xFFEF4444);
@@ -372,9 +388,9 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF22221F),
+        color: p.bgSurface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF2D2D28)),
+        border: Border.all(color: p.div),
       ),
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -390,35 +406,36 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
                   children: [
                     Text(
                       adr.title,
-                      style: AppTextStyles.instrumentSerif(
-                        fontSize: 19,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
+                      style: AppTextStyles.ibmPlexSerif(
+                        fontSize: 18,
+                        color: p.text,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Author: ${adr.author} • Updated: ${_formatDate(adr.updatedAt)}',
-                      style: AppTextStyles.inter(
+                      style: UnoTypography.mono(
                         fontSize: 11,
-                        color: const Color(0xFF9E9E94),
+                        color: p.textSec,
                       ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 12),
               // Status Badge
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   adr.status.displayName,
-                  style: AppTextStyles.inter(
-                    fontSize: 11,
+                  style: UnoTypography.mono(
+                    fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: statusColor,
                   ),
@@ -431,10 +448,10 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
           // Context & Decision Summary
           Text(
             adr.decision,
-            style: AppTextStyles.inter(
+            style: UnoTypography.body(
               fontSize: 13,
-              color: const Color(0xFFDCDCD5),
-              height: 1.4,
+              color: p.textSec,
+              height: 1.45,
             ),
           ),
 
@@ -442,70 +459,78 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.history_toggle_off, size: 14, color: Color(0xFF84878F)),
+                Icon(LucideIcons.history, size: 14, color: p.neutral),
                 const SizedBox(width: 6),
                 Text(
                   'Superseded by decision: ${adr.supersedingAdrId}',
-                  style: AppTextStyles.inter(
+                  style: UnoTypography.mono(
                     fontSize: 11,
-                    color: const Color(0xFF84878F),
-                  ).copyWith(fontStyle: FontStyle.italic),
+                    color: p.neutral,
+                  ),
                 ),
               ],
             ),
           ],
 
-          const SizedBox(height: 16),
+          if (adr.exceptions.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF59E0B).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(LucideIcons.shieldAlert, size: 14, color: Color(0xFFF59E0B)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${adr.exceptions.length} Active Exception Waiver(s) granted on this decision.',
+                      style: UnoTypography.body(fontSize: 11, color: const Color(0xFFF59E0B)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 14),
 
           // Constraints Section
           Row(
             children: [
               Text(
                 'FORMAL CONSTRAINTS (${adr.constraints.length})',
-                style: AppTextStyles.inter(
-                  fontSize: 11,
+                style: UnoTypography.mono(
+                  fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF9E9E94),
-                  letterSpacing: 0.5,
+                  color: p.textSec,
+                  letterSpacing: 0.6,
                 ),
               ),
-              const Spacer(),
-              if (adr.exceptions.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    '${adr.exceptions.length} Active Waiver',
-                    style: AppTextStyles.inter(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFFF59E0B),
-                    ),
-                  ),
-                ),
             ],
           ),
           const SizedBox(height: 8),
 
           if (adr.constraints.isEmpty)
             Container(
-              padding: const EdgeInsets.all(12),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF181816),
+                color: p.bgElevated,
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0xFF2D2D28)),
+                border: Border.all(color: p.div),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, size: 16, color: Color(0xFF9E9E94)),
+                  Icon(LucideIcons.info, size: 15, color: p.textSec),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'No formal machine-executable constraints attached to this decision yet.',
-                      style: AppTextStyles.inter(fontSize: 12, color: const Color(0xFF9E9E94)),
+                      style: UnoTypography.body(fontSize: 12, color: p.textSec),
                     ),
                   ),
                 ],
@@ -516,7 +541,7 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
               children: adr.constraints.map((c) => _buildConstraintItem(c)).toList(),
             ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
           // Card Action Buttons
           Wrap(
@@ -527,45 +552,46 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
             children: [
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF2D2D28)),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  side: BorderSide(color: p.div),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 onPressed: () => _addWaiverException(adr),
-                icon: const Icon(Icons.shield_outlined, size: 14, color: Color(0xFF9E9E94)),
+                icon: Icon(LucideIcons.shield, size: 13, color: p.textSec),
                 label: Text(
                   'Add Waiver',
-                  style: AppTextStyles.inter(fontSize: 12, color: const Color(0xFF9E9E94)),
+                  style: UnoTypography.body(fontSize: 12, color: p.textSec),
                 ),
               ),
               if (adr.status != AdrStatus.superseded) ...[
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF2D2D28)),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    side: BorderSide(color: p.div),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                   onPressed: () => _markSuperseded(adr),
-                  icon: const Icon(Icons.archive_outlined, size: 14, color: Color(0xFF84878F)),
+                  icon: Icon(LucideIcons.archive, size: 13, color: p.neutral),
                   label: Text(
                     'Supersede',
-                    style: AppTextStyles.inter(fontSize: 12, color: const Color(0xFF84878F)),
+                    style: UnoTypography.body(fontSize: 12, color: p.neutral),
                   ),
                 ),
               ],
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFD97706),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  backgroundColor: p.accent,
+                  foregroundColor: p.bgBase,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 onPressed: () => _openConstraintModal(adr),
-                icon: const Icon(Icons.add, size: 14),
+                icon: const Icon(LucideIcons.plus, size: 14),
                 label: Text(
                   'Add Constraint',
-                  style: AppTextStyles.inter(
+                  style: UnoTypography.body(
                     fontSize: 12,
+                    color: p.bgBase,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -582,23 +608,23 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF181816),
+        color: p.bgElevated,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFF2D2D28)),
+        border: Border.all(color: p.div),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: const Color(0xFFD97706).withValues(alpha: 0.14),
+              color: const Color(0xFFE8A455).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               c.type.displayName,
-              style: AppTextStyles.mono(
+              style: UnoTypography.mono(
                 fontSize: 10,
-                color: const Color(0xFFD97706),
+                color: const Color(0xFFE8A455),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -607,7 +633,7 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
           Expanded(
             child: Text(
               '${c.name}: ${c.sourcePattern} ──> ${c.targetPattern}',
-              style: AppTextStyles.mono(fontSize: 11, color: const Color(0xFFDCDCD5)),
+              style: UnoTypography.mono(fontSize: 11, color: p.text),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -622,7 +648,7 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
             ),
             child: Text(
               c.enforcementMode.displayName,
-              style: AppTextStyles.inter(
+              style: UnoTypography.mono(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 color: c.enforcementMode == EnforcementMode.enforced
@@ -641,16 +667,16 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.rule_folder_outlined, size: 48, color: Color(0xFF5A5A52)),
+          Icon(LucideIcons.scale, size: 44, color: p.div),
           const SizedBox(height: 12),
           Text(
             'No architectural decision records found',
-            style: AppTextStyles.instrumentSerif(fontSize: 18, color: Colors.white),
+            style: AppTextStyles.ibmPlexSerif(fontSize: 18, color: p.text),
           ),
           const SizedBox(height: 6),
           Text(
             'Change your filter criteria or author a new architectural constraint.',
-            style: AppTextStyles.inter(fontSize: 12, color: const Color(0xFF9E9E94)),
+            style: UnoTypography.body(fontSize: 12, color: p.textSec),
           ),
         ],
       ),
@@ -659,63 +685,5 @@ class _DecisionManagementViewState extends State<DecisionManagementView> {
 
   String _formatDate(DateTime dt) {
     return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
-  }
-
-  static List<AdrRecord> _mockDefaultAdrs() {
-    return [
-      AdrRecord(
-        id: 'adr-001',
-        projectId: 'current',
-        title: 'ADR-001: Strict Layer Boundary Isolation Between UI and Database',
-        contextRationale:
-            'Direct database queries from Flutter UI components bypass caching, audit logs, and security policies.',
-        decision:
-            'UI Presentation widgets must never import or call the database directly. All data access must pass through repository services.',
-        consequences:
-            'Enforces clean separation of concerns and allows caching and mocking in unit tests.',
-        status: AdrStatus.approved,
-        author: 'Sinchana (Principal Architect)',
-        createdAt: DateTime.now().subtract(const Duration(days: 14)),
-        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
-        constraints: [
-          const AdrConstraint(
-            id: 'c-01',
-            type: ConstraintType.forbiddenDependency,
-            name: 'ui-cannot-import-db',
-            sourcePattern: 'app/lib/screens/**',
-            targetPattern: 'apps/api/src/db/**',
-            enforcementMode: EnforcementMode.enforced,
-            rationale: 'All UI components must go through ApiService or Repository.',
-          ),
-        ],
-      ),
-      AdrRecord(
-        id: 'adr-002',
-        projectId: 'current',
-        title: 'ADR-002: Mandatory Payment Mediator for Checkout and Refund Flows',
-        contextRationale:
-            'Multiple payment gateways require centralized transaction locking and idempotency guarantees.',
-        decision:
-            'Order and refund controllers must invoke PaymentMediator before communicating with external gateways.',
-        consequences:
-            'Ensures all financial transactions maintain ACID properties and zero duplicate charges.',
-        status: AdrStatus.approved,
-        author: 'Sinchana (Principal Architect)',
-        createdAt: DateTime.now().subtract(const Duration(days: 7)),
-        updatedAt: DateTime.now().subtract(const Duration(days: 1)),
-        constraints: [
-          const AdrConstraint(
-            id: 'c-02',
-            type: ConstraintType.requiredMediator,
-            name: 'payments-require-mediator',
-            sourcePattern: 'apps/api/src/orders/**',
-            targetPattern: 'apps/api/src/gateways/**',
-            mediatorPattern: 'apps/api/src/services/payment_mediator.py',
-            enforcementMode: EnforcementMode.enforced,
-            rationale: 'Must invoke payment mediator to ensure idempotent ledger logging.',
-          ),
-        ],
-      ),
-    ];
   }
 }

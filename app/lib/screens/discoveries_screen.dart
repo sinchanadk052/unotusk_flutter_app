@@ -197,21 +197,21 @@ class _DiscoveriesScreenState extends State<DiscoveriesScreen> {
                       onPressed: _isAnalyzing ? null : _triggerAnalysis,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: p.accent,
-                        foregroundColor: Colors.white,
+                        foregroundColor: p.bgBase,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       icon: _isAnalyzing
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 14,
                               height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: p.bgBase),
                             )
-                          : const Icon(LucideIcons.radar, size: 15),
+                          : Icon(LucideIcons.radar, size: 15, color: p.bgBase),
                       label: Text(
                         _isAnalyzing ? 'Scanning…' : 'Trigger Scan',
-                        style: UnoTypography.body(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                        style: UnoTypography.body(color: p.bgBase, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -635,14 +635,14 @@ class _DiscoveriesScreenState extends State<DiscoveriesScreen> {
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: p.accent,
-                foregroundColor: Colors.white,
+                foregroundColor: p.bgBase,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              icon: const Icon(LucideIcons.sparkles, size: 15),
+              icon: Icon(LucideIcons.sparkles, size: 15, color: p.bgBase),
               label: Text(
                 'Ask Uno AI to Fix',
-                style: UnoTypography.body(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                style: UnoTypography.body(color: p.bgBase, fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
           ),

@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../theme/app_theme.dart';
 import '../../domain/adr_model.dart';
 
 class AdrConstraintModal extends StatefulWidget {
+  final UnoPalette? palette;
   final String adrTitle;
   final AdrConstraint? initialConstraint;
   final ValueChanged<AdrConstraint> onSave;
 
   const AdrConstraintModal({
     super.key,
+    this.palette,
     required this.adrTitle,
     this.initialConstraint,
     required this.onSave,
@@ -16,6 +20,7 @@ class AdrConstraintModal extends StatefulWidget {
 
   static Future<AdrConstraint?> show(
     BuildContext context, {
+    UnoPalette? palette,
     required String adrTitle,
     AdrConstraint? initialConstraint,
   }) {
@@ -23,6 +28,7 @@ class AdrConstraintModal extends StatefulWidget {
       context: context,
       barrierDismissible: true,
       builder: (ctx) => AdrConstraintModal(
+        palette: palette,
         adrTitle: adrTitle,
         initialConstraint: initialConstraint,
         onSave: (constraint) => Navigator.of(ctx).pop(constraint),
@@ -35,6 +41,8 @@ class AdrConstraintModal extends StatefulWidget {
 }
 
 class _AdrConstraintModalState extends State<AdrConstraintModal> {
+  UnoPalette get p => widget.palette ?? UnoPalette.dark;
+
   final _formKey = GlobalKey<FormState>();
   late ConstraintType _selectedType;
   late EnforcementMode _enforcementMode;
@@ -88,10 +96,10 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: const Color(0xFF181816),
+      backgroundColor: p.bgElevated,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFF2D2D28)),
+        side: BorderSide(color: p.div),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 580, maxHeight: 680),
@@ -109,11 +117,11 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFD97706).withValues(alpha: 0.12),
+                        color: p.accent.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.rule_rounded,
-                          color: Color(0xFFD97706), size: 20),
+                      child: Icon(LucideIcons.shieldCheck,
+                          color: p.accent, size: 20),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -124,16 +132,17 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
                             widget.initialConstraint == null
                                 ? 'Attach Formal Constraint'
                                 : 'Edit Constraint',
-                            style: AppTextStyles.instrumentSerif(
+                            style: AppTextStyles.ibmPlexSerif(
                               fontSize: 20,
-                              color: Colors.white,
+                              color: p.text,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
                             'ADR: ${widget.adrTitle}',
-                            style: AppTextStyles.inter(
+                            style: UnoTypography.body(
                               fontSize: 12,
-                              color: const Color(0xFF9E9E94),
+                              color: p.textSec,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -142,12 +151,12 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: Color(0xFF9E9E94)),
+                      icon: Icon(LucideIcons.x, color: p.textSec, size: 18),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
                 ),
-                const Divider(color: Color(0xFF2D2D28), height: 28),
+                Divider(color: p.div, height: 28),
 
                 // Scrollable Form Fields
                 Expanded(
@@ -155,131 +164,131 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                      // Constraint Type Dropdown
-                      _buildLabel('CONSTRAINT TYPE'),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF22221F),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF2D2D28)),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<ConstraintType>(
-                            value: _selectedType,
-                            isExpanded: true,
-                            dropdownColor: const Color(0xFF22221F),
-                            items: ConstraintType.values.map((type) {
-                              return DropdownMenuItem(
-                                value: type,
-                                child: Text(
-                                  type.displayName,
-                                  style: AppTextStyles.inter(
-                                    fontSize: 13,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
+                        // Constraint Type Dropdown
+                        _buildLabel('CONSTRAINT TYPE'),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: p.bgSurface,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: p.div),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<ConstraintType>(
+                              value: _selectedType,
+                              isExpanded: true,
+                              dropdownColor: p.bgSurface,
+                              items: ConstraintType.values.map((type) {
+                                return DropdownMenuItem(
+                                  value: type,
+                                  child: Text(
+                                    type.displayName,
+                                    style: UnoTypography.body(
+                                      fontSize: 13,
+                                      color: p.text,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                              );
-                            }).toList(),
-                            onChanged: (val) {
-                              if (val != null) {
-                                setState(() => _selectedType = val);
-                              }
-                            },
+                                );
+                              }).toList(),
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setState(() => _selectedType = val);
+                                }
+                              },
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 16),
 
-                      // Name
-                      _buildLabel('RULE IDENTIFIER / NAME'),
-                      const SizedBox(height: 6),
-                      _buildTextField(
-                        controller: _nameController,
-                        hintText: 'e.g. no-direct-db-access-from-ui',
-                        validator: (v) =>
-                            v == null || v.isEmpty ? 'Name is required' : null,
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Source Pattern
-                      _buildLabel('SOURCE PATTERN (GLOB / REGEX)'),
-                      const SizedBox(height: 6),
-                      _buildTextField(
-                        controller: _sourceController,
-                        hintText: 'e.g. app/lib/screens/**',
-                        validator: (v) => v == null || v.isEmpty
-                            ? 'Source pattern is required'
-                            : null,
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Target Pattern
-                      _buildLabel('TARGET PATTERN (FORBIDDEN / BOUNDARY)'),
-                      const SizedBox(height: 6),
-                      _buildTextField(
-                        controller: _targetController,
-                        hintText: 'e.g. apps/api/src/db/**',
-                        validator: (v) => v == null || v.isEmpty
-                            ? 'Target pattern is required'
-                            : null,
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Mediator Pattern (if requiredMediator)
-                      if (_selectedType == ConstraintType.requiredMediator) ...[
-                        _buildLabel('MANDATORY MEDIATOR PATTERN'),
+                        // Name
+                        _buildLabel('RULE IDENTIFIER / NAME'),
                         const SizedBox(height: 6),
                         _buildTextField(
-                          controller: _mediatorController,
-                          hintText: 'e.g. services/payment_mediator.dart',
+                          controller: _nameController,
+                          hintText: 'e.g. no-direct-db-access-from-ui',
+                          validator: (v) =>
+                              v == null || v.isEmpty ? 'Name is required' : null,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Source Pattern
+                        _buildLabel('SOURCE PATTERN (GLOB / REGEX)'),
+                        const SizedBox(height: 6),
+                        _buildTextField(
+                          controller: _sourceController,
+                          hintText: 'e.g. app/lib/screens/**',
                           validator: (v) => v == null || v.isEmpty
-                              ? 'Mediator is required for REQUIRED_MEDIATOR'
+                              ? 'Source pattern is required'
                               : null,
                         ),
                         const SizedBox(height: 16),
-                      ],
 
-                      // Enforcement Mode
-                      _buildLabel('ENFORCEMENT MODE'),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          _buildModeChip(
-                            title: 'ENFORCED (Blocks PR on violation)',
-                            mode: EnforcementMode.enforced,
-                            color: const Color(0xFFEF4444),
+                        // Target Pattern
+                        _buildLabel('TARGET PATTERN (FORBIDDEN / BOUNDARY)'),
+                        const SizedBox(height: 6),
+                        _buildTextField(
+                          controller: _targetController,
+                          hintText: 'e.g. apps/api/src/db/**',
+                          validator: (v) => v == null || v.isEmpty
+                              ? 'Target pattern is required'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Mediator Pattern (if requiredMediator)
+                        if (_selectedType == ConstraintType.requiredMediator) ...[
+                          _buildLabel('MANDATORY MEDIATOR PATTERN'),
+                          const SizedBox(height: 6),
+                          _buildTextField(
+                            controller: _mediatorController,
+                            hintText: 'e.g. services/payment_mediator.dart',
+                            validator: (v) => v == null || v.isEmpty
+                                ? 'Mediator is required for REQUIRED_MEDIATOR'
+                                : null,
                           ),
-                          const SizedBox(width: 8),
-                          _buildModeChip(
-                            title: 'ADVISORY (Warning only)',
-                            mode: EnforcementMode.advisory,
-                            color: const Color(0xFFF59E0B),
-                          ),
+                          const SizedBox(height: 16),
                         ],
-                      ),
-                      const SizedBox(height: 16),
 
-                      // Rationale
-                      _buildLabel('RATIONALE / REMEDIATION INSTRUCTION'),
-                      const SizedBox(height: 6),
-                      _buildTextField(
-                        controller: _rationaleController,
-                        hintText:
-                            'Explain why this rule exists and how developers should fix it...',
-                        maxLines: 3,
-                        validator: (v) => v == null || v.isEmpty
-                            ? 'Rationale is required'
-                            : null,
-                      ),
-                    ],
+                        // Enforcement Mode
+                        _buildLabel('ENFORCEMENT MODE'),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            _buildModeChip(
+                              title: 'ENFORCED (Blocks PR on violation)',
+                              mode: EnforcementMode.enforced,
+                              color: const Color(0xFFEF4444),
+                            ),
+                            const SizedBox(width: 8),
+                            _buildModeChip(
+                              title: 'ADVISORY (Warning only)',
+                              mode: EnforcementMode.advisory,
+                              color: const Color(0xFFF59E0B),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Rationale
+                        _buildLabel('RATIONALE / REMEDIATION INSTRUCTION'),
+                        const SizedBox(height: 6),
+                        _buildTextField(
+                          controller: _rationaleController,
+                          hintText:
+                              'Explain why this rule exists and how developers should fix it...',
+                          maxLines: 3,
+                          validator: (v) => v == null || v.isEmpty
+                              ? 'Rationale is required'
+                              : null,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
 
-              const Divider(color: Color(0xFF2D2D28), height: 28),
+                Divider(color: p.div, height: 28),
 
                 // Footer Buttons
                 Row(
@@ -289,8 +298,8 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(
                         'Cancel',
-                        style: AppTextStyles.inter(
-                          color: const Color(0xFF9E9E94),
+                        style: UnoTypography.body(
+                          color: p.textSec,
                           fontSize: 13,
                         ),
                       ),
@@ -298,8 +307,8 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
                     const SizedBox(width: 12),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFD97706),
-                        foregroundColor: Colors.white,
+                        backgroundColor: p.accent,
+                        foregroundColor: p.bgBase,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 18, vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -307,12 +316,13 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
                         ),
                       ),
                       onPressed: _submit,
-                      icon: const Icon(Icons.check, size: 16),
+                      icon: const Icon(LucideIcons.check, size: 16),
                       label: Text(
                         'Save Constraint',
-                        style: AppTextStyles.inter(
+                        style: UnoTypography.body(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
+                          color: p.bgBase,
                         ),
                       ),
                     ),
@@ -329,10 +339,10 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
   Widget _buildLabel(String text) {
     return Text(
       text,
-      style: AppTextStyles.inter(
+      style: UnoTypography.mono(
         fontSize: 11,
         fontWeight: FontWeight.w700,
-        color: const Color(0xFF9E9E94),
+        color: p.textSec,
         letterSpacing: 0.5,
       ),
     );
@@ -348,24 +358,24 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
       controller: controller,
       validator: validator,
       maxLines: maxLines,
-      style: AppTextStyles.inter(fontSize: 13, color: Colors.white),
+      style: UnoTypography.body(fontSize: 13, color: p.text),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: AppTextStyles.inter(
+        hintStyle: UnoTypography.body(
           fontSize: 13,
-          color: const Color(0xFF5A5A52),
+          color: p.textSec.withValues(alpha: 0.6),
         ),
         filled: true,
-        fillColor: const Color(0xFF22221F),
+        fillColor: p.bgSurface,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF2D2D28)),
+          borderSide: BorderSide(color: p.div),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFFD97706)),
+          borderSide: BorderSide(color: p.accent),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -392,10 +402,10 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           decoration: BoxDecoration(
-            color: isSelected ? color.withValues(alpha: 0.12) : const Color(0xFF22221F),
+            color: isSelected ? color.withValues(alpha: 0.12) : p.bgSurface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: isSelected ? color : const Color(0xFF2D2D28),
+              color: isSelected ? color : p.div,
               width: isSelected ? 1.5 : 1.0,
             ),
           ),
@@ -405,16 +415,16 @@ class _AdrConstraintModalState extends State<AdrConstraintModal> {
               Icon(
                 isSelected ? Icons.check_circle : Icons.circle_outlined,
                 size: 14,
-                color: isSelected ? color : const Color(0xFF9E9E94),
+                color: isSelected ? color : p.textSec,
               ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   title,
-                  style: AppTextStyles.inter(
+                  style: UnoTypography.body(
                     fontSize: 11,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? Colors.white : const Color(0xFF9E9E94),
+                    color: isSelected ? p.text : p.textSec,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),

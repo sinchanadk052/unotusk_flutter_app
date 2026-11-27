@@ -141,9 +141,9 @@ class _KnowledgeTabState extends ConsumerState<KnowledgeTab> {
               children: [
                 _buildSubViewButton(0, 'Knowledge Context', Icons.menu_book_outlined),
                 const SizedBox(width: 4),
-                _buildSubViewButton(1, 'Decisions & Constraints (T5)', Icons.rule_folder_outlined),
+                _buildSubViewButton(1, 'Decisions & Constraints', Icons.rule_folder_outlined),
                 const SizedBox(width: 4),
-                _buildSubViewButton(2, 'CI Pre-Merge Audit Gate (T5)', Icons.verified_user_outlined),
+                _buildSubViewButton(2, 'CI Pre-Merge Audit Gate', Icons.verified_user_outlined),
               ],
             ),
           ),

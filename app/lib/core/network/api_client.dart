@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/config/app_config.dart';
+import '../../services/api_service.dart';
 import '../storage/storage_service.dart';
 import 'api_exception.dart';
 
@@ -35,8 +36,12 @@ class ApiClient {
           // Always route through the Control Plane Gateway (:28000).
           // DataPlaneGatewayMiddleware proxies project sub-resources internally
           // with a signed X-Unotusk-Federation-Token.
-          options.baseUrl = _storage.getServerUrl();
-          final token = _storage.getAuthToken();
+          final storageUrl = _storage.getServerUrl();
+          final effectiveUrl = (storageUrl.contains('localhost') && ApiService.baseUrl.isNotEmpty)
+              ? ApiService.baseUrl
+              : storageUrl;
+          options.baseUrl = effectiveUrl;
+          final token = _storage.getAuthToken() ?? ApiService.accessToken;
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }

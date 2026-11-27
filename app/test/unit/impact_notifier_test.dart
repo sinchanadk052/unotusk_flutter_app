@@ -10,6 +10,7 @@ class MockImpactRepository extends ImpactRepository {
   MockImpactRepository(super.apiClient);
 
   int lastRequestedDepth = 3;
+  bool returnEmpty = false;
 
   @override
   Future<BlastRadiusGraph> getBlastRadius(
@@ -19,6 +20,13 @@ class MockImpactRepository extends ImpactRepository {
     int maxDepth = 3,
   }) async {
     lastRequestedDepth = maxDepth;
+    if (returnEmpty) {
+      return BlastRadiusGraph.empty(
+        rootSymbol: symbol,
+        rootFilePath: filePath,
+        maxDepth: maxDepth,
+      );
+    }
     return BlastRadiusGraph.sample();
   }
 }
@@ -86,6 +94,15 @@ void main() {
 
       notifier.clearSelection();
       expect(notifier.state.selectedNode, isNull);
+    });
+
+    test('handles empty dependency graphs cleanly without crashing', () async {
+      mockRepo.returnEmpty = true;
+      final emptyNotifier = ImpactNotifier(mockRepo, 'empty-project');
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      expect(emptyNotifier.state.graphAsync.hasValue, isTrue);
+      expect(emptyNotifier.state.graphAsync.value!.nodes, isEmpty);
     });
   });
 }

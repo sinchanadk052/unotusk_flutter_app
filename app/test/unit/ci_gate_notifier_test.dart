@@ -19,13 +19,13 @@ class MockCiGateRepository extends CiGateRepository {
   }
 
   @override
-  Future<CiValidationRun> getValidationRunDetail(
+  Future<CiValidationRun?> getValidationRunDetail(
       String projectId, String runId) async {
     return mockRuns.first;
   }
 
   @override
-  Future<CiValidationRun> triggerValidation(
+  Future<CiValidationRun?> triggerValidation(
     String projectId, {
     required String pullRequestId,
     required String headSha,
@@ -105,6 +105,15 @@ void main() {
 
       expect(notifier.state.runAsync.hasValue, isTrue);
       expect(notifier.state.historyRuns.length, 2);
+    });
+
+    test('handles empty runs cleanly without injecting dummy sample data', () async {
+      mockRepo.mockRuns = [];
+      final emptyNotifier = CiGateNotifier(mockRepo, 'empty-proj');
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      expect(emptyNotifier.state.runAsync.value, isNull);
+      expect(emptyNotifier.state.historyRuns, isEmpty);
     });
   });
 }

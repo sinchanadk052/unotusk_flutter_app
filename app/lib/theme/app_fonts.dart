@@ -61,6 +61,25 @@ class AppFonts {
     );
   }
 
+  /// IBM Plex Serif — dedicated for ADR (Architectural Decision Records) titles
+  static TextStyle ibmPlexSerif({
+    double fontSize = 18,
+    FontWeight fontWeight = FontWeight.w600,
+    Color? color,
+    FontStyle fontStyle = FontStyle.normal,
+    double lineHeight = 1.3,
+    double? letterSpacing,
+  }) {
+    return GoogleFonts.ibmPlexSerif(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      fontStyle: fontStyle,
+      height: lineHeight,
+      letterSpacing: letterSpacing,
+    );
+  }
+
   /// Young Serif — dedicated for the "Unotusk" brand wordmark next to the logo emblem
   static TextStyle youngSerif({
     double fontSize = 17,

@@ -35,6 +35,22 @@ class AppTextStyles {
         lineHeight: height ?? 1.2,
       );
 
+  /// IBM Plex Serif — dedicated for ADR titles
+  static TextStyle ibmPlexSerif({
+    double? fontSize,
+    FontWeight fontWeight = FontWeight.w600,
+    Color? color,
+    double? letterSpacing,
+    double? height,
+  }) =>
+      AppFonts.ibmPlexSerif(
+        fontSize: fontSize ?? 18,
+        fontWeight: fontWeight,
+        color: color ?? AppColors.textPrimary,
+        letterSpacing: letterSpacing,
+        lineHeight: height ?? 1.3,
+      );
+
   /// DM Sans — body text, nav labels, general UI
   static TextStyle inter({
     double? fontSize,

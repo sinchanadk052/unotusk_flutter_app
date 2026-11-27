@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../theme/app_theme.dart';
 import '../../domain/violation_detail.dart';
 import 'proof_path_diagram.dart';
 
 class ViolationDetailCard extends StatefulWidget {
+  final UnoPalette? palette;
   final ViolationDetail violation;
   final bool initialExpanded;
 
   const ViolationDetailCard({
     super.key,
+    this.palette,
     required this.violation,
     this.initialExpanded = false,
   });
@@ -18,6 +21,7 @@ class ViolationDetailCard extends StatefulWidget {
 }
 
 class _ViolationDetailCardState extends State<ViolationDetailCard> {
+  UnoPalette get p => widget.palette ?? UnoPalette.dark;
   late bool _expanded;
 
   @override
@@ -35,7 +39,7 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF22221F),
+        color: p.bgSurface,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: isBlock
@@ -88,18 +92,17 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
                                 color: isNew
                                     ? const Color(0xFFEF4444)
                                         .withValues(alpha: 0.14)
-                                    : const Color(0xFF84878F)
-                                        .withValues(alpha: 0.14),
+                                    : p.neutral.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 v.classification.displayName,
-                                style: AppTextStyles.mono(
+                                style: UnoTypography.mono(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   color: isNew
                                       ? const Color(0xFFEF4444)
-                                      : const Color(0xFF84878F),
+                                      : p.neutral,
                                 ),
                               ),
                             ),
@@ -118,7 +121,7 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
                               ),
                               child: Text(
                                 v.severity,
-                                style: AppTextStyles.inter(
+                                style: UnoTypography.body(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                   color: isBlock
@@ -132,18 +135,18 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
                         const SizedBox(height: 6),
                         Text(
                           v.adrTitle,
-                          style: AppTextStyles.instrumentSerif(
+                          style: AppTextStyles.ibmPlexSerif(
                             fontSize: 18,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
+                            color: p.text,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Rule: ${v.rulePredicate}',
-                          style: AppTextStyles.mono(
+                          style: UnoTypography.mono(
                             fontSize: 11,
-                            color: const Color(0xFF9E9E94),
+                            color: p.textSec,
                           ),
                         ),
                       ],
@@ -155,7 +158,7 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
                     _expanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
-                    color: const Color(0xFF9E9E94),
+                    color: p.textSec,
                   ),
                 ],
               ),
@@ -164,7 +167,7 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
 
           // Expandable Body
           if (_expanded) ...[
-            const Divider(color: Color(0xFF2D2D28), height: 1),
+            Divider(color: p.div, height: 1),
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -174,6 +177,7 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
                   _buildSectionLabel('DEPENDENCY PROOF PATH'),
                   const SizedBox(height: 8),
                   ProofPathDiagram(
+                    palette: p,
                     sourceFile: v.sourceFile,
                     sourceLine: v.sourceLine,
                     targetFile: v.targetFile,
@@ -194,29 +198,37 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD97706).withValues(alpha: 0.1),
+                      color: p.accent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: const Color(0xFFD97706).withValues(alpha: 0.4),
+                        color: p.accent.withValues(alpha: 0.4),
                       ),
                     ),
-                    child: Row(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.lightbulb_outline_rounded,
-                          color: Color(0xFFD97706),
-                          size: 18,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            v.remediationAdvice,
-                            style: AppTextStyles.inter(
-                              fontSize: 12,
-                              color: const Color(0xFFF3F3EE),
-                              height: 1.45,
+                        Row(
+                          children: [
+                            Icon(Icons.lightbulb_outline_rounded,
+                                color: p.accent, size: 16),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Remediation Guidance',
+                              style: UnoTypography.body(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: p.accent,
+                              ),
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          v.remediationAdvice,
+                          style: UnoTypography.body(
+                            fontSize: 12,
+                            color: p.text,
+                            height: 1.4,
                           ),
                         ),
                       ],
@@ -231,13 +243,13 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
     );
   }
 
-  Widget _buildSectionLabel(String label) {
+  Widget _buildSectionLabel(String text) {
     return Text(
-      label,
-      style: AppTextStyles.inter(
-        fontSize: 11,
+      text,
+      style: UnoTypography.mono(
+        fontSize: 10,
         fontWeight: FontWeight.w700,
-        color: const Color(0xFF9E9E94),
+        color: p.textSec,
         letterSpacing: 0.5,
       ),
     );
@@ -248,9 +260,9 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF181816),
+        color: p.bgElevated,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF2D2D28)),
+        border: Border.all(color: p.div),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(8),
@@ -265,7 +277,7 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
               final isRemoved = line.startsWith('-');
 
               Color lineBg = Colors.transparent;
-              Color textColor = const Color(0xFFDCDCD5);
+              Color textColor = p.text;
 
               if (isAdded) {
                 lineBg = const Color(0xFF10B981).withValues(alpha: 0.12);
@@ -285,9 +297,9 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
                       width: 40,
                       child: Text(
                         '$lineNum',
-                        style: AppTextStyles.mono(
+                        style: UnoTypography.mono(
                           fontSize: 11,
-                          color: const Color(0xFF5A5A52),
+                          color: p.textSec.withValues(alpha: 0.6),
                         ),
                         textAlign: TextAlign.right,
                       ),
@@ -296,7 +308,7 @@ class _ViolationDetailCardState extends State<ViolationDetailCard> {
                     // Code string
                     Text(
                       line,
-                      style: AppTextStyles.mono(
+                      style: UnoTypography.mono(
                         fontSize: 12,
                         color: textColor,
                       ),

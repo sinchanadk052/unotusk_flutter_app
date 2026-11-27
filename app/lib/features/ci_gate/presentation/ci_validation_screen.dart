@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../theme/app_theme.dart';
 import '../domain/ci_validation_run.dart';
 import '../domain/violation_detail.dart';
 import 'widgets/violation_detail_card.dart';
 
 class CiValidationScreen extends StatefulWidget {
-  final CiValidationRun initialRun;
+  final UnoPalette? palette;
+  final CiValidationRun? initialRun;
   final VoidCallback? onReevaluate;
 
   const CiValidationScreen({
     super.key,
-    required this.initialRun,
+    this.palette,
+    this.initialRun,
     this.onReevaluate,
   });
 
@@ -19,7 +22,9 @@ class CiValidationScreen extends StatefulWidget {
 }
 
 class _CiValidationScreenState extends State<CiValidationScreen> {
-  late CiValidationRun _run;
+  UnoPalette get p => widget.palette ?? UnoPalette.dark;
+
+  CiValidationRun? _run;
   String _filter = 'ALL'; // ALL, NEW, DEBT
 
   @override
@@ -37,7 +42,9 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
   }
 
   List<ViolationDetail> get _filteredViolations {
-    return _run.violations.where((v) {
+    final run = _run;
+    if (run == null) return [];
+    return run.violations.where((v) {
       if (_filter == 'NEW' &&
           v.classification != ViolationClassification.newViolation) {
         return false;
@@ -78,21 +85,71 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final outcomeColor = _getOutcomeColor(_run.outcome);
-    final outcomeIcon = _getOutcomeIcon(_run.outcome);
+    final run = _run;
+    if (run == null) {
+      return Container(
+        color: p.bgBase,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: p.bgSurface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: p.div),
+                ),
+                child: Icon(Icons.shield_outlined, size: 40, color: p.accent),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'No CI Gate Audits Recorded',
+                style: AppTextStyles.ibmPlexSerif(fontSize: 20, color: p.text),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'No pre-merge validation runs on record for this project.\nTrigger a pull request validation to audit architectural constraints.',
+                style: UnoTypography.body(fontSize: 12, color: p.textSec),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              if (widget.onReevaluate != null)
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: p.accent,
+                    foregroundColor: p.bgBase,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                  ),
+                  onPressed: widget.onReevaluate,
+                  icon: const Icon(Icons.refresh, size: 16),
+                  label: Text(
+                    'Run Validation Audit',
+                    style: UnoTypography.body(fontSize: 13, color: p.bgBase, fontWeight: FontWeight.w600),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final outcomeColor = _getOutcomeColor(run.outcome);
+    final outcomeIcon = _getOutcomeIcon(run.outcome);
     final violations = _filteredViolations;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF181816),
+      backgroundColor: p.bgBase,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Top Header / PR Bar
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            decoration: const BoxDecoration(
-              color: Color(0xFF22221F),
-              border: Border(bottom: BorderSide(color: Color(0xFF2D2D28))),
+            decoration: BoxDecoration(
+              color: p.bgSurface,
+              border: Border(bottom: BorderSide(color: p.div)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,22 +160,22 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFD97706).withValues(alpha: 0.12),
+                        color: p.accent.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.verified_user_outlined,
                         size: 16,
-                        color: Color(0xFFD97706),
+                        color: p.accent,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Text(
                       'CI PRE-MERGE ARCHITECTURAL GATE AUDIT',
-                      style: AppTextStyles.inter(
+                      style: UnoTypography.mono(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF9E9E94),
+                        color: p.textSec,
                         letterSpacing: 0.6,
                       ),
                     ),
@@ -139,7 +196,7 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
                           Icon(outcomeIcon, color: outcomeColor, size: 16),
                           const SizedBox(width: 8),
                           Text(
-                            _run.outcome.displayName,
+                            run.outcome.displayName,
                             style: AppTextStyles.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -163,32 +220,32 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'PR #${_run.pullRequestId}: ${_run.pullRequestTitle}',
-                            style: AppTextStyles.instrumentSerif(
+                            'PR #${run.pullRequestId}: ${run.pullRequestTitle}',
+                            style: AppTextStyles.ibmPlexSerif(
                               fontSize: 22,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w500,
+                              color: p.text,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Row(
                             children: [
                               Text(
-                                'Author: ${_run.author} • Base: ',
-                                style: AppTextStyles.inter(
+                                'Author: ${run.author} • Base: ',
+                                style: UnoTypography.body(
                                   fontSize: 12,
-                                  color: const Color(0xFF9E9E94),
+                                  color: p.textSec,
                                 ),
                               ),
-                              _buildBranchChip(_run.baseBranch, _run.baseSha),
+                              _buildBranchChip(run.baseBranch, run.baseSha),
                               Text(
                                 ' ──> Head: ',
-                                style: AppTextStyles.inter(
+                                style: UnoTypography.body(
                                   fontSize: 12,
-                                  color: const Color(0xFF9E9E94),
+                                  color: p.textSec,
                                 ),
                               ),
-                              _buildBranchChip(_run.headBranch, _run.headSha),
+                              _buildBranchChip(run.headBranch, run.headSha),
                             ],
                           ),
                         ],
@@ -197,8 +254,8 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
                     if (widget.onReevaluate != null)
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFD97706),
-                          foregroundColor: Colors.white,
+                          backgroundColor: p.accent,
+                          foregroundColor: p.bgBase,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 10),
                           shape: RoundedRectangleBorder(
@@ -209,9 +266,10 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
                         icon: const Icon(Icons.refresh, size: 16),
                         label: Text(
                           'Re-evaluate',
-                          style: AppTextStyles.inter(
+                          style: UnoTypography.body(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
+                            color: p.bgBase,
                           ),
                         ),
                       ),
@@ -224,25 +282,25 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
                   children: [
                     _buildMetricCard(
                       label: 'Evaluated Rules',
-                      value: '${_run.evaluatedRulesCount}',
+                      value: '${run.evaluatedRulesCount}',
                       icon: Icons.checklist_rounded,
-                      color: const Color(0xFF9E9E94),
+                      color: p.textSec,
                     ),
                     const SizedBox(width: 12),
                     _buildMetricCard(
                       label: 'New Violations (Blockers)',
-                      value: '${_run.newViolationsCount}',
+                      value: '${run.newViolationsCount}',
                       icon: Icons.gavel_rounded,
-                      color: _run.newViolationsCount > 0
+                      color: run.newViolationsCount > 0
                           ? const Color(0xFFEF4444)
                           : const Color(0xFF10B981),
                     ),
                     const SizedBox(width: 12),
                     _buildMetricCard(
                       label: 'Pre-existing Debt',
-                      value: '${_run.preExistingDebtCount}',
+                      value: '${run.preExistingDebtCount}',
                       icon: Icons.history_rounded,
-                      color: const Color(0xFF84878F),
+                      color: p.neutral,
                     ),
                   ],
                 ),
@@ -255,11 +313,11 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             child: Row(
               children: [
-                _buildFilterButton('ALL', 'All Violations (${_run.violations.length})'),
+                _buildFilterButton('ALL', 'All Violations (${run.violations.length})'),
                 const SizedBox(width: 8),
-                _buildFilterButton('NEW', 'New Violations (${_run.newViolationsCount})'),
+                _buildFilterButton('NEW', 'New Violations (${run.newViolationsCount})'),
                 const SizedBox(width: 8),
-                _buildFilterButton('DEBT', 'Pre-existing Debt (${_run.preExistingDebtCount})'),
+                _buildFilterButton('DEBT', 'Pre-existing Debt (${run.preExistingDebtCount})'),
               ],
             ),
           ),
@@ -272,7 +330,7 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                     itemCount: violations.length,
                     itemBuilder: (context, idx) =>
-                        ViolationDetailCard(violation: violations[idx]),
+                        ViolationDetailCard(palette: p, violation: violations[idx]),
                   ),
           ),
         ],
@@ -285,15 +343,15 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFF181816),
+        color: p.bgElevated,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFF2D2D28)),
+        border: Border.all(color: p.div),
       ),
       child: Text(
         '$branch @ $shortSha',
-        style: AppTextStyles.mono(
+        style: UnoTypography.mono(
           fontSize: 11,
-          color: const Color(0xFFDCDCD5),
+          color: p.text,
         ),
       ),
     );
@@ -309,9 +367,9 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF181816),
+          color: p.bgSurface,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFF2D2D28)),
+          border: Border.all(color: p.div),
         ),
         child: Row(
           children: [
@@ -322,17 +380,17 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
               children: [
                 Text(
                   value,
-                  style: AppTextStyles.inter(
+                  style: UnoTypography.body(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: p.text,
                   ),
                 ),
                 Text(
                   label,
-                  style: AppTextStyles.inter(
+                  style: UnoTypography.body(
                     fontSize: 11,
-                    color: const Color(0xFF9E9E94),
+                    color: p.textSec,
                   ),
                 ),
               ],
@@ -352,19 +410,19 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFFD97706).withValues(alpha: 0.16)
-              : const Color(0xFF22221F),
+              ? p.accent.withValues(alpha: 0.16)
+              : p.bgSurface,
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isSelected ? const Color(0xFFD97706) : const Color(0xFF2D2D28),
+            color: isSelected ? p.accent : p.div,
           ),
         ),
         child: Text(
           label,
-          style: AppTextStyles.inter(
+          style: UnoTypography.body(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? const Color(0xFFD97706) : const Color(0xFF9E9E94),
+            color: isSelected ? p.accent : p.textSec,
           ),
         ),
       ),
@@ -377,7 +435,7 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
         margin: const EdgeInsets.all(32),
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: const Color(0xFF22221F),
+          color: p.bgSurface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
         ),
@@ -399,18 +457,18 @@ class _CiValidationScreenState extends State<CiValidationScreen> {
             const SizedBox(height: 16),
             Text(
               'All Architectural Constraints Satisfied',
-              style: AppTextStyles.instrumentSerif(
+              style: AppTextStyles.ibmPlexSerif(
                 fontSize: 22,
-                color: Colors.white,
-                fontWeight: FontWeight.w500,
+                color: p.text,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Zero merge-blocking violations detected against active ADR policies.',
-              style: AppTextStyles.inter(
+              style: UnoTypography.body(
                 fontSize: 13,
-                color: const Color(0xFF9E9E94),
+                color: p.textSec,
               ),
             ),
           ],

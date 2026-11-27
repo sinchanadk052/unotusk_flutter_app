@@ -842,7 +842,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                                   CircleAvatar(
                                     radius: 14,
                                     backgroundColor: p.accent,
-                                    child: const Text('A', style: TextStyle(color: Colors.white, fontSize: 11)),
+                                    child: Text('A', style: TextStyle(color: p.bgBase, fontSize: 11, fontWeight: FontWeight.bold)),
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
@@ -894,7 +894,7 @@ class _OverviewScreenState extends State<OverviewScreen> {
                                                       ? m.userName![0]
                                                       : 'U')
                                               .toUpperCase(),
-                                          style: const TextStyle(color: Colors.white, fontSize: 11),
+                                          style: TextStyle(color: p.bgBase, fontSize: 11, fontWeight: FontWeight.bold),
                                         ),
                                       ),
                                       const SizedBox(width: 10),

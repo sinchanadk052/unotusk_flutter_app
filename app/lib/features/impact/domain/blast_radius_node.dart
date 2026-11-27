@@ -129,6 +129,20 @@ class BlastRadiusGraph {
     );
   }
 
+  factory BlastRadiusGraph.empty({
+    String rootSymbol = '',
+    String rootFilePath = '',
+    int maxDepth = 1,
+  }) {
+    return BlastRadiusGraph(
+      rootSymbol: rootSymbol,
+      rootFilePath: rootFilePath,
+      maxDepth: maxDepth,
+      nodes: const [],
+      edges: const [],
+    );
+  }
+
   factory BlastRadiusGraph.sample() {
     return const BlastRadiusGraph(
       rootSymbol: 'PaymentService.processRefund()',

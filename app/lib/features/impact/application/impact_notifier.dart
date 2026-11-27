@@ -15,8 +15,8 @@ class ImpactState {
     this.currentDepth = 3,
     this.showBreakingOnly = false,
     this.selectedNode,
-    this.rootSymbol = 'PaymentService.processRefund()',
-    this.rootFilePath = 'apps/api/src/services/payment_service.py',
+    this.rootSymbol = '',
+    this.rootFilePath = '',
   });
 
   ImpactState copyWith({
