@@ -4,6 +4,10 @@ import '../models/workspace_models.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/markdown_text.dart';
+import '../features/knowledge/domain/adr_model.dart';
+import '../features/knowledge/presentation/widgets/decision_management_view.dart';
+import '../features/ci_gate/domain/ci_validation_run.dart';
+import '../features/ci_gate/presentation/ci_validation_screen.dart';
 
 /// Knowledge Screen — Project knowledge base, ADRs, business rules, and technical debt notes.
 /// Ported from repo's knowledge_tab using UnoPalette styling.
@@ -30,6 +34,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
   String _searchQuery = '';
   String? _selectedCategory;
   String _status = 'ACTIVE';
+  int _subViewIndex = 0; // 0: ADR Decisions & Constraints, 1: CI Pre-Merge Gate, 2: Knowledge Base
 
   final List<String> _categories = [
     'ALL',
@@ -303,6 +308,40 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
     );
   }
 
+  Widget _buildSubViewTab(int idx, String label, IconData icon) {
+    final active = _subViewIndex == idx;
+    return InkWell(
+      onTap: () => setState(() => _subViewIndex = idx),
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        decoration: BoxDecoration(
+          color: active ? p.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: active ? Colors.black : p.textSec,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                color: active ? Colors.black : p.textSec,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final filtered = _items.where((item) {
@@ -316,6 +355,44 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // ── Top Mode Selector Bar ──
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: p.bgElevated,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: p.div),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildSubViewTab(0, 'Decisions & Constraints (T5)', LucideIcons.scale),
+                  const SizedBox(width: 4),
+                  _buildSubViewTab(1, 'CI Pre-Merge Audit Gate (T5)', LucideIcons.shieldCheck),
+                  const SizedBox(width: 4),
+                  _buildSubViewTab(2, 'Legacy Knowledge Base', LucideIcons.bookOpen),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_subViewIndex == 0)
+          Expanded(
+            child: DecisionManagementView(
+              initialAdrs: AdrRecord.sampleRecords(),
+            ),
+          )
+        else if (_subViewIndex == 1)
+          Expanded(
+            child: CiValidationScreen(
+              initialRun: CiValidationRun.sampleRun(),
+            ),
+          )
+        else ...[
         // ── Top Header ──
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
@@ -504,6 +581,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                           },
                         ),
         ),
+        ],
       ],
     );
   }

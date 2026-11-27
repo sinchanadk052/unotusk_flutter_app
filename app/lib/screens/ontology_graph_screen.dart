@@ -5,6 +5,8 @@ import '../models/models.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/mermaid_diagram.dart';
+import '../features/impact/domain/blast_radius_node.dart';
+import '../features/impact/presentation/impact_graph_viewer.dart';
 
 class OntologyGraphScreen extends StatefulWidget {
   final UnoPalette palette;
@@ -309,6 +311,8 @@ flowchart TD
                             _buildViewModeButton('diagram', 'Architecture Diagram', LucideIcons.layoutGrid, p),
                             const SizedBox(width: 4),
                             _buildViewModeButton('graph', '2D Topology Graph', LucideIcons.gitFork, p),
+                            const SizedBox(width: 4),
+                            _buildViewModeButton('impact', 'Blast Radius (T6)', LucideIcons.radar, p),
                           ],
                         ),
                       ),
@@ -360,7 +364,20 @@ flowchart TD
                           ],
                         ),
                       )
-                    : _activeViewMode == 'diagram'
+                    : _activeViewMode == 'impact'
+                        ? Container(
+                            decoration: BoxDecoration(
+                              gradient: p.sectionGradient,
+                              border: Border.all(color: p.div),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: ImpactGraphViewer(
+                              graph: BlastRadiusGraph.sample(),
+                              onOpenFile: widget.onNavigateToFile,
+                            ),
+                          )
+                        : _activeViewMode == 'diagram'
                         ? Container(
                             decoration: BoxDecoration(
                               gradient: p.sectionGradient,

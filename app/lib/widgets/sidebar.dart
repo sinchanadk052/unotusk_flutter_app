@@ -74,6 +74,7 @@ class _UnoSidebarState extends State<UnoSidebar>
     {'id': 'chat', 'label': 'Ask AI', 'icon': LucideIcons.sparkles},
     {'id': 'files', 'label': 'Files', 'icon': LucideIcons.folderTree},
     {'id': 'graph', 'label': 'Architecture', 'icon': LucideIcons.gitFork},
+    {'id': 'knowledge', 'label': 'Decisions (T5)', 'icon': LucideIcons.scale},
     {'id': 'feed', 'label': 'Ingestion Feed', 'icon': LucideIcons.radio},
   ];
 
