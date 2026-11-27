@@ -131,5 +131,9 @@ void main() {
 
     expect(find.text('3 / 5 Hops'), findsOneWidget);
     expect(find.byType(Slider), findsOneWidget);
+
+    await tester.drag(find.byType(Slider), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    expect(changedDepth, isNotNull);
   });
 }
