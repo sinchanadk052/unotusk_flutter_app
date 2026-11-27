@@ -113,4 +113,66 @@ class CiValidationRun {
       evaluatedRulesCount: json['evaluated_rules_count'] as int? ?? 0,
     );
   }
+
+  factory CiValidationRun.sampleRun({String? projectId}) {
+    return CiValidationRun(
+      id: 'run-ci-8924',
+      projectId: projectId ?? 'proj-1',
+      pullRequestId: 'PR-142',
+      pullRequestTitle: 'feat(payments): direct settlement optimization',
+      baseBranch: 'main',
+      baseSha: '7f91a2e',
+      headBranch: 'feat/fast-refunds',
+      headSha: 'c0b89e1',
+      author: 'Sinchana',
+      createdAt: DateTime.now().subtract(const Duration(minutes: 14)),
+      outcome: GateOutcome.block,
+      evaluatedRulesCount: 24,
+      violations: [
+        const ViolationDetail(
+          id: 'v-1',
+          adrId: 'ADR-004',
+          adrTitle: 'ADR-004: Direct Database Access Restriction',
+          rulePredicate:
+              'FORBIDDEN_DEPENDENCY: Presentation layer must never invoke database directly.',
+          classification: ViolationClassification.newViolation,
+          sourceFile: 'apps/api/src/controllers/refund_controller.py',
+          sourceLine: 42,
+          targetFile: 'packages/database/src/pool.py',
+          targetLine: 88,
+          edgeType: 'forbidden import',
+          diffSnippet: '''
+@@ -40,6 +40,8 @@ def process_refund(order_id: str, amount: float):
+     # Verify order status
+     order = order_service.get_order(order_id)
++    # VIOLATION: Direct DB execution bypassing PaymentService mediator
++    db.execute("UPDATE transactions SET status = 'REFUNDED' WHERE order_id = %s", [order_id])
+     return {"status": "ok"}
+''',
+          remediationAdvice:
+              'Route all financial transaction mutations through PaymentService.execute_refund() to preserve audit log compliance.',
+        ),
+        const ViolationDetail(
+          id: 'v-2',
+          adrId: 'ADR-007',
+          adrTitle: 'ADR-007: Domain Purity and Clean Architecture Boundaries',
+          rulePredicate:
+              'LAYER_BOUNDARY: Core domain modules must not import external transport/HTTP adapters.',
+          classification: ViolationClassification.preExistingDebt,
+          sourceFile: 'apps/api/src/domain/refund_policy.py',
+          sourceLine: 15,
+          targetFile: 'packages/http/client.py',
+          targetLine: 10,
+          edgeType: 'direct dependency',
+          diffSnippet: '''
+@@ -14,3 +14,5 @@ class RefundPolicy:
+-    # Standard rules
++    import requests # Technical debt: external transport in domain entity
+''',
+          remediationAdvice:
+              'Inject an HTTP gateway interface rather than directly importing requests in domain logic.',
+        ),
+      ],
+    );
+  }
 }

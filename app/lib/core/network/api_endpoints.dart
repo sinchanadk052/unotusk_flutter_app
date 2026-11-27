@@ -62,4 +62,25 @@ class ApiEndpoints {
       '/projects/$projectId/git/diff?base=$base&head=$head';
   static String projectGitLog(String projectId, {int count = 20, String branch = 'HEAD'}) =>
       '/projects/$projectId/git/log?count=$count&branch=$branch';
+
+  // T5: Decision Consistency & ADR Architecture
+  static String projectAdrs(String projectId) => '/projects/$projectId/knowledge/adrs';
+  static String projectAdrDetail(String projectId, String adrId) => '/projects/$projectId/knowledge/adrs/$adrId';
+  static String projectAdrConstraints(String projectId, String adrId) => '/projects/$projectId/knowledge/adrs/$adrId/constraints';
+  static String projectAdrSupersede(String projectId, String adrId) => '/projects/$projectId/knowledge/adrs/$adrId/supersede';
+  static String projectAdrExceptions(String projectId, String adrId) => '/projects/$projectId/knowledge/adrs/$adrId/exceptions';
+
+  // T5: Pre-Merge CI Validation Gate
+  static String projectCiRuns(String projectId) => '/projects/$projectId/ci/runs';
+  static String projectCiRunDetail(String projectId, String runId) => '/projects/$projectId/ci/runs/$runId';
+  static String projectCiValidatePr(String projectId) => '/projects/$projectId/ci/validate-pr';
+
+  // T6: Structural Impact & Blast Radius
+  static String projectBlastRadius(
+    String projectId, {
+    required String symbol,
+    required String filePath,
+    int maxDepth = 3,
+  }) =>
+      '/projects/$projectId/impact/blast-radius?symbol=${Uri.encodeComponent(symbol)}&file_path=${Uri.encodeComponent(filePath)}&max_depth=$maxDepth';
 }

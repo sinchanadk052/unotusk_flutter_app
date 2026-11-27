@@ -4,7 +4,10 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/error_state_view.dart';
 import '../../../../core/widgets/loading_state_view.dart';
-import '../../knowledge/presentation/widgets/decision_management_view.dart';
+import '../../../ci_gate/domain/ci_validation_run.dart';
+import '../../../ci_gate/presentation/ci_validation_screen.dart';
+import '../../../knowledge/data/decision_repository.dart';
+import '../../../knowledge/presentation/widgets/decision_management_view.dart';
 import '../../data/workspace_repository.dart';
 import '../../domain/project_knowledge.dart';
 import '../widgets/knowledge_card.dart';
@@ -139,12 +142,24 @@ class _KnowledgeTabState extends ConsumerState<KnowledgeTab> {
                 _buildSubViewButton(0, 'Knowledge Context', Icons.menu_book_outlined),
                 const SizedBox(width: 4),
                 _buildSubViewButton(1, 'Decisions & Constraints (T5)', Icons.rule_folder_outlined),
+                const SizedBox(width: 4),
+                _buildSubViewButton(2, 'CI Pre-Merge Audit Gate (T5)', Icons.verified_user_outlined),
               ],
             ),
           ),
         ),
         if (_activeSubViewIndex == 1)
-          const Expanded(child: DecisionManagementView())
+          Expanded(
+            child: DecisionManagementView(
+              initialAdrs: ref.watch(projectAdrsProvider(widget.projectId)).value ?? const [],
+            ),
+          )
+        else if (_activeSubViewIndex == 2)
+          Expanded(
+            child: CiValidationScreen(
+              initialRun: CiValidationRun.sampleRun(projectId: widget.projectId),
+            ),
+          )
         else ...[
           // Controls Row: Search + Category Filter + Status Filter + Add Button
         Row(

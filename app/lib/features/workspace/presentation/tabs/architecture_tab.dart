@@ -5,6 +5,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/error_state_view.dart';
 import '../../../../core/widgets/loading_state_view.dart';
 import '../../domain/component_node.dart';
+import '../../../impact/application/impact_notifier.dart';
 import '../../../impact/domain/blast_radius_node.dart';
 import '../../../impact/presentation/impact_graph_viewer.dart';
 import '../widgets/file_search_bar.dart';
@@ -133,9 +134,22 @@ class _ArchitectureTabState extends ConsumerState<ArchitectureTab> {
         ),
         if (_activeSubViewIndex == 1)
           Expanded(
-            child: ImpactGraphViewer(
-              graph: BlastRadiusGraph.sample(),
-              onOpenFile: widget.onNavigateToFile,
+            child: Builder(
+              builder: (context) {
+                final impactState =
+                    ref.watch(impactNotifierProvider(widget.projectId));
+                final graph =
+                    impactState.graphAsync.value ?? BlastRadiusGraph.sample();
+                return ImpactGraphViewer(
+                  graph: graph,
+                  onDepthChanged: (newDepth) {
+                    ref
+                        .read(impactNotifierProvider(widget.projectId).notifier)
+                        .setDepth(newDepth);
+                  },
+                  onOpenFile: widget.onNavigateToFile,
+                );
+              },
             ),
           )
         else ...[

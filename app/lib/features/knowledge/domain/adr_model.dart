@@ -267,4 +267,82 @@ class AdrRecord {
           .toList(),
     );
   }
+
+  static List<AdrRecord> sampleRecords({String? projectId}) {
+    final pid = projectId ?? 'proj-default';
+    return [
+      AdrRecord(
+        id: 'ADR-004',
+        projectId: pid,
+        title: 'ADR-004: Direct Database Access Restriction',
+        contextRationale:
+            'Direct database calls from presentation/controllers lead to SQL injection vulnerabilities and tight coupling.',
+        decision:
+            'All database mutations must go through dedicated domain repositories and mediator services.',
+        consequences:
+            'Improves testability and compliance auditing at the expense of a minimal boilerplate layer.',
+        status: AdrStatus.approved,
+        author: 'Sinchana',
+        authorEmail: 'sinchana@unotusk.com',
+        createdAt: DateTime.now().subtract(const Duration(days: 12)),
+        updatedAt: DateTime.now().subtract(const Duration(days: 2)),
+        constraints: const [
+          AdrConstraint(
+            id: 'c-004-1',
+            type: ConstraintType.forbiddenDependency,
+            name: 'No Direct DB Access from Web Controllers',
+            sourcePattern: 'apps/api/src/controllers/**',
+            targetPattern: 'packages/database/**',
+            mediatorPattern: 'apps/api/src/services/**',
+            enforcementMode: EnforcementMode.enforced,
+            rationale:
+                'Controller handlers must call domain service mediators instead of pool.execute().',
+          ),
+        ],
+      ),
+      AdrRecord(
+        id: 'ADR-007',
+        projectId: pid,
+        title: 'ADR-007: Domain Purity and Clean Architecture Boundaries',
+        contextRationale:
+            'Domain entities are importing network libraries, causing transport coupling in business logic.',
+        decision:
+            'Domain layer entities must never import external transport packages such as requests or aiohttp.',
+        consequences:
+            'Ensures portable domain entities capable of running in edge or worker environments.',
+        status: AdrStatus.approved,
+        author: 'Sinchana',
+        authorEmail: 'sinchana@unotusk.com',
+        createdAt: DateTime.now().subtract(const Duration(days: 7)),
+        updatedAt: DateTime.now().subtract(const Duration(days: 1)),
+        constraints: const [
+          AdrConstraint(
+            id: 'c-007-1',
+            type: ConstraintType.layerBoundary,
+            name: 'Domain Package Isolation',
+            sourcePattern: 'apps/api/src/domain/**',
+            targetPattern: 'packages/http/**',
+            enforcementMode: EnforcementMode.enforced,
+            rationale:
+                'Inject HTTP gateway interfaces rather than direct network dependencies.',
+          ),
+        ],
+      ),
+      AdrRecord(
+        id: 'ADR-001',
+        projectId: pid,
+        title: 'ADR-001: Legacy Monolithic ORM Pattern',
+        contextRationale:
+            'Early prototype implementation utilized direct active record models.',
+        decision:
+            'Deprecate direct active record models in favor of repository mediators.',
+        consequences: 'Superseded by ADR-004.',
+        status: AdrStatus.superseded,
+        author: 'ArchTeam',
+        createdAt: DateTime.now().subtract(const Duration(days: 90)),
+        updatedAt: DateTime.now().subtract(const Duration(days: 12)),
+        supersedingAdrId: 'ADR-004',
+      ),
+    ];
+  }
 }
