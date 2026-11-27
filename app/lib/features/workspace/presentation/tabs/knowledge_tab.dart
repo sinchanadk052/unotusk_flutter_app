@@ -4,6 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/error_state_view.dart';
 import '../../../../core/widgets/loading_state_view.dart';
+import '../../knowledge/presentation/widgets/decision_management_view.dart';
 import '../../data/workspace_repository.dart';
 import '../../domain/project_knowledge.dart';
 import '../widgets/knowledge_card.dart';
@@ -29,6 +30,7 @@ class KnowledgeTab extends ConsumerStatefulWidget {
 }
 
 class _KnowledgeTabState extends ConsumerState<KnowledgeTab> {
+  int _activeSubViewIndex = 0; // 0: Knowledge, 1: Decisions & Constraints (ADR)
   String? _selectedCategory;
   String? _selectedStatus = 'ACTIVE';
   String _searchQuery = '';
@@ -120,7 +122,31 @@ class _KnowledgeTabState extends ConsumerState<KnowledgeTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Controls Row: Search + Category Filter + Status Filter + Add Button
+        // Mode Selector Bar
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: const Color(0xFF22221F),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFF2D2D28)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildSubViewButton(0, 'Knowledge Context', Icons.menu_book_outlined),
+                const SizedBox(width: 4),
+                _buildSubViewButton(1, 'Decisions & Constraints (T5)', Icons.rule_folder_outlined),
+              ],
+            ),
+          ),
+        ),
+        if (_activeSubViewIndex == 1)
+          const Expanded(child: DecisionManagementView())
+        else ...[
+          // Controls Row: Search + Category Filter + Status Filter + Add Button
         Row(
           children: [
             // Search Input
@@ -310,7 +336,43 @@ class _KnowledgeTabState extends ConsumerState<KnowledgeTab> {
             },
           ),
         ),
+        ],
       ],
+    );
+  }
+
+  Widget _buildSubViewButton(int index, String label, IconData icon) {
+    final isSelected = _activeSubViewIndex == index;
+    return InkWell(
+      onTap: () => setState(() => _activeSubViewIndex = index),
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFD97706).withValues(alpha: 0.18) : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+          border: isSelected ? Border.all(color: const Color(0xFFD97706), width: 1.0) : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: isSelected ? const Color(0xFFD97706) : const Color(0xFF9E9E94),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: AppTextStyles.inter(
+                fontSize: 12,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? Colors.white : const Color(0xFF9E9E94),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
