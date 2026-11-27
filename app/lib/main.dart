@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
 import 'dialogs/archived_modal.dart';
 import 'dialogs/help_modal.dart';
@@ -50,7 +51,11 @@ void main() async {
     });
   }
 
-  runApp(const UnotuskApp());
+  runApp(
+    const ProviderScope(
+      child: UnotuskApp(),
+    ),
+  );
 }
 
 class UnotuskApp extends StatefulWidget {
@@ -750,6 +755,7 @@ class _AppShellState extends State<AppShell> {
       case 'knowledge':
         return KnowledgeScreen(
           palette: palette,
+          projectId: _openedProject?.id,
           onNavigateToFile: (path) => _handleCitationTap(path, null),
         );
       case 'spec-history':

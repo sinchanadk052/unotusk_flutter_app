@@ -1,31 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/workspace_models.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/markdown_text.dart';
+import '../features/knowledge/data/decision_repository.dart';
 import '../features/knowledge/domain/adr_model.dart';
 import '../features/knowledge/presentation/widgets/decision_management_view.dart';
+import '../features/ci_gate/application/ci_gate_notifier.dart';
 import '../features/ci_gate/domain/ci_validation_run.dart';
 import '../features/ci_gate/presentation/ci_validation_screen.dart';
 
 /// Knowledge Screen — Project knowledge base, ADRs, business rules, and technical debt notes.
 /// Ported from repo's knowledge_tab using UnoPalette styling.
-class KnowledgeScreen extends StatefulWidget {
+class KnowledgeScreen extends ConsumerStatefulWidget {
   final UnoPalette palette;
   final Function(String filePath)? onNavigateToFile;
+  final String? projectId;
 
   const KnowledgeScreen({
     super.key,
     required this.palette,
     this.onNavigateToFile,
+    this.projectId,
   });
 
   @override
-  State<KnowledgeScreen> createState() => _KnowledgeScreenState();
+  ConsumerState<KnowledgeScreen> createState() => _KnowledgeScreenState();
 }
 
-class _KnowledgeScreenState extends State<KnowledgeScreen> {
+class _KnowledgeScreenState extends ConsumerState<KnowledgeScreen> {
   UnoPalette get p => widget.palette;
 
   bool _loading = true;
@@ -344,6 +349,10 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final pid = widget.projectId ?? ApiService.activeProject?.id ?? 'default-project';
+    final adrsAsync = ref.watch(projectAdrsProvider(pid));
+    final ciGateState = ref.watch(ciGateNotifierProvider(pid));
+
     final filtered = _items.where((item) {
       if (_searchQuery.isEmpty) return true;
       final q = _searchQuery.toLowerCase();
@@ -382,14 +391,41 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
         ),
         if (_subViewIndex == 0)
           Expanded(
-            child: DecisionManagementView(
-              initialAdrs: AdrRecord.sampleRecords(),
+            child: adrsAsync.when(
+              data: (adrs) => DecisionManagementView(
+                initialAdrs: adrs,
+                onConstraintAdded: (adr, constraint) async {
+                  await ref.read(decisionRepositoryProvider).attachConstraint(
+                        pid,
+                        adr.id,
+                        constraint,
+                      );
+                  ref.invalidate(projectAdrsProvider(pid));
+                },
+              ),
+              loading: () => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              error: (err, _) => DecisionManagementView(
+                initialAdrs: AdrRecord.sampleRecords(projectId: pid),
+              ),
             ),
           )
         else if (_subViewIndex == 1)
           Expanded(
-            child: CiValidationScreen(
-              initialRun: CiValidationRun.sampleRun(),
+            child: ciGateState.runAsync.when(
+              data: (run) => CiValidationScreen(
+                initialRun: run,
+                onReevaluate: () {
+                  ref.read(ciGateNotifierProvider(pid).notifier).loadLatestRun();
+                },
+              ),
+              loading: () => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              error: (err, _) => CiValidationScreen(
+                initialRun: CiValidationRun.sampleRun(projectId: pid),
+              ),
             ),
           )
         else ...[

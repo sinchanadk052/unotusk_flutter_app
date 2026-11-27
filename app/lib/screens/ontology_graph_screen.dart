@@ -1,14 +1,16 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/mermaid_diagram.dart';
+import '../features/impact/application/impact_notifier.dart';
 import '../features/impact/domain/blast_radius_node.dart';
 import '../features/impact/presentation/impact_graph_viewer.dart';
 
-class OntologyGraphScreen extends StatefulWidget {
+class OntologyGraphScreen extends ConsumerStatefulWidget {
   final UnoPalette palette;
   final ValueChanged<String>? onNavigateToFile;
   final String? projectId;
@@ -23,10 +25,10 @@ class OntologyGraphScreen extends StatefulWidget {
   });
 
   @override
-  State<OntologyGraphScreen> createState() => _OntologyGraphScreenState();
+  ConsumerState<OntologyGraphScreen> createState() => _OntologyGraphScreenState();
 }
 
-class _OntologyGraphScreenState extends State<OntologyGraphScreen> {
+class _OntologyGraphScreenState extends ConsumerState<OntologyGraphScreen> {
   int? _hoveredNodeId = 0;
   int? _draggingNodeId;
   List<OntologyNode> _nodes = [];
@@ -372,9 +374,27 @@ flowchart TD
                               borderRadius: BorderRadius.circular(16),
                             ),
                             clipBehavior: Clip.antiAlias,
-                            child: ImpactGraphViewer(
-                              graph: BlastRadiusGraph.sample(),
-                              onOpenFile: widget.onNavigateToFile,
+                            child: Builder(
+                              builder: (context) {
+                                final pid = widget.projectId ?? ApiService.activeProject?.id ?? 'default-project';
+                                final impactState = ref.watch(impactNotifierProvider(pid));
+                                return impactState.graphAsync.when(
+                                  data: (graph) => ImpactGraphViewer(
+                                    graph: graph,
+                                    onDepthChanged: (newDepth) {
+                                      ref.read(impactNotifierProvider(pid).notifier).setDepth(newDepth);
+                                    },
+                                    onOpenFile: widget.onNavigateToFile,
+                                  ),
+                                  loading: () => const Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                  error: (err, stack) => ImpactGraphViewer(
+                                    graph: BlastRadiusGraph.sample(),
+                                    onOpenFile: widget.onNavigateToFile,
+                                  ),
+                                );
+                              },
                             ),
                           )
                         : _activeViewMode == 'diagram'

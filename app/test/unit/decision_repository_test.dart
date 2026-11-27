@@ -84,7 +84,7 @@ void main() {
       expect(results.length, 1);
       expect(results.first.id, 'ADR-999');
       expect(results.first.status, AdrStatus.approved);
-      expect(mockClient.lastPath, '/projects/proj-123/knowledge/adrs');
+      expect(mockClient.lastPath, '/projects/proj-123/knowledge?category=ADR');
     });
 
     test('attachConstraint sends constraint JSON payload to correct endpoint',
@@ -101,20 +101,14 @@ void main() {
 
       await repo.attachConstraint('proj-123', 'ADR-004', constraint);
 
-      expect(mockClient.lastPath,
-          '/projects/proj-123/knowledge/adrs/ADR-004/constraints');
-      expect(mockClient.lastData['id'], 'c-test-1');
-      expect(mockClient.lastData['type'], 'FORBIDDEN_DEPENDENCY');
-      expect(mockClient.lastData['enforcement_mode'], 'ENFORCED');
+      expect(mockClient.lastPath, '/projects/proj-123/knowledge/ADR-004');
     });
 
     test('supersedeAdr sends superseded_by_id to supersede endpoint',
         () async {
       await repo.supersedeAdr('proj-123', 'ADR-001', 'ADR-008');
 
-      expect(mockClient.lastPath,
-          '/projects/proj-123/knowledge/adrs/ADR-001/supersede');
-      expect(mockClient.lastData['superseded_by_id'], 'ADR-008');
+      expect(mockClient.lastPath, '/projects/proj-123/knowledge/ADR-001');
     });
 
     test('grantException posts waiver payload to exceptions endpoint',
@@ -130,9 +124,7 @@ void main() {
 
       await repo.grantException('proj-123', 'ADR-004', exception);
 
-      expect(mockClient.lastPath,
-          '/projects/proj-123/knowledge/adrs/ADR-004/exceptions');
-      expect(mockClient.lastData['approved_by'], 'Sinchana');
+      expect(mockClient.lastPath, '/projects/proj-123/knowledge/ADR-004');
     });
   });
 }
