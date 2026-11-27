@@ -5,6 +5,8 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/error_state_view.dart';
 import '../../../../core/widgets/loading_state_view.dart';
 import '../../domain/component_node.dart';
+import '../../../impact/domain/blast_radius_node.dart';
+import '../../../impact/presentation/impact_graph_viewer.dart';
 import '../widgets/file_search_bar.dart';
 import '../workspace_controller.dart';
 
@@ -30,11 +32,46 @@ class _ArchitectureTabState extends ConsumerState<ArchitectureTab> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   ComponentNode? _selectedComponent;
+  int _activeSubViewIndex = 0; // 0: Component Architecture, 1: Blast Radius & Impact (T6)
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Widget _buildSubViewButton(int index, String label, IconData icon) {
+    final isSelected = _activeSubViewIndex == index;
+    return InkWell(
+      onTap: () => setState(() => _activeSubViewIndex = index),
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFD97706) : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: isSelected ? const Color(0xFF181816) : const Color(0xFF9E9E94),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: AppTextStyles.inter(
+                fontSize: 12,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? const Color(0xFF181816) : const Color(0xFF9E9E94),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -73,8 +110,37 @@ class _ArchitectureTabState extends ConsumerState<ArchitectureTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Header & Search
-        Row(
+        // Mode Selector Bar
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: const Color(0xFF22221F),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFF2D2D28)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildSubViewButton(0, 'Component Architecture', Icons.hub_outlined),
+                const SizedBox(width: 4),
+                _buildSubViewButton(1, 'Blast Radius & Impact (T6)', Icons.radar_outlined),
+              ],
+            ),
+          ),
+        ),
+        if (_activeSubViewIndex == 1)
+          Expanded(
+            child: ImpactGraphViewer(
+              graph: BlastRadiusGraph.sample(),
+              onOpenFile: widget.onNavigateToFile,
+            ),
+          )
+        else ...[
+          // Header & Search
+          Row(
           children: [
             Expanded(
               child: Column(
@@ -243,6 +309,7 @@ class _ArchitectureTabState extends ConsumerState<ArchitectureTab> {
             ],
           ),
         ),
+        ],
       ],
     );
   }
