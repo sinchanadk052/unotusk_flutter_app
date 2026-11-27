@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
+import 'core/storage/storage_service.dart';
 import 'dialogs/archived_modal.dart';
 import 'dialogs/help_modal.dart';
 import 'dialogs/notifications_panel.dart';
@@ -29,6 +31,9 @@ import 'widgets/top_nav_bar.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Initialize SharedPreferences for client storage and Riverpod injection
+  final prefs = await SharedPreferences.getInstance();
+
   // Initialize window_manager for desktop platforms
   if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
     await windowManager.ensureInitialized();
@@ -52,8 +57,11 @@ void main() async {
   }
 
   runApp(
-    const ProviderScope(
-      child: UnotuskApp(),
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
+      child: const UnotuskApp(),
     ),
   );
 }
